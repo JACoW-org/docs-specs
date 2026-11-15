@@ -271,7 +271,7 @@ proceedings.
 | `conference.acronym` | — | — | — | `container-title-short` | `booktitle` (Proc. IPAC'19) / `T2` | — |
 | `conference.title` | `descriptions[]`, type SeriesInformation | `descriptions[]`, type SeriesInformation | — | `event-title` | — | — |
 | `conference.series` | — | — | — | `collection-title`, `collection-number` | `series` | — |
-| `conference.dates` | `dates[]`, type Other, "Conference dates" | the same | — | `event-date` | in the reference text | — |
+| `conference.dates` | `dates[]`, type Other, "Conference dates" | the same | — | `event-date` | `month`, `year` / `DA`, `PY`, from the start date, as in the reference text | — |
 | `conference.venue` | `geoLocations[].geoLocationPlace` (`as_printed`) | the same | — | `event-place` | `venue` / `CY` | — |
 | `conference.hosts` | `contributors[]`, type HostingInstitution, with ROR | — | — | — | — | — |
 | `proceedings.title` | `titles[].title` | `relatedItems[].titles` (IsPublishedIn) | `citation_conference_title` | `container-title` | `booktitle` in full / `T2` | `titles[].title` |

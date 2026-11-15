@@ -334,7 +334,7 @@ How each field reaches the generated outputs. Fields marked *(conference)* come 
 | `publication.doi` | `doi` | `citation_doi`, `DC.identifier` | `DOI` | `doi` / `DO` | `dois[]` |
 | `publication.landing_page` | `url` | — | `URL` | `url` / `UR` | — |
 | `publication.pages` | `relatedItems[].firstPage`, `lastPage` | `citation_firstpage`, `citation_lastpage` | `page` | `pages` / `SP`, `EP` | `publication_info[].page_start`, `page_end` |
-| `publication.dates.issued` | `dates[]` Issued; `publicationYear` and `relatedItems[].publicationYear` from its year | `citation_publication_date`, `DC.issued` | `issued` | `year`, `month` / `PY`, `DA` | `imprints[].date`, `publication_info[].year` |
+| `publication.dates.issued` | `dates[]` Issued; `publicationYear` and `relatedItems[].publicationYear` from its year | `citation_publication_date`, `DC.issued` | `issued` | — (they print the conference's month and year, as the reference text does) | `imprints[].date`, `publication_info[].year` |
 | `publication.dates.received`, `revised`, `accepted` | `dates[]` Submitted, Updated, Accepted | — | — | — | — |
 | `publication.license` | `rightsList[]` | `DC.rights` | — | — | `license[]` |
 | `publication.files[]` (paper) | `formats`, `sizes` | `citation_pdf_url` | — | — | `documents[]` |
