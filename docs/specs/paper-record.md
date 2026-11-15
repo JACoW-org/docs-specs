@@ -106,6 +106,7 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
     outputs meant for machines get it. **The reference text for citing the paper always uses
     initials**, as the JACoW style guides say, whatever the author chose (see [Where the name
     choice applies](#where-the-name-choice-applies)).
+
 4. **The rule for `as_printed`** in records from Indico, the same as the Indico JACoW plugin's:
     - `full`: the given names as entered, then the family name.
     - `initials`: every given name becomes its first letter and a period; a hyphenated given name
@@ -123,6 +124,7 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
 
     In records from SPMS, `as_printed` is the name as SPMS printed it: its initials (`iname`) and
     the family name, unchanged.
+
 5. `ids` holds the author's person IDs in SPMS and Indico, and `orcid` the ORCID iD as a URL (see
    [Identifiers](#identifiers)). The ORCID iD MUST be one the author verified by signing in at
    ORCID, never one typed by someone else.
