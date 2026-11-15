@@ -90,6 +90,9 @@ def paper_rules(record):
     conference, code = record['conference']['id'], record['code']
     if record['record']['id'] != f'{conference}-{code}':
         yield f'record.id must be "{conference}-{code}"'
+    others = [o['code'] for o in record.get('also_presented_as', [])]
+    if code in others or len(others) != len(set(others)):
+        yield 'also_presented_as must list other codes than code, each once'
     yield from affiliation_rules(record, [(f'authors/{i}', a['affiliations'])
                                           for i, a in enumerate(record['authors'])])
     for i, author in enumerate(record['authors']):

@@ -70,6 +70,32 @@
         "contribution_type": { "description": "As in Indico, e.g. Invited Oral Presentation, Poster Presentation.", "$ref": "#/$defs/text" }
       }
     },
+    "also_presented_as": {
+      "description": "Other programme codes the same paper was presented under (a second presentation, e.g. in a student poster session): Indico contributions marked as duplicates of this one (CAT_duplicate_of), or the non-primary programme codes in SPMS. They get no record and no DOI of their own.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string", "pattern": "^[A-Z0-9]+$" },
+          "session": {
+            "type": "object",
+            "required": ["code", "title"],
+            "additionalProperties": false,
+            "properties": {
+              "code": { "type": "string", "pattern": "^[A-Z0-9]+$" },
+              "title": { "$ref": "#/$defs/text" }
+            }
+          },
+          "start": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "funding": {
+      "description": "The funding acknowledgement as printed in the footnote to the title, in plain text.",
+      "$ref": "#/$defs/text"
+    },
     "affiliations": {
       "description": "The institutions the authors are affiliated with, each once; authors refer to them by id.",
       "type": "array",

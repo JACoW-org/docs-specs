@@ -102,7 +102,9 @@ The conference DOIs registered so far use three forms for the same title:
    and `conference.timezone` the venue's IANA time zone. The times of the contributions are in
    the paper records.
 2. **The month and year in a paper's reference text are the conference's**, as the JACoW style
-   says: "in *Proc. IPAC'19*, Melbourne, Australia, May 2019". The year a paper was *published*
+   says, and as JPSP generated them: "in *Proc. IPAC'19*, Melbourne, Australia, May 2019". While
+   the proceedings are `pre_press`, the reference reads "presented at ... (IBIC'19), Malmö,
+   Sweden, Sep. 2019, paper MOAO02, unpublished" instead (the JACoW style rule set specifies both). The year a paper was *published*
    (DataCite's publication year, `citation_publication_date`) is the year of its issue date, which
    differs for a conference in December published in the next year.
 3. `conference.venue` holds the city, the region where the JACoW style prints one (the state in
@@ -128,7 +130,8 @@ The conference DOIs registered so far use three forms for the same title:
 1. `proceedings.status` is `in_preparation` before any proceedings are online, `pre_press` while
    the pre-press proceedings are online, and `published` once the final proceedings are.
 2. `doi` is the conference DOI, `10.18429/JACoW-<conference ID>`, registered at Final Proceedings.
-   Conferences from the SPMS era have none (see [Open questions](#open-questions)).
+   Conference DOIs exist from late 2019 (FEL'19); earlier conferences have none (see [Open
+   questions](#open-questions)).
 3. `landing_page` is the proceedings site.
 4. `isbn` is the ISBN-13 of the volume, with hyphens (`978-3-95450-208-0`); `issn` the ISSN of the
    series' proceedings, if the series has one (`2673-5490` for IPAC). Both MUST have a correct
@@ -181,6 +184,7 @@ MEOW SHOULD refuse to write a `published` record from settings that still hold t
 
 ### Records from SPMS
 
+Conferences published until 2022 are in SPMS; CAT built the first proceedings from Indico in 2023.
 Before Indico, the conference data was in JPSP's `conference.config`. Its fields map directly:
 
 | Field | `conference.config` | Note |
@@ -188,43 +192,63 @@ Before Indico, the conference data was in JPSP's `conference.config`. Its fields
 | `record.id` | `conference_name` | `IPAC2019` |
 | `conference.title` | `conference_title` | |
 | `conference.series` | `conference_series`, `conference_number` | |
-| `conference.dates` | `conference_date` | An ISO 8601 interval, `2019-05-19/2019-05-24` |
+| `conference.dates` | `conference_date` | Free text in JPSP 27 (`8-12 September 2019`); an ISO 8601 interval from JPSP 32 (`2019-05-19/2019-05-24`) |
 | `conference.venue.as_printed` | `conference_site` | `Melbourne, Australia`, `San Francisco, CA, USA` |
-| `proceedings.editors` | `conference_editor` | `<last>, <first> (<affiliation>)[ORCID:<iD>]`, or the SPMS ID where there is no ORCID iD; several separated by `;` |
+| `proceedings.editors` | `conference_editor` | `<last>, <first> (<affiliation>)[ORCID:<iD>]`, or `[JACoWId:<SPMS ID>]` where there is no ORCID iD; several separated by `;` |
 | `proceedings.isbn`, `issn` | `conference_isbn`, `series_issn` | |
 | `proceedings.dates.issued` | `conference_pub_date` | |
 | `proceedings.publisher` | `conference_pub_by` | `JACoW`; `JACoW/IEEE` and `JACoW/EPS` for some IPACs |
 | `proceedings.license` | `conference_pub_copyr` | The printed statement ("... under the terms of the CC BY 3.0 licence ...") |
 
-The XML export itself only names the conference (`name="IPAC 2019, Melbourne, Australia"`). The
-`conference.config` on disk for IPAC'19 is a snapshot taken during the conference: the editors and
-the ISBN are still placeholders (`XXXX, YYYY`, `978-3-95450-xxx-x`) and the title has a typo. The
-converter MUST therefore check each conference's values against what was published: the DataCite
-records of its papers (editors with their ORCID iDs or SPMS IDs, ISBN, series information) and the
-proceedings site.
+The XML export itself only names the conference (`name="IPAC 2019, Melbourne, Australia"`), and
+gives session times as local times without a zone, so the record's `timezone` is needed to convert
+them.
+
+**A `conference.config` on disk is not what was published.** Each conference's JPSP folder was
+copied from an earlier one and filled in as the conference went along, and the copies that
+survive are often snapshots:
+
+- IPAC'19's (JPSP 32.4) still has placeholder editors and ISBN (`XXXX, YYYY`,
+  `978-3-95450-xxx-x`) and a typo in the title.
+- IBIC'19's is a pre-release run from a folder copied from SCS 2018: the copyright year (2017),
+  the generation date (`2017-mm-dd`) and the ISBN are left over, the editors are two of the
+  four finally registered, the title reads "8th International Conference on International Beam
+  Instrumentation Conference" (published: "8th International Beam Instrumentation Conference"),
+  and the venue has lost a byte of its UTF-8 (`Malm\xc3, Sweden`).
+
+The converter MUST therefore check each conference's values against what was published: the
+DataCite records of its papers (editors with their ORCID iDs or SPMS IDs, ISBN, ISSN, series
+information) and the proceedings site.
 
 ## What today's conference DOIs show
 
-MEOW already registers a DOI for the proceedings of each Indico-era conference, and an INSPIRE
-record for it. The live DataCite records (IPAC'23, IPAC'25, LINAC'24) show what the conference
-record has to fix:
+JACoW has registered DOIs since 2016: the first were FEL'15's, in February 2016. Some earlier
+conferences were registered later: IPAC'14 in March 2016, IPAC'10 in December 2020. The prefix
+10.18429 now holds 26,164 DOIs. JPSP registered the first conference DOIs in late 2019 (FEL'19,
+SRF'19); MEOW registers one for each conference it publishes, with an INSPIRE record.
 
+The live DataCite records show what the conference record has to fix:
+
+- **IBIC'19's conference DOI describes another conference.** `10.18429/JACoW-IBIC2019` points to
+  the IBIC'19 site, but its title, ISBN (978-3-95450-209-7) and ISSN (2226-0358) are ICALEPCS'19's.
+  IBIC'19's own, from its paper DOIs, are 978-3-95450-204-2 and 2673-5350 (see the [IBIC'19
+  example](#from-spms-ibic19)).
 - **The title has three different forms** (see [Titles](#titles)).
-- **Each editor's name identifier is their position in the list**: `0`, `1`, `2`... under the
-  scheme `JACoW-ID`, so the first editor of every conference has the same "ID". IPAC'23's editors
-  have none. The record carries ORCID iDs and person IDs instead.
-- **The editors are listed twice**, as creators and as contributors of type Editor, and the
+- **Each editor's name identifier is their position in the list** (MEOW): `0`, `1`, `2`... under
+  the scheme `JACoW-ID`, so the first editor of every conference has the same "ID". IPAC'23's
+  editors have none. The record carries ORCID iDs and person IDs instead.
+- **The editors are listed twice** (MEOW), as creators and as contributors of type Editor, and the
   contributors' names lack the space after the comma (`Lin,Ming-Chyuan`).
 - **The publication year is the year MEOW ran**, and the Issued date the day it ran; IPAC'23's
   record has no dates. INSPIRE gets the same.
-- **The conference dates and the venue are missing**, and the license is fixed in MEOW's code as
-  CC BY 4.0, whatever the conference's settings say.
-- **The publisher** is "JACoW Publishing" in some records and "JACoW Publishing, Geneva,
-  Switzerland" in others (and in all SPMS-era paper DOIs).
-- **SPMS-era conferences have no conference DOI**: `10.18429/JACoW-IPAC2019` doesn't exist.
+- **The conference dates and the venue are missing**, and MEOW's code fixes the license as CC BY
+  4.0, whatever the conference's settings say. IPAC'22's record has no ISBN.
+- **The publisher** is "JACoW Publishing" in MEOW's records and "JACoW Publishing, Geneva,
+  Switzerland" in JPSP's.
+- **Conferences before late 2019 have no conference DOI**, `10.18429/JACoW-IPAC2019` among them.
 
-The Indico-era paper DOIs also send their dates in a form DataCite doesn't define ("03 May 23",
-"26 September 23" instead of ISO 8601), which the DataCite mapping specification will cover.
+The paper DOIs registered by MEOW also send their dates in a form DataCite doesn't define ("03 May
+23", "26 September 23" instead of ISO 8601), which the DataCite mapping specification will cover.
 
 ## Mappings
 
@@ -327,6 +351,21 @@ version with an entry in `changes`.
 --8<-- "schema/conference/examples/IPAC2019.json"
 ```
 
+### From SPMS: IBIC'19
+
+IBIC'19 as the SPMS converter would write it from what was published, not from the surviving
+`conference.config` snapshot (see [Records from SPMS](#records-from-spms)): the editors, their
+ORCID iDs or SPMS IDs, the ISBN, the ISSN and the title are from the DataCite records of the
+IBIC'19 papers, the dates from the SPMS export. The issue month is when the paper DOIs were
+registered. Generating the conference DOI from this record would correct the one registered, which
+holds ICALEPCS'19's title, ISBN and ISSN.
+
+[Download the example](../schema/conference/examples/IBIC2019.json)
+
+```json
+--8<-- "schema/conference/examples/IBIC2019.json"
+```
+
 ## Validation
 
 `tools/validate.py` checks a record against its schema and these rules:
@@ -356,8 +395,9 @@ python tools/validate.py meta/conference.json meta/*.json
 ## Open questions
 
 - **Conference DOIs for past conferences.** Should the DOI back-fill register conference DOIs for
-  SPMS-era conferences from their converted records, so that every paper DOI can point to the
-  volume it is published in?
+  conferences before late 2019 from their converted records, so that every paper DOI can point to
+  the volume it is published in? And which conferences before 2015 have been back-filled already
+  as part of the digitisation work, and from what data?
 - **Editors in PURR.** Should PURR take the editors from Indico users (with the ORCID iD from the
   JACoW profile and the ROR ID of the affiliation) instead of `editorial_json` and
   `editorial_board`, so that the record gets identifiers?
@@ -378,4 +418,4 @@ python tools/validate.py meta/conference.json meta/*.json
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft |
+| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports |

@@ -49,7 +49,9 @@ The words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-editor.
 2. A record is created for every contribution listed in the proceedings, published or not, when
    Final Proceedings first runs, or when the SPMS converter first reads a past conference. It MUST
    NOT be deleted afterwards: a contribution removed from the proceedings gets the publication
-   status `withdrawn`.
+   status `withdrawn`. A paper presented twice, under two programme codes (for example also in a
+   student poster session), has one record, under its primary code; the other presentations are
+   listed in `also_presented_as` and get no record or DOI of their own.
 3. `record.id` is the conference ID and the programme code, as in the DOI suffix:
    `IPAC2025-THPM024`. It never changes.
 4. `record.version` is 1 for the first record and increases by one with every change.
@@ -143,13 +145,19 @@ identifier its source has, so that a person or institution can be followed acros
 
 | Era | People | Institutions |
 |---|---|---|
-| SPMS (conferences until about 2021) | SPMS person ID (`ids.spms`) | Name, abbreviation, town and country; no ID in the exports |
-| Indico | Indico user ID on indico.jacow.org (`ids.indico`), when the author is linked to an account | Indico affiliation (`ids.indico`) or free text |
+| SPMS (proceedings until 2022) | SPMS person ID (`ids.spms`) | Name, abbreviation, town and country; no ID in the exports |
+| Indico (proceedings by CAT, from 2023) | Indico user ID on indico.jacow.org (`ids.indico`), when the author is linked to an account | Indico affiliation (`ids.indico`) or free text |
 | Indico with ORCID and ROR (JACoW plugin PR #32 onwards) | as Indico, plus the verified ORCID iD (`orcid`) | as Indico, plus the ROR ID (`ror`) |
 
-1. IDs from different systems MUST be kept apart: an SPMS ID and an Indico ID with the same number
+1. SPMS person IDs are the same across conferences: of the people in two of the three exports
+   compared (IBIC'15, IBIC'19, IPAC'19), every shared ID is the same person, sometimes with the
+   family name written differently (Sirvent Blasco and Sirvent). An SPMS ID therefore identifies a
+   person, and can later be linked to their Indico account or ORCID iD. The reverse doesn't hold:
+   51 names have more than one ID, some of them different people (Lin Wang), some probably
+   duplicate accounts.
+2. IDs from different systems MUST be kept apart: an SPMS ID and an Indico ID with the same number
    are different people.
-2. In DataCite, the ORCID iD is the main name identifier. The SPMS ID is sent as it is today
+3. In DataCite, the ORCID iD is the main name identifier. The SPMS ID is sent as it is today
    (scheme `JACoW-ID`, `http://jacow.org/JACoW-<8 digits>`); the Indico ID needs a scheme of its
    own (see [Open questions](#open-questions)).
 
@@ -232,32 +240,59 @@ MEOW builds the record from what PURR sends:
 | `authors[].ids.indico` | The linked Indico user |
 | `authors[].orcid`, `published_name` | The linked user's JACoW profile: ORCID iD, initials format, full first name |
 | `affiliations` | The person link's JACoW affiliations (the plugin's ordered list), each an Indico affiliation with its ID, name, alternative names, city, country and ROR ID (affiliation metadata) |
+| `also_presented_as` | Contributions whose field `CAT_duplicate_of` names this contribution's code (MEOW already links them and gives them this contribution's DOI) |
+| `funding` | Not in Indico yet (see [Open questions](#open-questions)) |
 | `presentation` | Contribution: start time. No-shows: JICT's poster police result, which today only reaches Indico as the contribution field `CAT_publish` = No (MEOW leaves such contributions out) |
 | `publication.dates` | Editing: first submission (received), last revision (revised), acceptance (accepted); Final Proceedings (issued) |
 | `publication.pages`, `doi`, `files` | MEOW, at Final Proceedings |
 
 ### Records from SPMS
 
-The SPMS converter reads SPMS's XML export (from JPSP). An export of IPAC'19 (2021, 64 session
-files, 4,927 authors) shows what it has and what the converter must handle. The export format
-changed as JPSP evolved, so exports from other years need checking too.
+Conferences published until 2022 are in SPMS; CAT built the first proceedings from Indico in 2023.
+The SPMS converter reads SPMS's XML export (produced by JPSP). Three exports were compared, taken at
+different stages and with different JPSP versions:
+
+| Export | Taken | Papers | Authors | Stage |
+|---|---|---|---|---|
+| IBIC'15 | August 2015 | 195 | 613 | Before the conference: no files, pages or editing data |
+| IBIC'19 | October 2019 (JPSP 27.1) | 179 | 770 | Pre-release: no pages, every paper "not publishable" |
+| IPAC'19 | 2021 (JPSP 32.4) | 1,576 | 5,214 | After the proceedings: pages, files, editing and QA data |
+
+All three follow the same XML schema (`conference.xsd`); later exports only add elements once the
+data exists. **A record can only be converted from an export taken after Final Proceedings**: an
+earlier one has no pages, and its `publishable` reads "No" for every paper. Where only an early
+export exists, the converter takes the pages and the status from the published proceedings and
+DataCite records.
 
 | Field | SPMS export | Note |
 |---|---|---|
-| `given_name` | `fname` and `mname` | 99.8% have a full first name; 9 of 4,927 only initials. 131 middle names are only an initial. |
-| `published_name.as_printed` | `iname` and `lname` | The initials SPMS printed, curated by editors; often not derivable from the names: Yongbin → Y.B., Ross → R.B., Jan → J.T.M., Eun-San → E.-S. but Si-Won → S.W. |
-| `authors[].ids.spms` | `author_id` | The ID sent to DataCite as JACoW-ID |
-| `role` | contributor type: Primary Author, Owner, Co-Author | The paper affiliation is the one given under Primary Author or Presenter |
-| `affiliations` | `institute`: `full_name` (with `abbrev`), `town`, `country_code` | No institute ID; countries are names with non-ISO abbreviations (PRC, AUS) and need mapping to ISO codes |
-| `presentation`, `publication.status` | `publishable` | E.g. "No, Poster Police Failed" (not presented) or "No, Editor Status Code is not Publishable" |
-| `pages` | `toc` (first page) and `pages` (count) | |
+| `code`, `also_presented_as` | `program_codes/program_code/code`, with `primary="Y"` on the primary code | A paper can have several codes: 270 of the 1,576 IPAC'19 papers were also in a student poster session (`SUSPFO...`) |
+| `given_name` | `fname` and `mname` | Full first names for 99.8% or more; initials only for 9 of 5,214 (IPAC'19), 2 of 770 (IBIC'19), none in IBIC'15 |
+| `published_name.as_printed` | `iname` and `lname` | The initials SPMS printed, curated by editors (see below) |
+| `authors[].ids.spms` | `author_id` | The same across conferences; sent to DataCite as JACoW-ID |
+| `role`, `presenter` | contributor `type`: Primary Author, Owner, Co-Author, Presenter, Speaker | An author's institutions carry `ckey` (PRI, PRE, COA): the affiliation given in that role |
+| `affiliations` | `institute`: `full_name` (with `abbrev`), `town`, `country_code` | No institute ID |
+| `funding` | `agency` | Free text, in 29% of IPAC'19 papers |
+| `presentation.start` | The session's `date` (`24-May-19`) and `btime` (`1000`) | Local time without a zone: the converter applies the conference record's `timezone` |
+| `presentation`, `publication.status` | `publishable` | E.g. "No, Poster Police Failed" (not presented), "No, Editor Status Code is not Publishable" |
+| `pages` | `toc` (first page) and `pages` (count) | Only in exports taken after the proceedings |
+
+**Printed initials can't be derived from the names for about one author in five**: 1,112 of 5,214
+in IPAC'19, 130 of 770 in IBIC'19, 120 of 613 in IBIC'15. The editors added middle initials SPMS
+has no middle name for (Daniel → D.E.), dropped the hyphen (Chih-Wei → C.W., about 2% of authors),
+split Chinese given names by syllable (Mengyu → M.Y.) or dropped a middle name (Gregory Scott →
+G.). So `as_printed` is copied from SPMS, never generated.
 
 The converter MUST:
 
-- repair double-encoded text: the export declares ISO-8859-1 but holds UTF-8, so 119 names read as
-  "StÃ©phane" or "Marie-AgnÃ¨s", and titles carry stray "Â" characters;
-- remove control characters, which make 4 of the 64 files invalid XML;
-- drop the email addresses the export contains;
+- **detect the encoding per file**: every export declares ISO-8859-1. IBIC'15 is ISO-8859-1, but
+  IBIC'19 and IPAC'19 hold UTF-8, so read naively 27 and 124 names come out as "StÃ©phane", and
+  titles, abstracts and funding notes are affected too;
+- remove control characters, which make 1 of the 14 IBIC'19 files and 3 of the 62 IPAC'19 files
+  invalid XML;
+- drop the email addresses every export contains;
+- map SPMS's country codes to ISO 3166-1: SPMS mixes ISO codes (CH, SE, RU) with its own (D, J, F,
+  I, E, UK, PRC, ROC, KOR, AUS, USA);
 - take the issue date from the live DataCite record or the proceedings where SPMS has none.
 
 ## Mappings
@@ -284,6 +319,7 @@ How each field reaches the generated outputs. Fields marked *(conference)* come 
 | `publication.license` | `rightsList[]` | `DC.rights` | — | — | `license[]` |
 | `publication.files[]` (paper) | `formats`, `sizes` | `citation_pdf_url` | — | — | `documents[]` |
 | `cites[].doi` | `relatedIdentifiers[]`, relation Cites | — | — | — | `references[]` |
+| `funding` | — (`fundingReferences[]` need funder names and IDs, see open questions) | — | — | `note` / `N1` | `funding_info[]` |
 | `code` | `identifiers[]` (alternate identifier) | — | `number` | — | `publication_info[].artid` |
 | *(conference)* proceedings title, ISBN | `relatedItems[]`, relation IsPublishedIn, type ConferenceProceeding, with title and ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_conference_title`, `citation_isbn` | `container-title`, `ISBN` | `booktitle`, `isbn` / `T2`, `SN` | `publication_info[].conf_acronym` |
 | *(conference)* venue | `geoLocations[].geoLocationPlace` | — | `event-place` | `venue` / `CY` | — |
@@ -387,9 +423,10 @@ Pull requests to this repository run it on the examples.
 
 ## Open questions
 
-- **Curated initials in Indico.** SPMS printed initials editors had curated (Yongbin → Y.B., Ross
-  → R.B.); the Indico JACoW plugin generates them from the given names, so the same authors may now
-  appear as Y. Leng or R. Hogan. Should the JACoW profile let authors set their initials, or should
+- **Curated initials in Indico.** For about one author in five, SPMS printed initials that editors
+  had curated and that can't be derived from the names (Yongbin → Y.B., Chih-Wei → C.W.); the
+  Indico JACoW plugin generates them from the given names, so the same authors may now appear as Y.
+  Leng, or with C.-W. where SPMS printed C.W. Should the JACoW profile let authors set their initials, or should
   they enter their given names so that the rule gives them (Yong Bin)?
 - **Indico IDs in DataCite.** MEOW sends its author ID with the scheme `JACoW-ID`, the scheme of the
   SPMS IDs, so DataCite has two numbering systems under one name. What does MEOW's author ID hold
@@ -400,6 +437,9 @@ Pull requests to this repository run it on the examples.
   field of its own, so that MEOW can tell a no-show from an editorial exclusion?
 - **SPMS names with only initials.** About 0.2% of SPMS authors have only initials as a first name.
   Are they completed from Indico profiles, where the same person has one, or left as they are?
+- **Funding.** SPMS had a funding note (`agency`) per paper; where is it in Indico, and should it
+  become structured (funder name and ROR or Crossref Funder ID) for DataCite's
+  `fundingReferences`?
 - **Archive.** Where are the records archived besides the proceedings sites: a Git repository per
   conference, object storage, or both?
 
@@ -407,4 +447,4 @@ Pull requests to this repository run it on the examples.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year |
+| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports |

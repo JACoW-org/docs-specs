@@ -1,0 +1,41 @@
+{
+  "$schema": "https://specs.jacow.org/schema/conference/0.1.json",
+  "record": {
+    "id": "IBIC2019",
+    "version": 1,
+    "created": "2027-01-15T10:00:00+01:00",
+    "source": { "system": "spms", "url": "https://oraweb.cern.ch/pls/ibic2019/", "event_id": "ibic2019" },
+    "generator": { "name": "SPMS converter", "version": "0.0.0-example" }
+  },
+  "conference": {
+    "acronym": "IBIC'19",
+    "title": "8th International Beam Instrumentation Conference",
+    "series": { "name": "International Beam Instrumentation Conference", "acronym": "IBIC", "number": 8 },
+    "dates": { "start": "2019-09-08", "end": "2019-09-12" },
+    "timezone": "Europe/Stockholm",
+    "venue": { "city": "Malmö", "country": "SE", "as_printed": "Malmö, Sweden" },
+    "language": "en"
+  },
+  "proceedings": {
+    "status": "published",
+    "title": "Proceedings of the 8th International Beam Instrumentation Conference",
+    "doi": "10.18429/JACoW-IBIC2019",
+    "landing_page": "https://jacow.org/ibic2019/",
+    "isbn": "978-3-95450-204-2",
+    "issn": "2673-5350",
+    "publisher": { "name": "JACoW Publishing", "place": "Geneva, Switzerland" },
+    "editors": [
+      { "given_name": "Volker RW", "family_name": "Schaa", "orcid": "https://orcid.org/0000-0003-1866-8570", "affiliations": ["a1"] },
+      { "given_name": "Andreas", "family_name": "Jansson", "orcid": "https://orcid.org/0000-0002-4179-3604", "affiliations": ["a2"] },
+      { "given_name": "Thomas", "family_name": "Shea", "ids": { "spms": "2122" }, "affiliations": ["a2"] },
+      { "given_name": "Johan", "family_name": "Olander", "ids": { "spms": "76348" }, "affiliations": ["a2"] }
+    ],
+    "dates": { "issued": "2019-11" },
+    "license": { "id": "CC-BY-3.0", "url": "https://creativecommons.org/licenses/by/3.0/" },
+    "copyright_year": 2019
+  },
+  "affiliations": [
+    { "id": "a1", "name": "GSI Helmholtzzentrum für Schwerionenforschung", "abbreviation": "GSI", "city": "Darmstadt", "country": "DE" },
+    { "id": "a2", "name": "European Spallation Source", "abbreviation": "ESS", "city": "Lund", "country": "SE" }
+  ]
+}
