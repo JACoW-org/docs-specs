@@ -9,7 +9,7 @@ approved by the maintainers of the tools that implement them (see
 | Specification | Covers | Implemented by | Status |
 |---|---|---|---|
 | [Paper metadata record](paper-record.md) | One persistent record per paper: title, authors with ORCID iDs, ROR-linked affiliations, pages, status, files, DOI. Every output is generated from it, and a proceedings site can be rebuilt from the stored records | MEOW (from Indico), SPMS converter (past conferences) | Draft 0.1 |
-| [Conference metadata record](conference-record.md) | One record per conference: acronym, title, series, dates, venue, hosts, and the proceedings' title, DOI, ISBN, ISSN, publisher, editors, issue date and license | MEOW (from Indico), SPMS converter (past conferences) | Draft 0.1 |
+| [Conference metadata record](conference-record.md) | One record per conference: acronym, title, series, dates, venue, hosts, and the proceedings' title, DOI, ISBN, ISSN, publishers, editors, issue date and license | MEOW (from Indico), SPMS converter (past conferences) | Draft 0.1 |
 | DataCite mapping | How the records map to DataCite metadata (creators, related item for the proceedings, dates, geo-location), for new DOIs and corrections of past ones | MEOW, DOI back-fill tool | Planned |
 | Landing page metadata | The Highwire Press (`citation_*`) and Dublin Core tags on DOI landing pages, generated from the paper record | MEOW | Planned |
 | Reference export formats | The BibTeX, RIS, EndNote, LaTeX and Word references on proceedings sites, and CSL-JSON | MEOW `xslt/`, Reference Search Tool | Planned |

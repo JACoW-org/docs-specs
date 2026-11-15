@@ -21,7 +21,7 @@
     "title": "Proceedings of the 10th International Particle Accelerator Conference",
     "landing_page": "https://jacow.org/ipac2019/",
     "isbn": "978-3-95450-208-0",
-    "publisher": { "name": "JACoW Publishing", "place": "Geneva, Switzerland" },
+    "publishers": [{ "name": "JACoW Publishing", "place": "Geneva, Switzerland" }],
     "editors": [
       { "given_name": "Mark", "family_name": "Boland", "orcid": "https://orcid.org/0000-0001-9780-5005", "affiliations": ["a1"] },
       { "given_name": "Hitoshi", "family_name": "Tanaka", "orcid": "https://orcid.org/0000-0003-1848-2338", "affiliations": ["a2"] },

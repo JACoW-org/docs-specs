@@ -151,6 +151,8 @@ def conference_rules(record):
             yield f'proceedings.dates.{name} is before the conference starts'
     if 'pre_press' in pdates and 'issued' in pdates and before(pdates['issued'], pdates['pre_press']):
         yield 'proceedings.dates.issued is before pre_press'
+    if proceedings['publishers'][0] != {'name': 'JACoW Publishing', 'place': 'Geneva, Switzerland'}:
+        yield 'proceedings.publishers must start with JACoW Publishing, Geneva, Switzerland'
     editors = proceedings['editors']
     if record['record']['source']['system'] == 'indico':
         for i, editor in enumerate(editors):

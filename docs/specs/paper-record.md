@@ -160,8 +160,19 @@ identifier its source has, so that a person or institution can be followed acros
 2. IDs from different systems MUST be kept apart: an SPMS ID and an Indico ID with the same number
    are different people.
 3. In DataCite, the ORCID iD is the main name identifier. The SPMS ID is sent as it is today
-   (scheme `JACoW-ID`, `http://jacow.org/JACoW-<8 digits>`); the Indico ID needs a scheme of its
-   own (see [Open questions](#open-questions)).
+   (scheme `JACoW-ID`, `http://jacow.org/JACoW-<8 digits>`). What is sent for authors from Indico
+   is open (see [Open questions](#open-questions)).
+4. A name identifier MUST NOT be derived from an email address, a name or an affiliation: it is
+   published, and it changes when the person moves.
+
+Today's Indico-era paper DOIs break rule 4. MEOW sends an author ID of its own under the scheme
+`JACoW-ID`, built in `event_person_factory`: until November 2024 a slug of the name and
+affiliations (`raquel-muñoz-horta-alba-cells-synchrotron`, FEL'22 to LINAC'24), and since MEOW
+commit a42f0d1 (21 November 2024) **a slug of the author's email address** where Indico has one
+(`jacek-b-biernat-gmail-com`, IPAC'25 and NAPAC'25). About 2,250 paper DOIs published in 2025 and
+2026 carry these identifiers; at least 218 of them hold a Gmail address. They are corrected with
+the DOI back-fill: the corrected records carry the ORCID iD and whatever identifier the open
+question settles, and no identifier derived from personal data.
 
 ### Presentation and publication
 
@@ -308,7 +319,7 @@ How each field reaches the generated outputs. Fields marked *(conference)* come 
 | `authors[].given_name`, `family_name` | `creators[]`: `givenName`, `familyName`, `name` = Family, Given, `nameType` Personal | `citation_author`, `DC.creator` = Family, Given | `author[]`: `given`, `family` | `author` / `AU`, with initials by the JACoW style | `authors[].full_name` = Family, Given |
 | `authors[].published_name` | — | — | — | — | — |
 | `authors[].orcid` | `creators[].nameIdentifiers[]`, scheme ORCID | `citation_author_orcid` | `author[].ORCID` | — | `authors[].ids[]`, schema ORCID |
-| `authors[].ids` | `creators[].nameIdentifiers[]`: SPMS as JACoW-ID; Indico to be decided | — | — | — | — |
+| `authors[].ids` | `creators[].nameIdentifiers[]`: SPMS as JACoW-ID; Indico to be decided, never an identifier derived from an email address or name | — | — | — | — |
 | `affiliations[]` (via the author) | `creators[].affiliation[]`: `name`, `affiliationIdentifier` (ROR), `affiliationIdentifierScheme` ROR | `citation_author_institution` | — | — | `authors[].raw_affiliations[]` |
 | `abstract` | `descriptions[]`, type Abstract | `citation_abstract`, `DC.description` | `abstract` | `abstract` / `AB` | `abstracts[]` |
 | `keywords` | `subjects[]` | `citation_keywords`, `DC.subject` | `keyword` | `keywords` / `KW` | `keywords[]` |
@@ -430,10 +441,12 @@ Pull requests to this repository run it on the examples.
   Indico JACoW plugin generates them from the given names, so the same authors may now appear as Y.
   Leng, or with C.-W. where SPMS printed C.W. Should the JACoW profile let authors set their initials, or should
   they enter their given names so that the rule gives them (Yong Bin)?
-- **Indico IDs in DataCite.** MEOW sends its author ID with the scheme `JACoW-ID`, the scheme of the
-  SPMS IDs, so DataCite has two numbering systems under one name. What does MEOW's author ID hold
-  (an Indico user, or a person in one event, which is not stable across conferences), and which
-  scheme name should Indico IDs get?
+- **Author identifiers from Indico.** MEOW's author ID is a slug of the email address or of the
+  name and affiliations (see [Identifiers](#identifiers)), not an Indico ID, and it goes to
+  DataCite under `JACoW-ID`, the scheme of the SPMS IDs. What should replace it: the
+  indico.jacow.org user ID under a scheme of its own, the SPMS ID where the account carries one, or
+  nothing beyond the ORCID iD? Waiting on whether the migration from SPMS to Indico kept the SPMS
+  IDs of the accounts it imported.
 - **Attendance in Indico.** JICT's poster police only reaches Indico as `CAT_publish` = No, which
   also means "don't publish" for editorial reasons. Should JICT record the attendance itself, in a
   field of its own, so that MEOW can tell a no-show from an editorial exclusion?
@@ -449,4 +462,4 @@ Pull requests to this repository run it on the examples.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports |
+| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports; no name identifiers derived from personal data, and MEOW's email-derived identifiers |

@@ -12,7 +12,7 @@
 ## Summary
 
 One persistent JSON record per JACoW conference, describing the conference and its proceedings:
-acronym, title, series, dates, venue, hosts, the proceedings title, DOI, ISBN, ISSN, publisher,
+acronym, title, series, dates, venue, hosts, the proceedings title, DOI, ISBN, ISSN, publishers,
 editors, issue date and license. Together with the [paper records](paper-record.md), it holds
 everything needed to generate every output: the proceedings site, the reference exports, the
 DataCite records of the papers and of the proceedings, the landing page metadata and the INSPIRE
@@ -27,7 +27,7 @@ and every output gets the same.
 ## Scope
 
 In scope: the conference as an event (acronym, title, series and edition, dates, time zone, venue,
-hosts) and its proceedings as a publication (status, title, DOI, ISBN, ISSN, publisher, editors,
+hosts) and its proceedings as a publication (status, title, DOI, ISBN, ISSN, publishers, editors,
 dates, license, copyright year, size, files of the volume as a whole).
 
 Not in scope:
@@ -120,7 +120,10 @@ The conference DOIs registered so far use three forms for the same title:
 2. As for authors in the paper record, `given_name` holds all given names in full, and MUST NOT
    hold initials in records from Indico. `ids` holds the editor's SPMS or Indico person ID, and
    `orcid` the ORCID iD, which MUST be one the editor verified at ORCID.
-3. Editors refer to institutions in the record's `affiliations` by id, as authors do in the paper
+3. The editors are the creators of the conference DOI, as in every conference DOI so far, and
+   are also listed as contributors of type Editor, so that their role is stated. Both lists
+   carry the same names, ORCID iDs and affiliations.
+4. Editors refer to institutions in the record's `affiliations` by id, as authors do in the paper
    record: each institution once, with its name, abbreviation, city, country (ISO 3166-1 alpha-2),
    SPMS or Indico ID and, from Indico, its ROR ID. Every affiliation MUST be used by an editor or a
    host.
@@ -137,7 +140,9 @@ The conference DOIs registered so far use three forms for the same title:
    series' proceedings, if the series has one (`2673-5490` for IPAC). Both MUST have a correct
    check digit. A conference without an ISSN has no `issn`: placeholders such as PURR's
    `0000-0000` MUST NOT be written.
-5. `publisher` is JACoW Publishing, Geneva, Switzerland: `name` and `place` apart.
+5. `publishers` lists JACoW Publishing, Geneva, Switzerland first, with `name` and `place` apart,
+   then any co-publisher, as for the IPACs published with IEEE or EPS. DataCite has room for one
+   publisher and gets the first; the reference exports name them all.
 6. `dates.pre_press` is when the pre-press proceedings went online; `dates.issued` when the final
    proceedings were published. **`issued` is the publication date of the proceedings in every
    output**, never the date an output was generated, and the issue date of every paper published
@@ -175,6 +180,7 @@ MEOW builds the record from the Indico event and the PURR settings of the event:
 | `conference.hosts` | PURR: `host_info`, a sentence ("CONF2038 was hosted by ...") | No structured hosts |
 | `proceedings.isbn`, `issn` | PURR: `isbn`, `issn` | `0000-0000` means no ISSN |
 | `proceedings.editors` | PURR: `editorial_json` (first name, last name, affiliation) | The same editors are also typed as text in `editorial_board`; no ORCID iD, person ID or institution ID |
+| `proceedings.publishers` | MEOW: fixed as JACoW Publishing | No setting for a co-publisher |
 | `proceedings.dates` | MEOW, at pre-press and Final Proceedings | |
 | `proceedings.license`, `copyright_year` | PURR: `site_license_text`, `site_license_url`, `copyright_year` | The license as text, not an SPDX identifier |
 
@@ -197,7 +203,7 @@ Before Indico, the conference data was in JPSP's `conference.config`. Its fields
 | `proceedings.editors` | `conference_editor` | `<last>, <first> (<affiliation>)[ORCID:<iD>]`, or `[JACoWId:<SPMS ID>]` where there is no ORCID iD; several separated by `;` |
 | `proceedings.isbn`, `issn` | `conference_isbn`, `series_issn` | |
 | `proceedings.dates.issued` | `conference_pub_date` | |
-| `proceedings.publisher` | `conference_pub_by` | `JACoW`; `JACoW/IEEE` and `JACoW/EPS` for some IPACs |
+| `proceedings.publishers` | `conference_pub_by` | `JACoW`; `JACoW/IEEE` and `JACoW/EPS` for some IPACs, which become two publishers |
 | `proceedings.license` | `conference_pub_copyr` | The printed statement ("... under the terms of the CC BY 3.0 licence ...") |
 
 The XML export itself only names the conference (`name="IPAC 2019, Melbourne, Australia"`), and
@@ -238,8 +244,8 @@ The live DataCite records show what the conference record has to fix:
 - **Each editor's name identifier is their position in the list** (MEOW): `0`, `1`, `2`... under
   the scheme `JACoW-ID`, so the first editor of every conference has the same "ID". IPAC'23's
   editors have none. The record carries ORCID iDs and person IDs instead.
-- **The editors are listed twice** (MEOW), as creators and as contributors of type Editor, and the
-  contributors' names lack the space after the comma (`Lin,Ming-Chyuan`).
+- **The editors' names are written differently** (MEOW) in the creators and in the contributors of
+  type Editor: the contributors' names lack the space after the comma (`Lin,Ming-Chyuan`).
 - **The publication year is the year MEOW ran**, and the Issued date the day it ran; IPAC'23's
   record has no dates. INSPIRE gets the same.
 - **The conference dates and the venue are missing**, and MEOW's code fixes the license as CC BY
@@ -271,7 +277,7 @@ proceedings.
 | `proceedings.landing_page` | `url` | — | — | — | — | `urls[]` |
 | `proceedings.isbn` | `relatedIdentifiers[]` ISBN, IsPartOf | `relatedItems[]` ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_isbn` | `ISBN` | `isbn` / `SN` | `isbns[]` |
 | `proceedings.issn` | `relatedIdentifiers[]` ISSN, IsPartOf | the same | `citation_issn` | `ISSN` | `issn` / `SN` | — |
-| `proceedings.publisher` | `publisher` (`name`) | `publisher`; `relatedItems[].publisher` | `citation_publisher`, `DC.publisher` | `publisher`, `publisher-place` | `publisher`, `address` / `PB` | — |
+| `proceedings.publishers` | `publisher` (`name` of the first) | `publisher`; `relatedItems[].publisher` (the first) | `citation_publisher`, `DC.publisher` (each) | `publisher`, `publisher-place` (joined with " and ") | `publisher`, `address` / `PB` (joined with " and ") | — |
 | `proceedings.editors` | `creators[]` and `contributors[]` type Editor, with ORCID and ROR | `relatedItems[].contributors[]`, type Editor | — | `editor` | `editor` / `ED` | `authors[]`, role editor |
 | `proceedings.dates.issued` | `publicationYear`; `dates[]` Issued | `relatedItems[].publicationYear` | — | `issued` (of the volume) | — | `imprints[].date`, `publication_info[].year` |
 | `proceedings.license` | `rightsList[]` | the default of the paper's `license` | — | — | — | `license[]` |
@@ -312,6 +318,13 @@ What is generated from it, with the paper record:
       "titles": [{ "title": "Proceedings of the 1st Test Accelerator Conference" }],
       "publisher": { "name": "JACoW Publishing" },
       "publicationYear": "2027",
+      "creators": [
+        { "name": "Halvorsen, Ingrid", "nameType": "Personal", "givenName": "Ingrid", "familyName": "Halvorsen",
+          "nameIdentifiers": [{ "nameIdentifier": "https://orcid.org/0000-0002-1825-0097",
+                                "nameIdentifierScheme": "ORCID", "schemeUri": "https://orcid.org" }],
+          "affiliation": [{ "name": "European Spallation Source", "affiliationIdentifier": "https://ror.org/01wv9cn34",
+                            "affiliationIdentifierScheme": "ROR", "schemeUri": "https://ror.org" }] }
+      ],
       "contributors": [
         { "name": "Halvorsen, Ingrid", "nameType": "Personal", "contributorType": "Editor",
           "givenName": "Ingrid", "familyName": "Halvorsen",
@@ -377,6 +390,7 @@ holds ICALEPCS'19's title, ISBN and ISSN.
 - `proceedings.title` is "Proceedings of the" and the conference title;
 - the DOI is `10.18429/JACoW-<conference ID>`;
 - the ISBN and ISSN have correct check digits;
+- the first publisher is JACoW Publishing, Geneva, Switzerland;
 - the proceedings dates are not before the conference starts, and `issued` not before
   `pre_press`;
 - for records from Indico, editors' given names hold no initials;
@@ -402,13 +416,9 @@ python tools/validate.py meta/conference.json meta/*.json
 - **Editors in PURR.** Should PURR take the editors from Indico users (with the ORCID iD from the
   JACoW profile and the ROR ID of the affiliation) instead of `editorial_json` and
   `editorial_board`, so that the record gets identifiers?
-- **Creators of the conference DOI.** DataCite requires creators. Should they stay the editors,
-  as today, or be JACoW as an organisation, with the editors only as contributors?
-- **Co-published proceedings.** Some IPACs were published by JACoW with IEEE or EPS. Is
-  `publisher` a list, or does the record name JACoW Publishing and the partner elsewhere?
 - **Publisher in DataCite.** SPMS-era records include the place ("JACoW Publishing, Geneva,
-  Switzerland"), MEOW's don't. Should DataCite get the name only, with JACoW's ROR ID (if it has
-  one) as the publisher identifier?
+  Switzerland"), MEOW's don't. Should DataCite get the first publisher's name only, with JACoW's
+  ROR ID (if it has one) as the publisher identifier?
 - **The look of the site.** A rebuilt site needs the logo, colours and table-of-contents grouping
   too. Are they kept in a site configuration next to the records, or under `extensions.meow`?
 - **The printed statements.** Is the license statement printed on the papers (and the pre-print
@@ -419,4 +429,4 @@ python tools/validate.py meta/conference.json meta/*.json
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports |
+| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports; editors as creators of the conference DOI; a list of publishers |

@@ -23,7 +23,7 @@
     "landing_page": "https://jacow.org/ibic2019/",
     "isbn": "978-3-95450-204-2",
     "issn": "2673-5350",
-    "publisher": { "name": "JACoW Publishing", "place": "Geneva, Switzerland" },
+    "publishers": [{ "name": "JACoW Publishing", "place": "Geneva, Switzerland" }],
     "editors": [
       { "given_name": "Volker RW", "family_name": "Schaa", "orcid": "https://orcid.org/0000-0003-1866-8570", "affiliations": ["a1"] },
       { "given_name": "Andreas", "family_name": "Jansson", "orcid": "https://orcid.org/0000-0002-4179-3604", "affiliations": ["a2"] },

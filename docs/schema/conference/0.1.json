@@ -126,7 +126,7 @@
     "proceedings": {
       "description": "The proceedings volume.",
       "type": "object",
-      "required": ["status", "title", "publisher", "editors"],
+      "required": ["status", "title", "publishers", "editors"],
       "additionalProperties": false,
       "properties": {
         "status": {
@@ -153,17 +153,22 @@
           "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{3}[0-9X]$"
         },
-        "publisher": {
-          "type": "object",
-          "required": ["name", "place"],
-          "additionalProperties": false,
-          "properties": {
-            "name": { "description": "JACoW Publishing.", "$ref": "#/$defs/text" },
-            "place": { "description": "Geneva, Switzerland.", "$ref": "#/$defs/text" }
+        "publishers": {
+          "description": "JACoW Publishing (Geneva, Switzerland) first, then any co-publisher (IEEE or EPS for some IPACs).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "place"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "description": "E.g. JACoW Publishing.", "$ref": "#/$defs/text" },
+              "place": { "description": "E.g. Geneva, Switzerland.", "$ref": "#/$defs/text" }
+            }
           }
         },
         "editors": {
-          "description": "The editors, in the order printed in the proceedings.",
+          "description": "The editors, in the order printed in the proceedings. They are the creators of the conference DOI.",
           "type": "array",
           "items": { "$ref": "#/$defs/editor" }
         },

@@ -23,7 +23,7 @@
     "doi": "10.18429/JACoW-TAC2027",
     "landing_page": "https://jacow.org/tac2027/",
     "isbn": "978-3-95450-999-7",
-    "publisher": { "name": "JACoW Publishing", "place": "Geneva, Switzerland" },
+    "publishers": [{ "name": "JACoW Publishing", "place": "Geneva, Switzerland" }],
     "editors": [
       {
         "given_name": "Ingrid",
