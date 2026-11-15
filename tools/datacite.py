@@ -183,10 +183,23 @@ def paper_doi(record, conference_record):
         'descriptions': ([{'description': record['abstract'], 'descriptionType': 'Abstract', 'lang': lang}]
                          if 'abstract' in record else []) + [s['series_information']],
         'geoLocations': s['geoLocations'],
-        'fundingReferences': [],
+        'fundingReferences': [funding_reference(f) for f in record.get('funders', [])],
         'schemaVersion': SCHEMA_VERSION,
     }
     return payload(attributes)
+
+
+def funding_reference(f):
+    ref = {'funderName': f['name']}
+    if 'ror' in f:
+        ref.update(funderIdentifier=f['ror'], funderIdentifierType='ROR')
+    elif 'crossref_funder_id' in f:
+        ref.update(funderIdentifier=f['crossref_funder_id'], funderIdentifierType='Crossref Funder ID')
+    if 'award_number' in f:
+        ref['awardNumber'] = f['award_number']
+    if 'award_title' in f:
+        ref['awardTitle'] = f['award_title']
+    return ref
 
 
 def payload(attributes):

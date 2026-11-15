@@ -24,6 +24,10 @@
     "session": { "code": "MOXD", "title": "Opening and Invited Plenary" },
     "contribution_type": "Invited Oral Presentation"
   },
+  "funding": "Work supported by the Swedish Research Council.",
+  "funders": [
+    { "name": "Swedish Research Council", "ror": "https://ror.org/03zttf063", "award_number": "2027-00000" }
+  ],
   "affiliations": [
     { "id": "a1", "name": "European Spallation Source", "abbreviation": "ESS", "ids": { "indico": "2" }, "ror": "https://ror.org/01wv9cn34", "city": "Lund", "country": "SE" },
     { "id": "a2", "name": "Istituto Nazionale di Fisica Nucleare", "abbreviation": "INFN", "ids": { "indico": "14" }, "ror": "https://ror.org/005ta0471", "city": "Rome", "country": "IT" },

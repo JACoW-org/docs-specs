@@ -228,7 +228,14 @@
           "geoLocationPlace": "Lund, Sweden"
         }
       ],
-      "fundingReferences": [],
+      "fundingReferences": [
+        {
+          "funderName": "Swedish Research Council",
+          "funderIdentifier": "https://ror.org/03zttf063",
+          "funderIdentifierType": "ROR",
+          "awardNumber": "2027-00000"
+        }
+      ],
       "schemaVersion": "http://datacite.org/schema/kernel-4"
     }
   }

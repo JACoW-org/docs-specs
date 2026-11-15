@@ -82,7 +82,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | `types` | `resourceTypeGeneral` ConferencePaper, `resourceType` "Conference paper" | Not the other way round, as JPSP and MEOW until 2024 wrote it |
 | `creators` | Every author, in the record's order | See [People and institutions](#people-and-institutions) |
 | `titles` | `title`, with `lang` | |
-| `publisher` | `{"name": "JACoW Publishing"}`: the first of the proceedings' `publishers` | The name only: no place, unlike JPSP's "JACoW Publishing, Geneva, Switzerland" |
+| `publisher` | `{"name": "JACoW Publishing"}`: the first of the proceedings' `publishers`, with JACoW's ROR ID as `publisherIdentifier` once it has one | The name only: no place, unlike JPSP's "JACoW Publishing, Geneva, Switzerland" |
 | `publicationYear` | The year of `publication.dates.issued` | Never the year the DOI was registered |
 | `subjects` | "Accelerator Physics", then `keywords`, then `classification.track` and `subtrack` | |
 | `contributors` | None: `[]` | The proceedings' editors are contributors of the volume, so they are in `relatedItems` |
@@ -96,7 +96,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | `rightsList` | `publication.license`, see [Licenses](#licenses) | |
 | `descriptions` | `abstract` as Abstract; the conference as SeriesInformation: "<conference title> (<acronym>), <venue as printed>, <dates>" | |
 | `geoLocations` | `geoLocationPlace`: the conference's `venue.as_printed` | |
-| `fundingReferences` | None: `[]` until funding is structured (see the paper record's open questions) | |
+| `fundingReferences` | One per entry in `funders`: `funderName`, `funderIdentifier` with `funderIdentifierType` ROR or Crossref Funder ID, `awardNumber`, `awardTitle` | Not from the free-text `funding` |
 
 ### Conference DOIs
 
@@ -313,20 +313,21 @@ rules as `--lint`, which checks on a DataCite record alone what this specificati
 
 - **Author identifiers from Indico** (see the [paper record](paper-record.md#open-questions)):
   what replaces MEOW's email-derived `JACoW-ID`.
-- **Publisher identifier.** DataCite's `publisher` can carry an identifier
-  (`publisherIdentifier`, e.g. a ROR ID). Does JACoW have one, or should it get one?
+- **JACoW's ROR ID.** JACoW has none (the ROR registry was checked in November 2026); one is to be
+  requested from ROR, and then sent as `publisherIdentifier` (scheme ROR).
 - **DOIs in pre-press papers (board decision).** The pre-press papers print their DOIs, which
   don't resolve until the DOIs are made findable at Final Proceedings. Should they be made
   findable at pre-press, with the pre-press landing pages, and updated at Final Proceedings? A
   findable DOI can't be deleted, so a paper withdrawn after pre-press would keep its DOI with a
   landing page saying so. The question is in the JACoW reference and DOI metadata consistency
   plan for the board.
-- **Subjects.** "Accelerator Physics" is sent as free text, as in every JACoW DOI so far. Should
-  a classification with a scheme be added, such as the OECD Fields of Science ("Physical
-  sciences") or INSPIRE's "Accelerators"?
+- **Subjects (board decision).** "Accelerator Physics" is sent as free text, as in every JACoW
+  DOI so far. Should a classification with a scheme be added: the OECD Fields of Science
+  ("Physical sciences", the scheme DataCite recommends) or INSPIRE's "Accelerators"? The question
+  is in the JACoW reference and DOI metadata consistency plan for the board.
 
 ## Changes
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft, with the findings from the DOIs registered by JPSP and MEOW; conference DOIs for past conferences |
+| 0.1 | 2026-11-15 | First draft, with the findings from the DOIs registered by JPSP and MEOW; conference DOIs for past conferences; funding references; JACoW's ROR ID |

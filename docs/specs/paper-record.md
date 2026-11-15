@@ -201,9 +201,20 @@ paper.
 | `withdrawn` | Removed from the proceedings after publication |
 
 Attendance is recorded in Indico during the conference; posters are checked with JICT's poster
-police (see [Where the data comes from](#where-the-data-comes-from)). Which combinations a
+police. **JICT records attendance in a field of its own** (a contribution field such as
+`CAT_presented`, to be added), from which `presentation.status` comes; `CAT_publish` then only
+carries the editorial decision, so that a no-show and an editorial exclusion stay apart (see
+[Where the data comes from](#where-the-data-comes-from)). Which combinations a
 conference publishes is policy (Programme codes and paper status). A `published` record MUST have
 the DOI, landing page, pages, issue date, license and files.
+
+### Funding
+
+1. `funding` is the funding acknowledgement as printed in the footnote to the title, in plain text.
+2. `funders` lists the funders, each chosen by the authors from a list in Indico (to be added to
+   the Indico JACoW plugin) with its ROR ID, or its Crossref Funder ID where it has no ROR ID, and
+   the award number where given. It is what DataCite's `fundingReferences` are generated from.
+3. Records from SPMS have only `funding`: SPMS's `agency` note isn't turned into funders.
 
 ### Publication data
 
@@ -230,7 +241,10 @@ Reference Search Tool and DataCite (`Cites` relations) are fed from it.
 1. Each proceedings site stores its records under `meta/`: `meta/<code>.json` for the current
    version of each paper, `meta/<code>.v<version>.json` for earlier versions, and
    `meta/conference.json` for the conference record.
-2. **Completeness**: every output in [Mappings](#mappings) MUST be generated from the paper records
+2. The records, every earlier version and the published files are archived in object storage,
+   apart from the proceedings sites, so that a site can be rebuilt and a correction traced from
+   the archive alone.
+3. **Completeness**: every output in [Mappings](#mappings) MUST be generated from the paper records
    and the conference record alone. If an output needs data the records don't have, the data is
    added to this specification, not read from elsewhere.
 
@@ -261,8 +275,8 @@ MEOW builds the record from what PURR sends:
 | `authors[].orcid`, `published_name` | The linked user's JACoW profile: ORCID iD, initials format, full first name, and the author's own initials (a new profile field, to be added to the Indico JACoW plugin) |
 | `affiliations` | The person link's JACoW affiliations (the plugin's ordered list), each an Indico affiliation with its ID, name, alternative names, city, country and ROR ID (affiliation metadata) |
 | `also_presented_as` | Contributions whose field `CAT_duplicate_of` names this contribution's code (MEOW already links them and gives them this contribution's DOI) |
-| `funding` | Not in Indico yet (see [Open questions](#open-questions)) |
-| `presentation` | Contribution: start time. No-shows: JICT's poster police result, which today only reaches Indico as the contribution field `CAT_publish` = No (MEOW leaves such contributions out) |
+| `funding`, `funders` | Not in Indico yet: a funder list with ROR IDs and award numbers is to be added to the Indico JACoW plugin |
+| `presentation` | Contribution: start time. No-shows: JICT's poster police result, which today only reaches Indico as the contribution field `CAT_publish` = No (MEOW leaves such contributions out); JICT is to write it to a field of its own |
 | `publication.dates` | Editing: first submission (received), last revision (revised), acceptance (accepted); Final Proceedings (issued) |
 | `publication.pages`, `doi`, `files` | MEOW, at Final Proceedings |
 
@@ -313,7 +327,9 @@ The converter MUST:
 - drop the email addresses every export contains;
 - map SPMS's country codes to ISO 3166-1: SPMS mixes ISO codes (CH, SE, RU) with its own (D, J, F,
   I, E, UK, PRC, ROC, KOR, AUS, USA);
-- take the issue date from the live DataCite record or the proceedings where SPMS has none.
+- take the issue date from the live DataCite record or the proceedings where SPMS has none;
+- complete a given name that is only initials from the person's Indico profile, where their SPMS
+  ID is linked to an Indico account, and log it in `changes`; otherwise keep what SPMS has.
 
 ## Mappings
 
@@ -339,7 +355,8 @@ How each field reaches the generated outputs. Fields marked *(conference)* come 
 | `publication.license` | `rightsList[]` | `DC.rights` | — | — | `license[]` |
 | `publication.files[]` (paper) | `formats`, `sizes` | `citation_pdf_url` | — | — | `documents[]` |
 | `cites[].doi` | `relatedIdentifiers[]`, relation Cites | — | — | — | `references[]` |
-| `funding` | — (`fundingReferences[]` need funder names and IDs, see open questions) | — | — | `note` / `N1` | `funding_info[]` |
+| `funding` | — | — | — | `note` / `N1` | `funding_info[]` |
+| `funders` | `fundingReferences[]`: `funderName`, `funderIdentifier` (ROR or Crossref Funder ID), `awardNumber`, `awardTitle` | — | — | — | — |
 | `code` | — (it is in the DOI) | — | `number` | — | `publication_info[].artid` |
 | *(conference)* proceedings title, ISBN | `relatedItems[]`, relation IsPublishedIn, type ConferenceProceeding, with title and ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_conference_title`, `citation_isbn` | `container-title`, `ISBN` | `booktitle`, `isbn` / `T2`, `SN` | `publication_info[].conf_acronym` |
 | *(conference)* venue | `geoLocations[].geoLocationPlace` | — | `event-place` | `venue` / `CY` | — |
@@ -454,19 +471,9 @@ Pull requests to this repository run it on the examples.
   indico.jacow.org user ID under a scheme of its own, the SPMS ID where the account carries one, or
   nothing beyond the ORCID iD? Waiting on whether the migration from SPMS to Indico kept the SPMS
   IDs of the accounts it imported.
-- **Attendance in Indico.** JICT's poster police only reaches Indico as `CAT_publish` = No, which
-  also means "don't publish" for editorial reasons. Should JICT record the attendance itself, in a
-  field of its own, so that MEOW can tell a no-show from an editorial exclusion?
-- **SPMS names with only initials.** About 0.2% of SPMS authors have only initials as a first name.
-  Are they completed from Indico profiles, where the same person has one, or left as they are?
-- **Funding.** SPMS had a funding note (`agency`) per paper; where is it in Indico, and should it
-  become structured (funder name and ROR or Crossref Funder ID) for DataCite's
-  `fundingReferences`?
-- **Archive.** Where are the records archived besides the proceedings sites: a Git repository per
-  conference, object storage, or both?
 
 ## Changes
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports; no name identifiers derived from personal data, and MEOW's email-derived identifiers; `custom_initials` |
+| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports; no name identifiers derived from personal data, and MEOW's email-derived identifiers; `custom_initials`; `funders`; attendance from JICT in its own field; archive in object storage; SPMS initials completed where linked |

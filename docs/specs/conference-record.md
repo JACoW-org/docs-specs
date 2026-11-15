@@ -151,6 +151,9 @@ The conference DOIs registered so far use three forms for the same title:
    month, or the year.
 7. `license` is the license of the proceedings and the default for its papers; each paper record
    states its own. `copyright_year` is the year in the copyright statement printed on the papers.
+   **The statements printed on the papers are generated**, from `license` and `copyright_year`
+   by one fixed wording per license (and, for papers in peer review, the pre-print statement), not
+   stored as typed. A converter MAY keep the statement SPMS printed under `extensions.spms`.
 8. `pages` is the number of pages, and `files` lists files of the volume as a whole (all papers
    in one PDF, the front matter, the abstract booklet), with URL and, where known, size and
    SHA-256 checksum.
@@ -162,7 +165,10 @@ The conference DOIs registered so far use three forms for the same title:
    and earlier versions as `meta/conference.v<version>.json`.
 2. **Completeness**, as for the paper record: every output in [Mappings](#mappings) MUST be
    generated from the conference record and the paper records alone.
-3. A paper record names its conference by `conference.id`; it MUST match the conference record's
+3. The look of the proceedings site (logo, colours, the grouping of the table of contents) is not
+   metadata: it is kept in a site configuration file, `meta/site.json`, stored and archived next to
+   the records, not in the record.
+4. A paper record names its conference by `conference.id`; it MUST match the conference record's
    `record.id`.
 
 ## Where the data comes from
@@ -419,17 +425,11 @@ python tools/validate.py meta/conference.json meta/*.json
   editor without an Indico account or ORCID iD, whether the affiliation is the one in the profile
   at Final Proceedings or one chosen for the conference, and how `editorial_board` (the printed
   editorial page) is generated from the same list.
-- **Publisher in DataCite.** SPMS-era records include the place ("JACoW Publishing, Geneva,
-  Switzerland"), MEOW's don't. Should DataCite get the first publisher's name only, with JACoW's
-  ROR ID (if it has one) as the publisher identifier?
-- **The look of the site.** A rebuilt site needs the logo, colours and table-of-contents grouping
-  too. Are they kept in a site configuration next to the records, or under `extensions.meow`?
-- **The printed statements.** Is the license statement printed on the papers (and the pre-print
-  statement for papers in peer review) generated from `license` and `copyright_year`, or stored as
-  printed?
+- **The fixed wordings.** The license and pre-print statements are generated; their exact
+  wording per license is still to be agreed, with the JACoW Unique Style Guide.
 
 ## Changes
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports; editors as creators of the conference DOI; a list of publishers; conference DOIs for past conferences; editors from Indico users in principle |
+| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports; editors as creators of the conference DOI; a list of publishers; conference DOIs for past conferences; editors from Indico users in principle; site configuration file; generated statements |
