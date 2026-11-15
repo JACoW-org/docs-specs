@@ -225,7 +225,9 @@ EndNote), the en dash in Word, the ASCII key, `publisher` and `address` apart in
     ```sh
     # MEOW: into xslt/, where it loads them from (generate_contribution_references.py)
     base=https://specs.jacow.org/reference-templates/0.1/xslt
-    for f in bibtex endnote latex ris word SHA256SUMS; do curl -fsSO --output-dir xslt "$base/$f"; done
+    for f in bibtex.xml endnote.xml latex.xml ris.xml word.xml SHA256SUMS; do
+      curl -fsSO --output-dir xslt "$base/$f"
+    done
     (cd xslt && sha256sum -c SHA256SUMS)
     ```
 
