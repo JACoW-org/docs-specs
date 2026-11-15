@@ -1,0 +1,212 @@
+{
+  "data": {
+    "type": "dois",
+    "id": "10.18429/JACoW-IPAC2019-WEPGW034",
+    "attributes": {
+      "doi": "10.18429/JACoW-IPAC2019-WEPGW034",
+      "url": "https://jacow.org/ipac2019/doi/JACoW-IPAC2019-WEPGW034.html",
+      "types": {
+        "resourceTypeGeneral": "ConferencePaper",
+        "resourceType": "Conference paper"
+      },
+      "creators": [
+        {
+          "name": "Jang, Si-Won",
+          "nameType": "Personal",
+          "givenName": "Si-Won",
+          "familyName": "Jang",
+          "nameIdentifiers": [
+            {
+              "nameIdentifier": "http://jacow.org/JACoW-00044762",
+              "nameIdentifierScheme": "JACoW-ID",
+              "schemeUri": "http://jacow.org/"
+            }
+          ],
+          "affiliation": [
+            {
+              "name": "Korea University Sejong Campus"
+            }
+          ]
+        },
+        {
+          "name": "Hayano, Hitoshi",
+          "nameType": "Personal",
+          "givenName": "Hitoshi",
+          "familyName": "Hayano",
+          "nameIdentifiers": [
+            {
+              "nameIdentifier": "http://jacow.org/JACoW-00012862",
+              "nameIdentifierScheme": "JACoW-ID",
+              "schemeUri": "http://jacow.org/"
+            }
+          ],
+          "affiliation": [
+            {
+              "name": "High Energy Accelerator Research Organization"
+            }
+          ]
+        },
+        {
+          "name": "Kim, Eun-San",
+          "nameType": "Personal",
+          "givenName": "Eun-San",
+          "familyName": "Kim",
+          "nameIdentifiers": [
+            {
+              "nameIdentifier": "http://jacow.org/JACoW-00001129",
+              "nameIdentifierScheme": "JACoW-ID",
+              "schemeUri": "http://jacow.org/"
+            }
+          ],
+          "affiliation": [
+            {
+              "name": "Korea University Sejong Campus"
+            }
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "title": "Development of L-band Cavity BPM for STF",
+          "lang": "en"
+        }
+      ],
+      "publisher": {
+        "name": "JACoW Publishing"
+      },
+      "publicationYear": "2019",
+      "subjects": [
+        {
+          "subject": "Accelerator Physics",
+          "lang": "en"
+        },
+        {
+          "subject": "MC6: Beam Instrumentation, Controls, Feedback and Operational Aspects",
+          "lang": "en"
+        },
+        {
+          "subject": "T03 Beam Diagnostics and Instrumentation",
+          "lang": "en"
+        }
+      ],
+      "contributors": [],
+      "dates": [
+        {
+          "date": "2019-06",
+          "dateType": "Issued"
+        },
+        {
+          "date": "2019-05-19/2019-05-24",
+          "dateType": "Other",
+          "dateInformation": "Conference dates"
+        }
+      ],
+      "language": "en",
+      "identifiers": [],
+      "relatedIdentifiers": [
+        {
+          "relatedIdentifier": "978-3-95450-208-0",
+          "relatedIdentifierType": "ISBN",
+          "relationType": "IsPartOf"
+        }
+      ],
+      "relatedItems": [
+        {
+          "relationType": "IsPublishedIn",
+          "relatedItemType": "ConferenceProceeding",
+          "titles": [
+            {
+              "title": "Proceedings of the 10th International Particle Accelerator Conference"
+            }
+          ],
+          "publicationYear": "2019",
+          "publisher": "JACoW Publishing",
+          "contributors": [
+            {
+              "name": "Boland, Mark",
+              "nameType": "Personal",
+              "givenName": "Mark",
+              "familyName": "Boland",
+              "contributorType": "Editor"
+            },
+            {
+              "name": "Tanaka, Hitoshi",
+              "nameType": "Personal",
+              "givenName": "Hitoshi",
+              "familyName": "Tanaka",
+              "contributorType": "Editor"
+            },
+            {
+              "name": "Button, David",
+              "nameType": "Personal",
+              "givenName": "David",
+              "familyName": "Button",
+              "contributorType": "Editor"
+            },
+            {
+              "name": "Dowd, Rohan",
+              "nameType": "Personal",
+              "givenName": "Rohan",
+              "familyName": "Dowd",
+              "contributorType": "Editor"
+            },
+            {
+              "name": "Schaa, Volker RW",
+              "nameType": "Personal",
+              "givenName": "Volker RW",
+              "familyName": "Schaa",
+              "contributorType": "Editor"
+            },
+            {
+              "name": "Tan, Eugene",
+              "nameType": "Personal",
+              "givenName": "Eugene",
+              "familyName": "Tan",
+              "contributorType": "Editor"
+            }
+          ],
+          "relatedItemIdentifier": {
+            "relatedItemIdentifier": "978-3-95450-208-0",
+            "relatedItemIdentifierType": "ISBN"
+          },
+          "firstPage": "2547",
+          "lastPage": "2549"
+        }
+      ],
+      "sizes": [
+        "3 pages"
+      ],
+      "formats": [
+        "application/pdf"
+      ],
+      "rightsList": [
+        {
+          "rights": "Creative Commons Attribution 3.0 Unported",
+          "rightsUri": "https://creativecommons.org/licenses/by/3.0/",
+          "rightsIdentifier": "cc-by-3.0",
+          "rightsIdentifierScheme": "SPDX",
+          "schemeUri": "https://spdx.org/licenses/"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "We developed a L-band beam position monitor with position resolution of few hundred nano meter for Superconducting Test Faciliy(STF) in KEK. The L-band BPM was developed to install inside the superconducting cryomodule of STF in KEK and it's test was performed at Accelerator Test Facility in KEK. The three L-band BPM are fabricated and installed at the end of Linac of ATF. The position resolution measurement was performed with new L-band BPM electronics.In this talk, we will describe about the development of L-band BPM and its beam test results of nano meter level beam position resolution with new electronics system.",
+          "descriptionType": "Abstract",
+          "lang": "en"
+        },
+        {
+          "description": "10th International Particle Accelerator Conference (IPAC'19), Melbourne, Australia, 19–24 May 2019",
+          "descriptionType": "SeriesInformation",
+          "lang": "en"
+        }
+      ],
+      "geoLocations": [
+        {
+          "geoLocationPlace": "Melbourne, Australia"
+        }
+      ],
+      "fundingReferences": [],
+      "schemaVersion": "http://datacite.org/schema/kernel-4"
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "data": {
+    "type": "dois",
+    "id": "10.18429/JACoW-TAC2027-MOXD01",
+    "attributes": {
+      "doi": "10.18429/JACoW-TAC2027-MOXD01",
+      "url": "https://jacow.org/tac2027/doi/jacow-tac2027-moxd01/",
+      "types": {
+        "resourceTypeGeneral": "ConferencePaper",
+        "resourceType": "Conference paper"
+      },
+      "creators": [
+        {
+          "name": "Halvorsen, Ingrid",
+          "nameType": "Personal",
+          "givenName": "Ingrid",
+          "familyName": "Halvorsen",
+          "nameIdentifiers": [
+            {
+              "nameIdentifier": "https://orcid.org/0000-0002-1825-0097",
+              "nameIdentifierScheme": "ORCID",
+              "schemeUri": "https://orcid.org"
+            }
+          ],
+          "affiliation": [
+            {
+              "name": "European Spallation Source",
+              "affiliationIdentifier": "https://ror.org/01wv9cn34",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            }
+          ]
+        },
+        {
+          "name": "Wierzbicki, Tomasz",
+          "nameType": "Personal",
+          "givenName": "Tomasz",
+          "familyName": "Wierzbicki",
+          "nameIdentifiers": [],
+          "affiliation": [
+            {
+              "name": "European Spallation Source",
+              "affiliationIdentifier": "https://ror.org/01wv9cn34",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            },
+            {
+              "name": "Istituto Nazionale di Fisica Nucleare",
+              "affiliationIdentifier": "https://ror.org/005ta0471",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            }
+          ]
+        },
+        {
+          "name": "Ashdown, Rachel",
+          "nameType": "Personal",
+          "givenName": "Rachel",
+          "familyName": "Ashdown",
+          "nameIdentifiers": [],
+          "affiliation": [
+            {
+              "name": "Science and Technology Facilities Council",
+              "affiliationIdentifier": "https://ror.org/057g20z61",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            },
+            {
+              "name": "European Spallation Source",
+              "affiliationIdentifier": "https://ror.org/01wv9cn34",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            },
+            {
+              "name": "Diamond Light Source",
+              "affiliationIdentifier": "https://ror.org/05etxs293",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            },
+            {
+              "name": "Institut Laue-Langevin",
+              "affiliationIdentifier": "https://ror.org/01xtjs520",
+              "affiliationIdentifierScheme": "ROR",
+              "schemeUri": "https://ror.org"
+            }
+          ]
+        }
+      ],
+      "titles": [
+        {
+          "title": "Status of the European Spallation Source Linac Commissioning",
+          "lang": "en"
+        }
+      ],
+      "publisher": {
+        "name": "JACoW Publishing"
+      },
+      "publicationYear": "2027",
+      "subjects": [
+        {
+          "subject": "Accelerator Physics",
+          "lang": "en"
+        },
+        {
+          "subject": "linac",
+          "lang": "en"
+        },
+        {
+          "subject": "commissioning",
+          "lang": "en"
+        },
+        {
+          "subject": "spallation",
+          "lang": "en"
+        },
+        {
+          "subject": "Linear Accelerators",
+          "lang": "en"
+        }
+      ],
+      "contributors": [],
+      "dates": [
+        {
+          "date": "2027-08-16",
+          "dateType": "Issued"
+        },
+        {
+          "date": "2027-04-19",
+          "dateType": "Submitted"
+        },
+        {
+          "date": "2027-05-06",
+          "dateType": "Accepted"
+        },
+        {
+          "date": "2027-05-04",
+          "dateType": "Updated"
+        },
+        {
+          "date": "2027-05-03/2027-05-05",
+          "dateType": "Other",
+          "dateInformation": "Conference dates"
+        }
+      ],
+      "language": "en",
+      "identifiers": [],
+      "relatedIdentifiers": [
+        {
+          "relatedIdentifier": "10.18429/JACoW-TAC2027",
+          "relatedIdentifierType": "DOI",
+          "relationType": "IsPartOf"
+        },
+        {
+          "relatedIdentifier": "978-3-95450-999-7",
+          "relatedIdentifierType": "ISBN",
+          "relationType": "IsPartOf"
+        },
+        {
+          "relatedIdentifier": "10.1088/1402-4896/aa9bff",
+          "relatedIdentifierType": "DOI",
+          "relationType": "Cites"
+        }
+      ],
+      "relatedItems": [
+        {
+          "relationType": "IsPublishedIn",
+          "relatedItemType": "ConferenceProceeding",
+          "titles": [
+            {
+              "title": "Proceedings of the 1st Test Accelerator Conference"
+            }
+          ],
+          "publicationYear": "2027",
+          "publisher": "JACoW Publishing",
+          "contributors": [
+            {
+              "name": "Halvorsen, Ingrid",
+              "nameType": "Personal",
+              "givenName": "Ingrid",
+              "familyName": "Halvorsen",
+              "contributorType": "Editor"
+            },
+            {
+              "name": "Ashdown, Rachel",
+              "nameType": "Personal",
+              "givenName": "Rachel",
+              "familyName": "Ashdown",
+              "contributorType": "Editor"
+            }
+          ],
+          "relatedItemIdentifier": {
+            "relatedItemIdentifier": "10.18429/JACoW-TAC2027",
+            "relatedItemIdentifierType": "DOI"
+          },
+          "firstPage": "1",
+          "lastPage": "5"
+        }
+      ],
+      "sizes": [
+        "5 pages"
+      ],
+      "formats": [
+        "application/pdf"
+      ],
+      "rightsList": [
+        {
+          "rights": "Creative Commons Attribution 4.0 International",
+          "rightsUri": "https://creativecommons.org/licenses/by/4.0/",
+          "rightsIdentifier": "cc-by-4.0",
+          "rightsIdentifierScheme": "SPDX",
+          "schemeUri": "https://spdx.org/licenses/"
+        }
+      ],
+      "descriptions": [
+        {
+          "description": "The European Spallation Source linac accelerates protons to 2 GeV for a 5 MW spallation source. This talk summarises the beam commissioning of the normal-conducting front end and the first superconducting sections, including RF conditioning, beam loss studies and the progress towards beam on target. Lessons learned for the remaining high-beta cryomodules are discussed.",
+          "descriptionType": "Abstract",
+          "lang": "en"
+        },
+        {
+          "description": "1st Test Accelerator Conference (TAC'27), Lund, Sweden, 3–5 May 2027",
+          "descriptionType": "SeriesInformation",
+          "lang": "en"
+        }
+      ],
+      "geoLocations": [
+        {
+          "geoLocationPlace": "Lund, Sweden"
+        }
+      ],
+      "fundingReferences": [],
+      "schemaVersion": "http://datacite.org/schema/kernel-4"
+    }
+  }
+}

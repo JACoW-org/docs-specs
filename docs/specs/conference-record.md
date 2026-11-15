@@ -275,7 +275,7 @@ proceedings.
 | `proceedings.title` | `titles[].title` | `relatedItems[].titles` (IsPublishedIn) | `citation_conference_title` | `container-title` | `booktitle` in full / `T2` | `titles[].title` |
 | `proceedings.doi` | `doi` | `relatedItems[].relatedItemIdentifier`, `relatedIdentifiers[]` IsPartOf | — | — | — | — |
 | `proceedings.landing_page` | `url` | — | — | — | — | `urls[]` |
-| `proceedings.isbn` | `relatedIdentifiers[]` ISBN, IsPartOf | `relatedItems[]` ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_isbn` | `ISBN` | `isbn` / `SN` | `isbns[]` |
+| `proceedings.isbn` | `identifiers[]` ISBN (alternate identifier) | `relatedItems[]` ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_isbn` | `ISBN` | `isbn` / `SN` | `isbns[]` |
 | `proceedings.issn` | `relatedIdentifiers[]` ISSN, IsPartOf | the same | `citation_issn` | `ISSN` | `issn` / `SN` | — |
 | `proceedings.publishers` | `publisher` (`name` of the first) | `publisher`; `relatedItems[].publisher` (the first) | `citation_publisher`, `DC.publisher` (each) | `publisher`, `publisher-place` (joined with " and ") | `publisher`, `address` / `PB` (joined with " and ") | — |
 | `proceedings.editors` | `creators[]` and `contributors[]` type Editor, with ORCID and ROR | `relatedItems[].contributors[]`, type Editor | — | `editor` | `editor` / `ED` | `authors[]`, role editor |
@@ -284,7 +284,7 @@ proceedings.
 | `proceedings.pages` | `sizes[]` ("N pages") | — | — | — | — | — |
 | `proceedings.files` | `formats[]`, `sizes[]` | — | — | — | — | `documents[]` |
 
-The DataCite mapping in full is the subject of the DataCite mapping specification.
+The DataCite mapping in full, with the rules for corrections, is the [DataCite mapping](datacite.md) specification.
 
 ## Examples
 
@@ -341,9 +341,7 @@ What is generated from it, with the paper record:
         { "date": "2027-05-03/2027-05-05", "dateType": "Other", "dateInformation": "Conference dates" }
       ],
       "geoLocations": [{ "geoLocationPlace": "Lund, Sweden" }],
-      "relatedIdentifiers": [
-        { "relatedIdentifier": "978-3-95450-999-7", "relatedIdentifierType": "ISBN", "relationType": "IsPartOf" }
-      ]
+      "identifiers": [{ "identifier": "978-3-95450-999-7", "identifierType": "ISBN" }]
     }
     ```
 

@@ -169,9 +169,10 @@ Today's Indico-era paper DOIs break rule 4. MEOW sends an author ID of its own u
 `JACoW-ID`, built in `event_person_factory`: until November 2024 a slug of the name and
 affiliations (`raquel-muñoz-horta-alba-cells-synchrotron`, FEL'22 to LINAC'24), and since MEOW
 commit a42f0d1 (21 November 2024) **a slug of the author's email address** where Indico has one
-(`jacek-b-biernat-gmail-com`, IPAC'25 and NAPAC'25). About 2,250 paper DOIs published in 2025 and
-2026 carry these identifiers; at least 218 of them hold a Gmail address. They are corrected with
-the DOI back-fill: the corrected records carry the ORCID iD and whatever identifier the open
+(`jacek-b-biernat-gmail-com`, from IBIC'24 in December 2024). About 2,400 paper DOIs, from IBIC'24
+to ERL'24 (October 2026), carry about 17,100 of these identifiers, and MEOW still sends them (see
+the [DataCite mapping](datacite.md#what-the-registered-dois-show)). They are corrected with the DOI
+back-fill: the corrected records carry the ORCID iD and whatever identifier the open
 question settles, and no identifier derived from personal data.
 
 ### Presentation and publication
@@ -333,15 +334,15 @@ How each field reaches the generated outputs. Fields marked *(conference)* come 
 | `publication.files[]` (paper) | `formats`, `sizes` | `citation_pdf_url` | — | — | `documents[]` |
 | `cites[].doi` | `relatedIdentifiers[]`, relation Cites | — | — | — | `references[]` |
 | `funding` | — (`fundingReferences[]` need funder names and IDs, see open questions) | — | — | `note` / `N1` | `funding_info[]` |
-| `code` | `identifiers[]` (alternate identifier) | — | `number` | — | `publication_info[].artid` |
+| `code` | — (it is in the DOI) | — | `number` | — | `publication_info[].artid` |
 | *(conference)* proceedings title, ISBN | `relatedItems[]`, relation IsPublishedIn, type ConferenceProceeding, with title and ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_conference_title`, `citation_isbn` | `container-title`, `ISBN` | `booktitle`, `isbn` / `T2`, `SN` | `publication_info[].conf_acronym` |
 | *(conference)* venue | `geoLocations[].geoLocationPlace` | — | `event-place` | `venue` / `CY` | — |
 | *(conference)* conference dates | `dates[]`, type Other, `dateInformation` "Conference dates" | — | `event-date` | — | — |
 | *(conference)* publisher, place | `publisher`; `relatedItems[].publisher` | `citation_publisher`, `DC.publisher` | `publisher`, `publisher-place` | `publisher`, `address` / `PB` | — |
 | *(conference)* ISSN | `relatedIdentifiers[]` ISSN, IsPartOf | `citation_issn` | `ISSN` | `issn` / `SN` | — |
 
-The DataCite mapping in full, with the conference-level DOI and corrections of past DOIs, is the
-subject of the DataCite mapping specification.
+The DataCite mapping in full, with the conference DOI and the corrections of registered DOIs, is
+the [DataCite mapping](datacite.md) specification.
 
 ## Examples
 
