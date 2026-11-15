@@ -222,10 +222,11 @@ information) and the proceedings site.
 
 ## What today's conference DOIs show
 
-JACoW has registered DOIs since 2016: the first were FEL'15's, in February 2016. Some earlier
-conferences were registered later: IPAC'14 in March 2016, IPAC'10 in December 2020. The prefix
-10.18429 now holds 26,164 DOIs. JPSP registered the first conference DOIs in late 2019 (FEL'19,
-SRF'19); MEOW registers one for each conference it publishes, with an INSPIRE record.
+JACoW has registered paper DOIs (one per paper) since 2016: the first were FEL'15's, in February
+2016. Some earlier conferences got paper DOIs later: IPAC'14 in March 2016, IPAC'10 in December
+2020. The prefix 10.18429 now holds 26,164 DOIs. Conference DOIs (one per proceedings volume)
+started later: JPSP registered the first in late 2019 (FEL'19, SRF'19), still in the SPMS era;
+MEOW registers one for each conference it publishes, with an INSPIRE record.
 
 The live DataCite records show what the conference record has to fix:
 
