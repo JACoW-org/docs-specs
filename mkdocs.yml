@@ -55,5 +55,6 @@ nav:
     - Paper metadata record: specs/paper-record.md
     - Conference metadata record: specs/conference-record.md
     - DataCite mapping: specs/datacite.md
+    - Reference exports: specs/reference-exports.md
   - Schemas: schema/index.md
   - Glossary: glossary.md

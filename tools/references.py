@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Reference exports from JACoW records: the reference text, the reference XML for the XSLT
+templates, CSL-JSON, and a check of a set of templates against them.
+
+    python tools/references.py conference.json paper.json ...            # text and CSL-JSON
+    python tools/references.py --status unpublished conference.json paper.json
+    python tools/references.py --xslt DIR conference.json paper.json      # run the templates in DIR
+    python tools/references.py --check DIR conference.json paper.json ... # check them
+
+The reference text is the JACoW style for a paper in JACoW proceedings (docs/specs/reference-exports.md);
+reference_text() is its definition in code. --xslt and --check need lxml. --check renders every
+paper in every status that applies, and checks that the Word and LaTeX outputs read as the
+reference text, that the RIS, EndNote and BibTeX outputs are well formed, and that BibTeX and
+LaTeX use the same key.
+"""
+
+import html
+import json
+import re
+import sys
+import unicodedata
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from validate import kind, published_name, validate  # noqa: E402
+
+MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+STATUSES = ('in_proceedings', 'unpublished', 'to_be_published', 'conference')
+ENDINGS = {'unpublished': 'unpublished', 'to_be_published': 'to be published', 'conference': 'this conference'}
+FORMATS = ('word', 'latex', 'bibtex', 'ris', 'endnote')
+
+
+# ---------------------------------------------------------------------------------------------
+# From the records
+
+def status_of(paper):
+    """The reference status for the proceedings site the record belongs to."""
+    return {'published': 'in_proceedings', 'withdrawn': 'in_proceedings', 'unpublished': 'unpublished',
+            'in_preparation': 'to_be_published'}[paper['publication']['status']]
+
+
+def reference_initials(author):
+    """The initials in the reference: those printed on the paper where the author chose initials
+    (the rule, hyphenated, the author's own, or SPMS's curated ones); by the rule otherwise."""
+    name = author['published_name']
+    family = ' '.join(author['family_name'].split())
+    if name['given'] == 'initials' and name['as_printed'].endswith(family):
+        return name['as_printed'][:-len(family)].strip()
+    return published_name(author['given_name'], '', 'initials').strip()
+
+
+def month(conference):
+    return MONTHS[int(conference['conference']['dates']['start'][5:7]) - 1]
+
+
+def acronym(conference, typographic=True):
+    a = conference['conference']['acronym']
+    return a.replace("'", '’') if typographic else a
+
+
+def bibtex_key(paper, conference):
+    family = unicodedata.normalize('NFKD', paper['authors'][0]['family_name'])
+    family = ''.join(c for c in family if not unicodedata.combining(c)).lower()
+    return f'{"-".join(family.split())}:{conference["record"]["id"].lower()}-{paper["code"].lower()}'
+
+
+# ---------------------------------------------------------------------------------------------
+# The reference text
+
+def reference_text(paper, conference, status=None):
+    """The JACoW reference to a paper, as plain Unicode text."""
+    status = status or status_of(paper)
+    names = [f'{reference_initials(a)} {" ".join(a["family_name"].split())}'.strip() for a in paper['authors']]
+    if len(names) > 6:
+        authors = f'{names[0]} et al.'
+    elif len(names) == 2:
+        authors = f'{names[0]} and {names[1]}'
+    else:
+        authors = ', '.join(names[:-1]) + (', and ' if len(names) > 2 else '') + names[-1]
+    c = conference['conference']
+    m = month(conference)
+    text = f'{authors}, “{" ".join(paper["title"].split())}”, '
+    text += f'in Proc. {acronym(conference)}' if status == 'in_proceedings' else f'presented at {acronym(conference)}'
+    text += f', {c["venue"]["as_printed"]}, {m}{"" if m == "May" else "."} {c["dates"]["start"][:4]}'
+    pub = paper['publication']
+    doi = pub.get('doi') if status == 'in_proceedings' else None
+    if status == 'in_proceedings':
+        if 'pages' in pub:
+            first, last = pub['pages']['first'], pub['pages']['last']
+            text += f', pp. {first}–{last}' if last > first else f', p. {first}'
+        if not doi:
+            text += f', paper {paper["code"]}'
+        text += '.'
+    else:
+        text += f', paper {paper["code"]}, {ENDINGS[status]}.'
+    if doi:
+        text += f' doi:{doi}'
+    return text
+
+
+# ---------------------------------------------------------------------------------------------
+# The reference XML (the input of the XSLT templates; MEOW's, extended)
+
+def reference_xml(paper, conference, status=None):
+    status = status or status_of(paper)
+    c, p, pub = conference['conference'], conference['proceedings'], paper['publication']
+    root = ET.Element('reference')
+
+    def add(parent, tag, value=None, **attrs):
+        e = ET.SubElement(parent, tag, {k: str(v) for k, v in attrs.items()})
+        if value is not None:
+            e.text = str(value)
+        return e
+
+    add(root, 'publisher', p['publishers'][0]['name'])
+    add(root, 'publisher-venue', p['publishers'][0]['place'])
+    publishers = add(root, 'publishers')
+    for x in p['publishers']:
+        add(publishers, 'publisher', name=x['name'], place=x['place'])
+    add(root, 'language', {'en': 'English'}.get(paper.get('language', 'en'), paper.get('language')))
+    conf = add(root, 'conference')
+    add(conf, 'code', conference['record']['id'].lower())
+    add(conf, 'booktitle-short', c['acronym'])
+    add(conf, 'booktitle-long', p['title'])
+    add(conf, 'series', c['series']['name'])
+    add(conf, 'series-number', c['series'].get('number', ''))
+    add(conf, 'venue', c['venue']['as_printed'])
+    add(conf, 'start-date', c['dates']['start'])
+    add(conf, 'end-date', c['dates']['end'])
+    add(conf, 'year', c['dates']['start'][:4])
+    add(conf, 'month', month(conference))
+    if 'issn' in p:
+        add(conf, 'issn', p['issn'])
+    add(conf, 'isbn', p.get('isbn', ''))
+    if 'doi' in p:
+        add(conf, 'doi', p['doi'])
+    contribution = add(root, 'contribution')
+    add(contribution, 'status', status)
+    add(contribution, 'paper-code', paper['code'])
+    authors = add(contribution, 'authors-list')
+    for a in paper['authors']:
+        e = add(authors, 'author')
+        add(e, 'first-name', a['given_name'])
+        add(e, 'last-name', a['family_name'])
+        add(e, 'initials', reference_initials(a))
+    editors = add(contribution, 'editors-list')
+    for ed in p['editors']:
+        e = add(editors, 'editor')
+        add(e, 'first-name', ed['given_name'])
+        add(e, 'last-name', ed['family_name'])
+        add(e, 'initials', published_name(ed['given_name'], '', 'initials').strip())
+    add(contribution, 'title', ' '.join(paper['title'].split()))
+    add(contribution, 'abstract', paper.get('abstract', ''))
+    pages = add(contribution, 'pages')
+    if status == 'in_proceedings' and 'pages' in pub:
+        add(pages, 'start-page', pub['pages']['first'])
+        add(pages, 'end-page', pub['pages']['last'])
+        add(pages, 'number', pub['pages']['last'] - pub['pages']['first'] + 1)
+    else:
+        add(pages, 'start-page', 0)
+        add(pages, 'number', 0)
+    add(contribution, 'url', pub.get('landing_page', ''))
+    add(contribution, 'doi', pub.get('doi', '') if status == 'in_proceedings' else '')
+    keywords = add(contribution, 'keywords')
+    for k in paper.get('keywords', []):
+        add(keywords, 'keyword', k)
+    return ET.tostring(root, encoding='unicode')
+
+
+# ---------------------------------------------------------------------------------------------
+# CSL-JSON
+
+def csl_json(paper, conference, status=None):
+    status = status or status_of(paper)
+    c, p, pub = conference['conference'], conference['proceedings'], paper['publication']
+    item = {
+        'id': f'{conference["record"]["id"]}-{paper["code"]}',
+        'type': 'paper-conference' if status == 'in_proceedings' else 'speech',
+        'title': ' '.join(paper['title'].split()),
+        'author': [{'given': a['given_name'], 'family': a['family_name']} for a in paper['authors']],
+        'event-title': acronym(conference),
+        'event-place': c['venue']['as_printed'],
+        'event-date': {'date-parts': [[int(x) for x in c['dates']['start'].split('-')],
+                                      [int(x) for x in c['dates']['end'].split('-')]]},
+        'number': paper['code'],
+        'language': paper.get('language', 'en'),
+    }
+    if 'abstract' in paper:
+        item['abstract'] = paper['abstract']
+    if status == 'in_proceedings':
+        item.update({
+            'container-title': p['title'],
+            'container-title-short': f'Proc. {acronym(conference)}',
+            'collection-title': c['series']['name'],
+            'publisher': ' and '.join(x['name'] for x in p['publishers']),
+            'publisher-place': p['publishers'][0]['place'],
+            'issued': {'date-parts': [[int(x) for x in pub['dates']['issued'].split('-')]]},
+        })
+        if 'number' in c['series']:
+            item['collection-number'] = c['series']['number']
+        if 'pages' in pub:
+            item['page'] = f'{pub["pages"]["first"]}-{pub["pages"]["last"]}'
+        for key, value in (('DOI', pub.get('doi')), ('URL', pub.get('landing_page')),
+                           ('ISBN', p.get('isbn')), ('ISSN', p.get('issn'))):
+            if value:
+                item[key] = value
+    else:
+        item['status'] = ENDINGS[status]
+    return item
+
+
+# ---------------------------------------------------------------------------------------------
+# Running and checking XSLT templates
+
+def transforms(directory):
+    from lxml import etree
+    return {f: etree.XSLT(etree.parse(str(Path(directory) / f'{f}.xml'))) for f in FORMATS}
+
+
+def render(templates, xml):
+    from lxml import etree
+    doc = etree.fromstring(xml.encode())
+    return {f: str(t(doc)) for f, t in templates.items()}
+
+
+def plain_word(out):
+    return ' '.join(html.unescape(re.sub(r'<[^>]+>', '', out)).split())
+
+
+def plain_latex(out):
+    body = re.sub(r'^%\\cite\{[^}]*\}\s*\\bibitem\{[^}]*\}', '', out.strip())
+    body = body.replace('``', '“').replace("''", '”').replace('--', '–')
+    body = re.sub(r'\\doi\{([^}]*)\}', r'doi:\1', body)
+    body = re.sub(r'\\emph\{([^}]*)\}', r'\1', body)
+    body = re.sub(r'\\([&%$#_{}])', r'\1', body)
+    return ' '.join(body.split()).replace("'", '’')
+
+
+def check(templates, paper, conference):
+    statuses = ['in_proceedings'] if paper['publication']['status'] == 'published' else []
+    statuses += ['unpublished', 'to_be_published', 'conference']
+    problems = []
+    for status in statuses:
+        expected = reference_text(paper, conference, status)
+        out = render(templates, reference_xml(paper, conference, status))
+        where = f'{paper["record"]["id"]} ({status})'
+        if (got := plain_word(out['word'])) != expected:
+            problems.append(f'{where} word:\n       got      {got}\n       expected {expected}')
+        if (got := plain_latex(out['latex'])) != expected:
+            problems.append(f'{where} latex:\n       got      {got}\n       expected {expected}')
+        bad = [line for line in out['ris'].splitlines()
+               if line and not re.match(r'^[A-Z][A-Z0-9]  - \S', line) and line.rstrip() != 'ER  -']
+        if bad or not out['ris'].rstrip().endswith('ER  -'):
+            problems.append(f'{where} ris: malformed lines {bad[:3]}')
+        initials = {f'{reference_initials(a)}' for a in paper['authors']}
+        for line in out['ris'].splitlines():
+            if line.startswith('AU  - ') and line.split(', ', 1)[-1] not in initials:
+                problems.append(f'{where} ris: {line!r} has other initials than the reference')
+        try:
+            ET.fromstring(out['endnote'])
+        except ET.ParseError as e:
+            problems.append(f'{where} endnote: not well-formed XML ({e})')
+        depth = 0
+        for ch in out['bibtex']:
+            depth += {'{': 1, '}': -1}.get(ch, 0)
+            if depth < 0:
+                break
+        if depth:
+            problems.append(f'{where} bibtex: unbalanced braces')
+        key = bibtex_key(paper, conference)
+        if not out['bibtex'].split('{', 1)[1].startswith(key + ','):
+            problems.append(f'{where} bibtex: key is not {key}')
+        if f'\\bibitem{{{key}}}' not in out['latex']:
+            problems.append(f'{where} latex: \\bibitem key is not {key}')
+    return problems
+
+
+# ---------------------------------------------------------------------------------------------
+
+def load(paths):
+    records = [json.loads(Path(p).read_text()) for p in paths]
+    for path, record in zip(paths, records):
+        if errors := validate(record):
+            raise SystemExit(f'{path}: not a valid record:\n  ' + '\n  '.join(errors))
+    conferences = [r for r in records if kind(r) == 'conference']
+    if len(conferences) != 1:
+        raise SystemExit('give exactly one conference record')
+    return conferences[0], [r for r in records if kind(r) == 'paper']
+
+
+def main(argv):
+    status = xslt = check_dir = None
+    while argv and argv[0].startswith('--'):
+        opt, value, argv = argv[0], argv[1], argv[2:]
+        if opt == '--status':
+            if value not in STATUSES:
+                raise SystemExit(f'--status is one of {", ".join(STATUSES)}')
+            status = value
+        elif opt == '--xslt':
+            xslt = value
+        elif opt == '--check':
+            check_dir = value
+        else:
+            raise SystemExit(f'unknown option {opt}')
+    conference, papers = load(argv)
+    if check_dir:
+        templates = transforms(check_dir)
+        failed = 0
+        for paper in papers:
+            problems = check(templates, paper, conference)
+            print(f'{"FAIL" if problems else "ok  "} {paper["record"]["id"]}')
+            for problem in problems:
+                print(f'     {problem}')
+            failed += bool(problems)
+        return 1 if failed else 0
+    templates = transforms(xslt) if xslt else None
+    for paper in papers:
+        print(f'== {paper["record"]["id"]} ({status or status_of(paper)})')
+        print(reference_text(paper, conference, status))
+        if templates:
+            for f, out in render(templates, reference_xml(paper, conference, status)).items():
+                print(f'-- {f}\n{out.strip()}')
+        else:
+            print(json.dumps(csl_json(paper, conference, status), indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

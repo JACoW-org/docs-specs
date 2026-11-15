@@ -274,13 +274,13 @@ proceedings.
 | Record | Conference DOI | Paper DOI | Highwire Press / Dublin Core | CSL-JSON | BibTeX / RIS | INSPIRE |
 |---|---|---|---|---|---|---|
 | `record.id` | `doi` suffix | `doi` suffix | — | — | — | `publication_info[].conf_acronym` |
-| `conference.acronym` | — | — | — | `container-title-short` | `booktitle` (Proc. IPAC'19) / `T2` | — |
+| `conference.acronym` | — | — | — | `container-title-short` (Proc. IPAC’19), `event-title` | `booktitle` (Proc. IPAC'19) / `J2` | — |
 | `conference.title` | `descriptions[]`, type SeriesInformation | `descriptions[]`, type SeriesInformation | — | `event-title` | — | — |
 | `conference.series` | — | — | — | `collection-title`, `collection-number` | `series` | — |
 | `conference.dates` | `dates[]`, type Other, "Conference dates" | the same | — | `event-date` | `month`, `year` / `DA`, `PY`, from the start date, as in the reference text | — |
 | `conference.venue` | `geoLocations[].geoLocationPlace` (`as_printed`) | the same | — | `event-place` | `venue` / `CY` | — |
 | `conference.hosts` | `contributors[]`, type HostingInstitution, with ROR | — | — | — | — | — |
-| `proceedings.title` | `titles[].title` | `relatedItems[].titles` (IsPublishedIn) | `citation_conference_title` | `container-title` | `booktitle` in full / `T2` | `titles[].title` |
+| `proceedings.title` | `titles[].title` | `relatedItems[].titles` (IsPublishedIn) | `citation_conference_title` | `container-title` | — / `T2` | `titles[].title` |
 | `proceedings.doi` | `doi` | `relatedItems[].relatedItemIdentifier`, `relatedIdentifiers[]` IsPartOf | — | — | — | — |
 | `proceedings.landing_page` | `url` | — | — | — | — | `urls[]` |
 | `proceedings.isbn` | `identifiers[]` ISBN (alternate identifier) | `relatedItems[]` ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_isbn` | `ISBN` | `isbn` / `SN` | `isbns[]` |

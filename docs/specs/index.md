@@ -12,6 +12,6 @@ approved by the maintainers of the tools that implement them (see
 | [Conference metadata record](conference-record.md) | One record per conference: acronym, title, series, dates, venue, hosts, and the proceedings' title, DOI, ISBN, ISSN, publishers, editors, issue date and license | MEOW (from Indico), SPMS converter (past conferences) | Draft 0.1 |
 | [DataCite mapping](datacite.md) | How the records map to DataCite metadata (creators, related item for the proceedings, dates, geo-location), for new DOIs and corrections of registered ones | MEOW, DOI back-fill tool | Draft 0.1 |
 | Landing page metadata | The Highwire Press (`citation_*`) and Dublin Core tags on DOI landing pages, generated from the paper record | MEOW | Planned |
-| Reference export formats | The BibTeX, RIS, EndNote, LaTeX and Word references on proceedings sites, and CSL-JSON | MEOW `xslt/`, Reference Search Tool | Planned |
+| [Reference exports](reference-exports.md) | The JACoW reference text, and the Word, LaTeX, BibTeX, RIS and EndNote exports on proceedings sites and CSL-JSON, generated from the records | MEOW `xslt/`, JACoW CSL style, Reference Search Tool | Draft 0.1 |
 | JACoW style rule set | The machine-readable form of the JACoW Unique Style Guide (JUStG): the rules that templates, Cat Scan, exports and the CSL style follow | Templates, Cat Scan, MEOW, CSL style | Planned |
 | Programme codes | The format and assignment of programme codes | Indico JACoW plugin | Planned |
