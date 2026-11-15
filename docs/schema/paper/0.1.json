@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specs.jacow.org/schema/paper/0.1.json",
+  "title": "JACoW paper metadata record",
+  "description": "One persistent record per contribution in a JACoW conference's proceedings. Every output (proceedings site, reference exports, DataCite, landing page metadata, INSPIRE) is generated from it and the conference record. Specification: https://specs.jacow.org/specs/paper-record/",
+  "type": "object",
+  "required": ["$schema", "record", "conference", "code", "title", "authors", "affiliations", "presentation", "publication"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "The URL of the schema version this record follows.",
+      "const": "https://specs.jacow.org/schema/paper/0.1.json"
+    },
+    "record": { "$ref": "#/$defs/record" },
+    "conference": {
+      "description": "The conference the contribution belongs to. Conference-level data (proceedings title, venue, dates, ISBN, ISSN, editors, publisher) is in the conference record, not repeated here.",
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The conference's ID, as in its DOIs: acronym and year, e.g. IPAC2025.",
+          "$ref": "#/$defs/conference_id"
+        },
+        "record_url": {
+          "description": "Where the conference record is stored, if not next to this record.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "code": {
+      "description": "The programme code of the contribution, e.g. THPM024.",
+      "type": "string",
+      "pattern": "^[A-Z0-9]+$"
+    },
+    "title": {
+      "description": "The title in plain Unicode text (NFC), as in Indico.",
+      "$ref": "#/$defs/text"
+    },
+    "abstract": {
+      "description": "The abstract in plain Unicode text (NFC); paragraphs are separated by an empty line.",
+      "$ref": "#/$defs/text"
+    },
+    "language": {
+      "description": "The language of the contribution, as a BCP 47 tag.",
+      "type": "string",
+      "default": "en"
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" },
+      "uniqueItems": true
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "track": { "description": "The track (main classification), e.g. MC4: Hadron Accelerators.", "$ref": "#/$defs/text" },
+        "subtrack": { "description": "The subtrack (sub-classification), if the conference has them.", "$ref": "#/$defs/text" },
+        "session": {
+          "type": "object",
+          "required": ["code", "title"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "type": "string", "pattern": "^[A-Z0-9]+$" },
+            "title": { "$ref": "#/$defs/text" }
+          }
+        },
+        "contribution_type": { "description": "As in Indico, e.g. Invited Oral Presentation, Poster Presentation.", "$ref": "#/$defs/text" }
+      }
+    },
+    "affiliations": {
+      "description": "The institutions the authors are affiliated with, each once; authors refer to them by id.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/affiliation" }
+    },
+    "authors": {
+      "description": "The authors, in the order of the author list on the paper.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/author" }
+    },
+    "presentation": {
+      "description": "Whether and how the contribution was presented at the conference.",
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": ["scheduled", "presented", "not_presented"]
+        },
+        "start": { "description": "When it was scheduled, with the time zone offset.", "type": "string", "format": "date-time" }
+      }
+    },
+    "publication": { "$ref": "#/$defs/publication" },
+    "cites": {
+      "description": "The references cited in the paper, in order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "description": "The reference as printed.", "$ref": "#/$defs/text" },
+          "doi": { "$ref": "#/$defs/doi" }
+        }
+      }
+    },
+    "changes": {
+      "description": "What changed in each version of the record after the first, newest last.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "date", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "version": { "type": "integer", "minimum": 2 },
+          "date": { "type": "string", "format": "date" },
+          "summary": { "$ref": "#/$defs/text" },
+          "fields": { "description": "JSON Pointers to the changed fields.", "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "extensions": {
+      "description": "Data outside this specification, under a key naming who added it (e.g. meow). Generators MUST NOT depend on it for any output defined by the specification.",
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "conference_id": { "type": "string", "pattern": "^[A-Z][A-Za-z-]*[0-9]{4}$" },
+    "doi": { "description": "A DOI name without resolver, e.g. 10.18429/JACoW-IPAC2025-THPM024.", "type": "string", "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
+    "date": { "description": "An ISO 8601 calendar date.", "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "record": {
+      "description": "About the record itself.",
+      "type": "object",
+      "required": ["id", "version", "created", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The record's permanent ID: conference ID and programme code, as in the DOI suffix, e.g. IPAC2025-THPM024.",
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z-]*[0-9]{4}-[A-Z0-9]+$"
+        },
+        "version": { "description": "1 for the first published record, increased by one on every change.", "type": "integer", "minimum": 1 },
+        "created": { "type": "string", "format": "date-time" },
+        "updated": { "type": "string", "format": "date-time" },
+        "source": {
+          "description": "Where the data came from.",
+          "type": "object",
+          "required": ["system"],
+          "additionalProperties": false,
+          "properties": {
+            "system": { "enum": ["indico", "spms"] },
+            "url": { "description": "The contribution's page in the source system.", "type": "string", "format": "uri" },
+            "event_id": { "type": "string" },
+            "contribution_id": { "type": "string" }
+          }
+        },
+        "generator": {
+          "description": "The tool that wrote this version.",
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        }
+      }
+    },
+    "affiliation": {
+      "type": "object",
+      "required": ["id", "name", "country"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "Local to this record: a1, a2, ...", "type": "string", "pattern": "^a[0-9]+$" },
+        "name": { "description": "The institution's name as it is printed on the paper.", "$ref": "#/$defs/text" },
+        "ror": { "description": "The ROR ID as a URL.", "type": "string", "pattern": "^https://ror\\.org/0[a-z0-9]{6}[0-9]{2}$" },
+        "city": { "$ref": "#/$defs/text" },
+        "country": { "description": "ISO 3166-1 alpha-2 code.", "type": "string", "pattern": "^[A-Z]{2}$" }
+      }
+    },
+    "author": {
+      "type": "object",
+      "required": ["given_name", "family_name", "published_name", "role", "affiliations"],
+      "additionalProperties": false,
+      "properties": {
+        "given_name": { "description": "All given names, always in full (never initials), with diacritics and hyphens, whatever the author chose in published_name. DataCite, INSPIRE and the landing page metadata always get the full name.", "$ref": "#/$defs/text" },
+        "family_name": { "description": "The family name, including particles (Posthuma de Boer).", "$ref": "#/$defs/text" },
+        "published_name": {
+          "description": "How the author wants their name shown on the paper and on the proceedings site: initials or the given names in full. Only the presentation: given_name always holds the full given names. The author's choice, from their JACoW profile in Indico.",
+          "type": "object",
+          "required": ["given", "as_printed"],
+          "additionalProperties": false,
+          "properties": {
+            "given": {
+              "description": "initials: every given name as an initial (I. Halvorsen); full: the given names in full, as entered (Tomasz Wierzbicki).",
+              "enum": ["initials", "full"]
+            },
+            "initials": {
+              "description": "With given = initials: how separate given names are joined, N. J. (spaced) or N.-J. (hyphenated). Hyphenated given names always keep their hyphen (Jean-Pierre: J.-P.).",
+              "enum": ["spaced", "hyphenated"],
+              "default": "spaced"
+            },
+            "as_printed": {
+              "description": "The name exactly as printed, generated from the names and the choice above.",
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "orcid": { "description": "The verified ORCID iD as a URL.", "type": "string", "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" },
+        "role": { "description": "primary: primary author in Indico; coauthor: co-author.", "enum": ["primary", "coauthor"] },
+        "presenter": { "type": "boolean", "default": false },
+        "affiliations": {
+          "description": "The ids of the author's affiliations, in the order printed.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^a[0-9]+$" }
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": ["role", "media_type", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "enum": ["paper", "slides", "poster"] },
+        "media_type": { "type": "string", "examples": ["application/pdf"] },
+        "url": { "type": "string", "format": "uri" },
+        "size": { "description": "In bytes.", "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "publication": {
+      "description": "Whether and how the contribution is published in the proceedings.",
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "published: the paper is in the proceedings; unpublished: listed without a paper; withdrawn: removed after publication.",
+          "enum": ["in_preparation", "published", "unpublished", "withdrawn"]
+        },
+        "doi": { "$ref": "#/$defs/doi" },
+        "landing_page": { "type": "string", "format": "uri" },
+        "pages": {
+          "type": "object",
+          "required": ["first", "last"],
+          "additionalProperties": false,
+          "properties": {
+            "first": { "type": "integer", "minimum": 1 },
+            "last": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "dates": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "received": { "$ref": "#/$defs/date" },
+            "revised": { "$ref": "#/$defs/date" },
+            "accepted": { "$ref": "#/$defs/date" },
+            "issued": { "description": "When the proceedings with this paper were published.", "$ref": "#/$defs/date" }
+          }
+        },
+        "license": {
+          "type": "object",
+          "required": ["id", "url"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "description": "SPDX identifier.", "type": "string", "examples": ["CC-BY-4.0"] },
+            "url": { "type": "string", "format": "uri" }
+          }
+        },
+        "files": { "type": "array", "items": { "$ref": "#/$defs/file" } }
+      },
+      "if": { "properties": { "status": { "const": "published" } } },
+      "then": { "required": ["status", "doi", "landing_page", "pages", "dates", "license", "files"],
+                "properties": { "dates": { "required": ["issued"] } } }
+    }
+  }
+}

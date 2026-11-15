@@ -32,4 +32,7 @@ $ mkdocs serve
 $ mkdocs build --strict
 ```
 
+Records are checked against their schema with `python tools/validate.py` (needs `jsonschema`);
+pull requests run it on the examples.
+
 Pushes to `main` are published by GitHub Pages (`.github/workflows/deploy-page.yml`).

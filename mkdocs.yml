@@ -34,6 +34,9 @@ markdown_extensions:
       permalink: true
   - pymdownx.superfences
   - pymdownx.details
+  - pymdownx.snippets:
+      base_path: [docs]
+      check_paths: true
 plugins:
   - privacy
   - search
@@ -49,5 +52,6 @@ nav:
     - policy/index.md
   - Specifications:
     - specs/index.md
+    - Paper metadata record: specs/paper-record.md
   - Schemas: schema/index.md
   - Glossary: glossary.md

@@ -19,4 +19,20 @@ Once a version is *Accepted*, its file never changes: a fix is a new version (se
 
 ## Files
 
-None yet. The first will be the schema of the paper metadata record.
+| Schema | Version | Status | Specification |
+|---|---|---|---|
+| [`paper/0.1.json`](paper/0.1.json) | 0.1 | Draft | [Paper metadata record](../specs/paper-record.md) |
+
+Example records are under `<name>/examples/`, for example
+[`paper/examples/TAC2027-MOXD01.json`](paper/examples/TAC2027-MOXD01.json).
+
+## Validating records
+
+`tools/validate.py` in the [repository](https://github.com/jacow-org/specs) checks records against
+their schema (resolved from `$schema` to the file in the repository) and the rules a schema can't
+express:
+
+```sh
+pip install jsonschema
+python tools/validate.py record.json ...
+```

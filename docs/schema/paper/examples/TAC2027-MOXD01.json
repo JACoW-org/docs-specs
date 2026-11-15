@@ -1,0 +1,102 @@
+{
+  "$schema": "https://specs.jacow.org/schema/paper/0.1.json",
+  "record": {
+    "id": "TAC2027-MOXD01",
+    "version": 2,
+    "created": "2027-08-16T10:12:00+02:00",
+    "updated": "2027-09-01T14:30:00+02:00",
+    "source": {
+      "system": "indico",
+      "url": "https://indico.jacow.org/event/5/contributions/1/",
+      "event_id": "5",
+      "contribution_id": "1"
+    },
+    "generator": { "name": "MEOW", "version": "0.0.0-example" }
+  },
+  "conference": { "id": "TAC2027" },
+  "code": "MOXD01",
+  "title": "Status of the European Spallation Source Linac Commissioning",
+  "abstract": "The European Spallation Source linac accelerates protons to 2 GeV for a 5 MW spallation source. This talk summarises the beam commissioning of the normal-conducting front end and the first superconducting sections, including RF conditioning, beam loss studies and the progress towards beam on target. Lessons learned for the remaining high-beta cryomodules are discussed.",
+  "language": "en",
+  "keywords": ["linac", "commissioning", "spallation"],
+  "classification": {
+    "track": "Linear Accelerators",
+    "session": { "code": "MOXD", "title": "Opening and Invited Plenary" },
+    "contribution_type": "Invited Oral Presentation"
+  },
+  "affiliations": [
+    { "id": "a1", "name": "European Spallation Source", "ror": "https://ror.org/01wv9cn34", "city": "Lund", "country": "SE" },
+    { "id": "a2", "name": "Istituto Nazionale di Fisica Nucleare", "ror": "https://ror.org/005ta0471", "city": "Rome", "country": "IT" },
+    { "id": "a3", "name": "Science and Technology Facilities Council", "ror": "https://ror.org/057g20z61", "city": "Swindon", "country": "GB" },
+    { "id": "a4", "name": "Diamond Light Source", "ror": "https://ror.org/05etxs293", "city": "Didcot", "country": "GB" },
+    { "id": "a5", "name": "Institut Laue-Langevin", "ror": "https://ror.org/01xtjs520", "city": "Grenoble", "country": "FR" }
+  ],
+  "authors": [
+    {
+      "given_name": "Ingrid",
+      "family_name": "Halvorsen",
+      "published_name": { "given": "initials", "initials": "spaced", "as_printed": "I. Halvorsen" },
+      "orcid": "https://orcid.org/0000-0002-1825-0097",
+      "role": "primary",
+      "presenter": true,
+      "affiliations": ["a1"]
+    },
+    {
+      "given_name": "Tomasz",
+      "family_name": "Wierzbicki",
+      "published_name": { "given": "full", "as_printed": "Tomasz Wierzbicki" },
+      "role": "coauthor",
+      "affiliations": ["a1", "a2"]
+    },
+    {
+      "given_name": "Rachel",
+      "family_name": "Ashdown",
+      "published_name": { "given": "initials", "as_printed": "R. Ashdown" },
+      "role": "coauthor",
+      "affiliations": ["a3", "a1", "a4", "a5"]
+    }
+  ],
+  "presentation": {
+    "status": "presented",
+    "start": "2027-05-03T09:00:00+02:00"
+  },
+  "publication": {
+    "status": "published",
+    "doi": "10.18429/JACoW-TAC2027-MOXD01",
+    "landing_page": "https://jacow.org/tac2027/doi/jacow-tac2027-moxd01/",
+    "pages": { "first": 1, "last": 5 },
+    "dates": {
+      "received": "2027-04-19",
+      "revised": "2027-05-04",
+      "accepted": "2027-05-06",
+      "issued": "2027-08-16"
+    },
+    "license": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+    "files": [
+      {
+        "role": "paper",
+        "media_type": "application/pdf",
+        "url": "https://jacow.org/tac2027/pdf/MOXD01.pdf",
+        "size": 1843211,
+        "sha256": "3f2a9c4e8b1d7a6f5e0c9b8a7d6e5f4c3b2a19087f6e5d4c3b2a1908f7e6d5c4"
+      },
+      {
+        "role": "slides",
+        "media_type": "application/pdf",
+        "url": "https://jacow.org/tac2027/talks/moxd01_talk.pdf",
+        "size": 5120334
+      }
+    ]
+  },
+  "cites": [
+    { "text": "R. Garoby et al., \"The European Spallation Source design\", Phys. Scr., vol. 93, no. 1, p. 014001, 2018.", "doi": "10.1088/1402-4896/aa9bff" }
+  ],
+  "changes": [
+    {
+      "version": 2,
+      "date": "2027-09-01",
+      "summary": "ORCID iD of I. Halvorsen added after she connected it in Indico.",
+      "fields": ["/authors/0/orcid"]
+    }
+  ]
+}
