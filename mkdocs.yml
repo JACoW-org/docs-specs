@@ -56,5 +56,6 @@ nav:
     - Conference metadata record: specs/conference-record.md
     - DataCite mapping: specs/datacite.md
     - Reference exports: specs/reference-exports.md
+    - Landing page metadata: specs/landing-metadata.md
   - Schemas: schema/index.md
   - Glossary: glossary.md

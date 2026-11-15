@@ -30,6 +30,15 @@ for dir in docs/reference-templates/*/xslt; do
   "$PY" tools/references.py --check "$dir" $ex/conference/examples/IPAC2019.json $ex/paper/examples/IPAC2019-WEPGW034.json
 done
 
+echo '== Landing pages: the published examples are current and match their records'
+for pair in TAC2027:TAC2027-MOXD01 IPAC2019:IPAC2019-WEPGW034; do
+  conf=${pair%%:*}; paper=${pair#*:}
+  "$PY" tools/landing.py $ex/conference/examples/$conf.json $ex/paper/examples/$paper.json > "$tmp/$paper.html"
+  diff "$tmp/$paper.html" docs/examples/landing/$paper.html \
+    || { echo "docs/examples/landing/$paper.html is out of date: regenerate it with tools/landing.py"; exit 1; }
+  "$PY" tools/landing.py --lint docs/examples/landing/$paper.html --records $ex/conference/examples/$conf.json $ex/paper/examples/$paper.json
+done
+
 echo '== Site: builds without warnings'
 mkdocs build --strict --quiet -d "$tmp/site"
 
