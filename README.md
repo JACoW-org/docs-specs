@@ -32,7 +32,15 @@ $ mkdocs serve
 $ mkdocs build --strict
 ```
 
-Records are checked against their schema with `python tools/validate.py` (needs `jsonschema`);
-pull requests run it on the examples.
+The tools in `tools/` check records (`validate.py`), generate and check DataCite metadata
+(`datacite.py`) and the reference exports (`references.py`). All checks, as pull requests run them:
+
+```sh
+$ pip install -r requirements.txt -r tools/requirements.txt
+$ tools/check.sh
+```
+
+The shared XSLT templates for the reference exports are in `docs/reference-templates/`; test
+records for edge cases in `tests/records/`.
 
 Pushes to `main` are published by GitHub Pages (`.github/workflows/deploy-page.yml`).

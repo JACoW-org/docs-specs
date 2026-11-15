@@ -1,7 +1,7 @@
 name: Check
 
-# Every pull request must build without warnings (broken links, pages missing from the
-# navigation) and every schema must be valid JSON.
+# Every pull request must pass tools/check.sh: valid schemas and records, current DataCite
+# examples, reference templates that pass their check, and a site that builds without warnings.
 on:
   pull_request:
 
@@ -15,9 +15,5 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
-      - name: Schemas are valid JSON
-        run: find docs/schema -name '*.json' -print0 | xargs -0 -r -n1 python -m json.tool > /dev/null
-      - name: Examples are valid records
-        run: pip install jsonschema && python tools/validate.py
+      - run: pip install -r requirements.txt -r tools/requirements.txt
+      - run: tools/check.sh

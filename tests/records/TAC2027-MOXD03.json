@@ -1,0 +1,156 @@
+{
+  "$schema": "https://specs.jacow.org/schema/paper/0.1.json",
+  "record": {
+    "id": "TAC2027-MOXD03",
+    "version": 1,
+    "created": "2027-08-16T10:12:00+02:00",
+    "source": {
+      "system": "indico",
+      "url": "https://indico.jacow.org/event/5/contributions/3/",
+      "event_id": "5",
+      "contribution_id": "3"
+    },
+    "generator": {
+      "name": "MEOW",
+      "version": "0.0.0-example"
+    }
+  },
+  "conference": {
+    "id": "TAC2027"
+  },
+  "code": "MOXD03",
+  "title": "H⁻ beam loss above 5% & the {ESS} linac_2 \\ tilde~ and caret^ cases",
+  "abstract": "The European Spallation Source linac accelerates protons to 2 GeV for a 5 MW spallation source. This talk summarises the beam commissioning of the normal-conducting front end and the first superconducting sections, including RF conditioning, beam loss studies and the progress towards beam on target. Lessons learned for the remaining high-beta cryomodules are discussed.",
+  "language": "en",
+  "keywords": [
+    "linac",
+    "commissioning",
+    "spallation"
+  ],
+  "classification": {
+    "track": "Linear Accelerators",
+    "session": {
+      "code": "MOXD",
+      "title": "Opening and Invited Plenary"
+    },
+    "contribution_type": "Invited Oral Presentation"
+  },
+  "funding": "Work supported by the Swedish Research Council.",
+  "funders": [
+    {
+      "name": "Swedish Research Council",
+      "ror": "https://ror.org/03zttf063",
+      "award_number": "2027-00000"
+    }
+  ],
+  "affiliations": [
+    {
+      "id": "a1",
+      "name": "European Spallation Source",
+      "abbreviation": "ESS",
+      "ids": {
+        "indico": "2"
+      },
+      "ror": "https://ror.org/01wv9cn34",
+      "city": "Lund",
+      "country": "SE"
+    },
+    {
+      "id": "a2",
+      "name": "Istituto Nazionale di Fisica Nucleare",
+      "abbreviation": "INFN",
+      "ids": {
+        "indico": "14"
+      },
+      "ror": "https://ror.org/005ta0471",
+      "city": "Rome",
+      "country": "IT"
+    }
+  ],
+  "authors": [
+    {
+      "given_name": "Jean-Pierre",
+      "family_name": "Müller",
+      "published_name": {
+        "given": "initials",
+        "as_printed": "J.-P. Müller"
+      },
+      "role": "primary",
+      "affiliations": [
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "given_name": "Yongbin",
+      "family_name": "Leng",
+      "published_name": {
+        "given": "initials",
+        "custom_initials": "Y.B.",
+        "as_printed": "Y.B. Leng"
+      },
+      "role": "coauthor",
+      "affiliations": [
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "given_name": "Ana",
+      "family_name": "de la Cruz",
+      "published_name": {
+        "given": "full",
+        "as_printed": "Ana de la Cruz"
+      },
+      "role": "coauthor",
+      "affiliations": [
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "given_name": "Bob",
+      "family_name": "Beta",
+      "published_name": {
+        "given": "initials",
+        "as_printed": "B. Beta"
+      },
+      "role": "coauthor",
+      "affiliations": [
+        "a1",
+        "a2"
+      ]
+    }
+  ],
+  "presentation": {
+    "status": "presented",
+    "start": "2027-05-03T09:00:00+02:00"
+  },
+  "publication": {
+    "status": "published",
+    "doi": "10.18429/JACoW-TAC2027-MOXD03",
+    "landing_page": "https://jacow.org/tac2027/doi/jacow-tac2027-moxd03/",
+    "pages": {
+      "first": 1,
+      "last": 5
+    },
+    "dates": {
+      "received": "2027-04-19",
+      "revised": "2027-05-04",
+      "accepted": "2027-05-06",
+      "issued": "2027-08-16"
+    },
+    "license": {
+      "id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "files": [
+      {
+        "role": "paper",
+        "media_type": "application/pdf",
+        "url": "https://jacow.org/tac2027/pdf/MOXD03.pdf",
+        "size": 1843211
+      }
+    ]
+  }
+}
