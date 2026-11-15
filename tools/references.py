@@ -18,7 +18,6 @@ import html
 import json
 import re
 import sys
-import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -59,10 +58,17 @@ def acronym(conference, typographic=True):
     return a.replace("'", '’') if typographic else a
 
 
+# Letters with diacritics and their base letters, as in the templates' citation key
+FOLD = str.maketrans('ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÑñÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿŁłŃńŚśŹźŻżĆćĘęĄąČčŠšŽžŘřĚěŮůŇňŤťĎďĞğŞşİıŐőŰűĐđ',
+                     'AAAAAAaaaaaaCcEEEEeeeeIIIIiiiiNnOOOOOOooooooUUUUuuuuYyyLlNnSsZzZzCcEeAaCcSsZzRrEeUuNnTtDdGgSsIiOoUuDd')
+
+
 def bibtex_key(paper, conference):
-    family = unicodedata.normalize('NFKD', paper['authors'][0]['family_name'])
-    family = ''.join(c for c in family if not unicodedata.combining(c)).lower()
-    return f'{"-".join(family.split())}:{conference["record"]["id"].lower()}-{paper["code"].lower()}'
+    """First author's family name, folded to ASCII (other characters dropped), a colon, the
+    conference ID and a hyphen and the paper code, all in lower case."""
+    family = '-'.join(paper['authors'][0]['family_name'].translate(FOLD).lower().split())
+    family = ''.join(c for c in family if c in 'abcdefghijklmnopqrstuvwxyz0123456789-')
+    return f'{family}:{conference["record"]["id"].lower()}-{paper["code"].lower()}'
 
 
 # ---------------------------------------------------------------------------------------------
@@ -233,6 +239,8 @@ def plain_latex(out):
     body = body.replace('``', '“').replace("''", '”').replace('--', '–')
     body = re.sub(r'\\doi\{([^}]*)\}', r'doi:\1', body)
     body = re.sub(r'\\emph\{([^}]*)\}', r'\1', body)
+    for macro, char in (('textasciicircum', '^'), ('textasciitilde', '~'), ('textbackslash', '\\')):
+        body = body.replace(f'\\{macro}{{}}', char)
     body = re.sub(r'\\([&%$#_{}])', r'\1', body)
     return ' '.join(body.split()).replace("'", '’')
 

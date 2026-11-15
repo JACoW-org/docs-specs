@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft 0.1 |
-| **Applies to** | MEOW (`xslt/` and the reference XML), the JACoW CSL style, later the Reference Search Tool |
+| **Applies to** | The shared XSLT templates, and the reference XML that MEOW and the Reference Search Tool build for them; the JACoW CSL style |
 | **Builds on** | [Paper metadata record](paper-record.md), [Conference metadata record](conference-record.md) |
 | **Style** | The JACoW Unique Style Guide (JUStG); until its reference rules are fixed, Annex B of the JACoW MS Word style guide and Appendix B of the JACoW LaTeX style guide |
 | **Reference implementation** | `tools/references.py` in this repository |
@@ -132,9 +132,9 @@ the templates keep working, with these elements filled from the records; the ele
 |---|---|---|
 | Word | An HTML fragment (one `<p>`), pasted into Word | The reference text. Times New Roman 9 pt, justified, line spacing exactly 10.4 pt, 3 pt after (Annex B, Table 1); no hanging indent, which the References style of the JACoW Word template gives. *Proc. …* and *et al.* in italics; the DOI in Liberation Mono 8 pt, on one line, linked to `https://doi.org/<DOI>` |
 | LaTeX | `%\cite{key}` and a `\bibitem{key}` | The reference text: ``` ``Title'' ```, `\emph{Proc. TAC'27}`, `\emph{et al.}`, `--` in page ranges, the DOI as `\doi{...}` (the JACoW LaTeX template's command). The characters `\ { } ~ ^ & % $ # _` are escaped |
-| BibTeX | One entry | `@inproceedings` when published, `@unpublished` otherwise. Key: the first author's family name in lower case, ASCII (diacritics removed), spaces as hyphens, a colon, the conference ID in lower case, a hyphen, the paper code in lower case (`halvorsen:tac2027-moxd01`), the same as the LaTeX `\bibitem`. `author`: every author as "Family, Initials", joined by `and`. `booktitle` "Proc. TAC'27"; `pages` `1--5`; `publisher` and `address` apart; `month` as the macro (`may`), `year` the conference's; `series`, `number`, `venue`, `eventdate`, `isbn`, `issn`, `doi`, `url`, `language`; for the forms that aren't published, `note` with "presented at ..., paper ..., unpublished". Escaped as for LaTeX, with braces as `\textbraceleft{}`, `\textbraceright{}` |
-| RIS | Tagged lines | Each line the tag, two spaces, a hyphen, a space and the value; no line without a value, except `ER  - `. `TY` CONF when published, UNPB otherwise; `AU` every author as "Family, Initials"; `ED` the editors; `TI`; `T2` the proceedings title; `J2` "Proc. TAC’27"; `T3` the series; `CY` the venue; `DA` and `PY` the conference's year and month; `SP`, `EP`; `PB`; `SN` the ISBN; `DO`; `UR`; `KW`; `AB`; `LA` |
-| EndNote | EndNote XML | `ref-type` 10 (Conference Proceedings) when published, 47 (Conference Paper) otherwise; authors as "Family, Initials"; `secondary-title` "Proc. TAC’27"; `publisher`, `pub-location`, `isbn`, `issn`; the DOI in `electronic-resource-num` and as `https://doi.org/<DOI>` in `urls`; `pages` with an en dash; `dates` the conference's year and month |
+| BibTeX | One entry | `@inproceedings` when published, `@unpublished` otherwise. Key: the first author's family name in lower case, in ASCII (letters with diacritics as their base letter, ø as o, ł as l; any other character dropped), spaces as hyphens, a colon, the conference ID in lower case, a hyphen, the paper code in lower case (`halvorsen:tac2027-moxd01`), the same as the LaTeX `\bibitem`. `author`: every author as "Family, Initials", joined by `and`. `booktitle` "Proc. TAC'27"; `pages` `1--5`; `publisher` (co-publishers joined by `and`) and `address` apart; `month` as the macro (`may`), `year` the conference's; `series`, `number`, `venue`, `eventdate`, `isbn`, `issn`, `doi`, `url`, `language`; for the forms that aren't published, `note` with "presented at ..., paper ..., unpublished". Escaped as for LaTeX, with braces as `\textbraceleft{}`, `\textbraceright{}` |
+| RIS | Tagged lines | Each line the tag, two spaces, a hyphen, a space and the value; no line without a value, except `ER  - `. `TY` CONF when published, UNPB otherwise; `AU` every author as "Family, Initials"; `ED` the editors; `TI`; `T2` the proceedings title; `J2` "Proc. TAC’27"; `T3` the series; `CY` the venue; `DA` and `PY` the conference's year and month; `SP`, `EP`; `PB`; `SN` the ISBN, or the ISSN where there is no ISBN; `DO`; `UR`; `KW`; `AB`; `LA` |
+| EndNote | EndNote XML | `ref-type` 10 (Conference Proceedings) when published, 47 (Conference Paper) otherwise; authors as "Family, Initials"; `secondary-title` "Proc. TAC’27"; `publisher`, `pub-location`, `isbn`, `issn`; the DOI in `electronic-resource-num` and as `https://doi.org/<DOI>` in `urls`; `pages` as first-last (EndNote styles set the dash); `dates` the conference's year and month |
 | CSL-JSON | One CSL item | See below |
 
 **CSL-JSON** carries the full names (`given`, `family`), as for every output meant for machines;
@@ -178,7 +178,7 @@ Checked with `tools/references.py --check` on the example records and a construc
 seven authors, diacritics, an author with custom initials and LaTeX special characters in the
 title, in all four forms.
 
-| Check | MEOW `xslt/` (September 2026) | Draft templates (October 2026) |
+| Check | MEOW `xslt/` (September 2026) | Shared templates (November 2026) |
 |---|---|---|
 | Serial comma ("A, B, and C") | missing | ✓ |
 | Typographic quotation marks in Word | straight quotes | ✓ |
@@ -187,20 +187,34 @@ title, in all four forms.
 | LaTeX key the same as BibTeX's | no | ✓ |
 | RIS lines (two spaces before the hyphen) | one space | ✓ |
 | LaTeX escaping | none | ✓ |
-| En dash in page ranges | hyphen everywhere | hyphen in Word and BibTeX; ✓ in LaTeX |
-| Curated and custom initials (S.W., Y.B.) | derived from the first name (S.-W.) | derived from the first name (S.-W.) |
-| Every initial (J.-P.) | first initial only (J.), in every format | ✓ in Word, LaTeX and BibTeX; first initial only in RIS and EndNote |
+| En dash in page ranges | hyphen everywhere | ✓ |
+| Curated and custom initials (S.W., Y.B.) | derived from the first name (S.-W.) | ✓ |
+| Every initial (J.-P.) | first initial only (J.), in every format | ✓ |
 | BibTeX authors as "Family, Initials" | "J. Müller" | ✓ |
-| BibTeX month as a macro | `{05}` | ✓ (`may`) |
-| BibTeX key in ASCII | no (`müller:...`) | no (`müller:...`) |
-| RIS `T2` the proceedings title | the series | the series |
-| EndNote DOI as a URL | the bare DOI | the bare DOI |
-| `publisher` and `address` apart in BibTeX | no | no |
+| BibTeX month as a macro | `{05}` | ✓ |
+| BibTeX key in ASCII | no (`müller:...`) | ✓ |
+| RIS `T2` the proceedings title | the series | ✓ |
+| EndNote DOI as a URL | the bare DOI | ✓ |
+| `publisher` and `address` apart in BibTeX | no | ✓ |
 
-The draft templates (in the Reference Search Tool repository, under `templates/reference/xslt`)
-fix most of what the style guides and the consistency plan found. What remains for them is
-mostly to take the initials from the new `initials` element, which also fixes RIS, EndNote and
-BibTeX, and the page-range dash, which waits for the JUStG.
+The shared templates started as drafts in October 2026 that fixed most of what the style guides
+and the consistency plan found; in November 2026 they were changed to take the initials from the
+new `initials` element (which fixed the curated and custom initials, and every initial in RIS and
+EndNote), the en dash in Word, the ASCII key, `publisher` and `address` apart in BibTeX, `T2` and
+`SN` in RIS, and the DOI URL in EndNote. They pass `--check` in every form.
+
+## Shared templates
+
+1. **One set of templates** serves every tool that makes these exports: MEOW on the proceedings
+   sites and the Reference Search Tool. Neither keeps a copy of its own.
+2. **The reference XML is the interface.** Each tool builds the reference XML for a paper, as
+   above, and runs the templates on it; the templates read nothing else. A change of the
+   reference rules is then made once, in the templates, and a change of the records once, in the
+   code that builds the reference XML.
+3. The templates MUST keep working on reference XML without the elements marked *new*, falling
+   back to what MEOW's reference XML has (initials derived from `first-name`, one publisher), so
+   that they can be deployed before MEOW builds the reference XML from the records.
+4. A change to the templates is checked with `tools/references.py --check` before it is released.
 
 ## Validation
 
@@ -235,11 +249,13 @@ python tools/references.py --check path/to/xslt meta/conference.json meta/*.json
   embedded in the landing page for Zotero's connector, or both?
 - **Withdrawn papers.** A paper withdrawn after publication keeps its DOI. Should its page keep
   offering the reference exports, or say only that it was withdrawn?
-- **The Reference Search Tool** keeps copies of the BibTeX, EndNote, LaTeX and RIS templates. Does
-  it take the reference XML and the templates from MEOW, or keep its own copies in step?
+- **Where the shared templates live.** In this repository next to the specification (versioned
+  and checked with it), in a repository of their own, or as a package that MEOW and the Reference
+  Search Tool depend on? Today they are drafts in the Reference Search Tool's repository, not yet
+  used by either tool.
 
 ## Changes
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft, with the checks of MEOW's templates and the draft templates |
+| 0.1 | 2026-11-15 | First draft, with the checks of MEOW's templates and the shared templates |
