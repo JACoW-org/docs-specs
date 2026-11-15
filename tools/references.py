@@ -7,6 +7,9 @@ templates, CSL-JSON, and a check of a set of templates against them.
     python tools/references.py --xslt DIR conference.json paper.json      # run the templates in DIR
     python tools/references.py --check DIR conference.json paper.json ... # check them
 
+The shared templates are in docs/reference-templates/<version>/xslt/ (published on the specs site
+at /reference-templates/<version>/xslt/); --check also verifies their SHA256SUMS file.
+
 The reference text is the JACoW style for a paper in JACoW proceedings (docs/specs/reference-exports.md);
 reference_text() is its definition in code. --xslt and --check need lxml. --check renders every
 paper in every status that applies, and checks that the Word and LaTeX outputs read as the
@@ -219,6 +222,22 @@ def csl_json(paper, conference, status=None):
 # ---------------------------------------------------------------------------------------------
 # Running and checking XSLT templates
 
+def checksums(directory):
+    """Problems with the SHA256SUMS file of a published template set, if it has one."""
+    import hashlib
+    sums = Path(directory) / 'SHA256SUMS'
+    if not sums.exists():
+        return []
+    listed = dict(reversed(line.split(maxsplit=1)) for line in sums.read_text().splitlines() if line.strip())
+    problems = []
+    for f in FORMATS:
+        name = f'{f}.xml'
+        actual = hashlib.sha256((Path(directory) / name).read_bytes()).hexdigest()
+        if listed.get(name) != actual:
+            problems.append(f'SHA256SUMS: {name} is not listed with its current checksum ({actual})')
+    return problems
+
+
 def transforms(directory):
     from lxml import etree
     return {f: etree.XSLT(etree.parse(str(Path(directory) / f'{f}.xml'))) for f in FORMATS}
@@ -315,6 +334,9 @@ def main(argv):
     if check_dir:
         templates = transforms(check_dir)
         failed = 0
+        for problem in checksums(check_dir):
+            print(f'FAIL {problem}')
+            failed += 1
         for paper in papers:
             problems = check(templates, paper, conference)
             print(f'{"FAIL" if problems else "ok  "} {paper["record"]["id"]}')

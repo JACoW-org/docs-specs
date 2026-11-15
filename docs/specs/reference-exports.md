@@ -6,6 +6,7 @@
 | **Applies to** | The shared XSLT templates, and the reference XML that MEOW and the Reference Search Tool build for them; the JACoW CSL style |
 | **Builds on** | [Paper metadata record](paper-record.md), [Conference metadata record](conference-record.md) |
 | **Style** | The JACoW Unique Style Guide (JUStG); until its reference rules are fixed, Annex B of the JACoW MS Word style guide and Appendix B of the JACoW LaTeX style guide |
+| **Templates** | `docs/reference-templates/0.1/xslt/` in this repository, published at `/reference-templates/0.1/xslt/` |
 | **Reference implementation** | `tools/references.py` in this repository |
 
 ## Summary
@@ -197,7 +198,7 @@ title, in all four forms.
 | EndNote DOI as a URL | the bare DOI | ✓ |
 | `publisher` and `address` apart in BibTeX | no | ✓ |
 
-The shared templates started as drafts in October 2026 that fixed most of what the style guides
+The shared templates started as drafts in October 2026, in the Reference Search Tool's repository, that fixed most of what the style guides
 and the consistency plan found; in November 2026 they were changed to take the initials from the
 new `initials` element (which fixed the curated and custom initials, and every initial in RIS and
 EndNote), the en dash in Word, the ASCII key, `publisher` and `address` apart in BibTeX, `T2` and
@@ -215,6 +216,22 @@ EndNote), the en dash in Word, the ASCII key, `publisher` and `address` apart in
    back to what MEOW's reference XML has (initials derived from `first-name`, one publisher), so
    that they can be deployed before MEOW builds the reference XML from the records.
 4. A change to the templates is checked with `tools/references.py --check` before it is released.
+5. **The templates live in this repository**, next to this specification and the checker, so that a
+   change of a rule, the template change and the passing check go into one commit. Each released
+   set has a version directory, `docs/reference-templates/<version>/xslt/`, with the five templates
+   and a `SHA256SUMS` file; a released set is never changed, a new version gets a new directory.
+6. **The tools fetch a pinned version** from the specs site at build time, and check it:
+
+    ```sh
+    # MEOW: into xslt/, where it loads them from (generate_contribution_references.py)
+    base=https://specs.jacow.org/reference-templates/0.1/xslt
+    for f in bibtex endnote latex ris word SHA256SUMS; do curl -fsSO --output-dir xslt "$base/$f"; done
+    (cd xslt && sha256sum -c SHA256SUMS)
+    ```
+
+    The Reference Search Tool (PHP) does the same into a directory of its own, and runs them with
+    PHP's `XSLTProcessor` (XSLT 1.0, like lxml in MEOW). Once this repository has a public remote,
+    a Git submodule is the alternative to fetching.
 
 ## Validation
 
@@ -223,9 +240,9 @@ pip install jsonschema lxml
 # the reference text and CSL-JSON of each paper; --status for another form
 python tools/references.py meta/conference.json meta/MOXD01.json
 # the output of a set of templates
-python tools/references.py --xslt path/to/xslt meta/conference.json meta/MOXD01.json
+python tools/references.py --xslt docs/reference-templates/0.1/xslt meta/conference.json meta/MOXD01.json
 # check a set of templates against the reference text, in every form
-python tools/references.py --check path/to/xslt meta/conference.json meta/*.json
+python tools/references.py --check docs/reference-templates/0.1/xslt meta/conference.json meta/*.json
 ```
 
 `--check` renders each paper in every form that applies to it and checks that:
@@ -235,6 +252,7 @@ python tools/references.py --check path/to/xslt meta/conference.json meta/*.json
 - every RIS line has the tag, two spaces and a hyphen, the record ends with `ER  - `, and the
   authors have the initials of the reference;
 - the EndNote output is well-formed XML;
+- the templates match their `SHA256SUMS`, where the directory has one;
 - the BibTeX entry has balanced braces and the key of the rule above, and the LaTeX `\bibitem`
   the same key.
 
@@ -249,10 +267,10 @@ python tools/references.py --check path/to/xslt meta/conference.json meta/*.json
   embedded in the landing page for Zotero's connector, or both?
 - **Withdrawn papers.** A paper withdrawn after publication keeps its DOI. Should its page keep
   offering the reference exports, or say only that it was withdrawn?
-- **Where the shared templates live.** In this repository next to the specification (versioned
-  and checked with it), in a repository of their own, or as a package that MEOW and the Reference
-  Search Tool depend on? Today they are drafts in the Reference Search Tool's repository, not yet
-  used by either tool.
+- **Adopting the shared templates.** Neither tool uses them yet: MEOW has its own `xslt/`, and the
+  Reference Search Tool builds its references with Twig templates. Each needs a change request:
+  fetch the pinned templates at build time and, for the Reference Search Tool, build the reference
+  XML and run them with `XSLTProcessor`.
 
 ## Changes
 
