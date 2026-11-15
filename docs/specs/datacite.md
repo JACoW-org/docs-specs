@@ -65,7 +65,9 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
    `proceedings.landing_page`), with `https`.
 3. A DOI MAY be created as a draft at any time. It is made findable (`event: publish`) only from a
    record whose status is `published` (the paper's `publication.status`, the proceedings'
-   `status`), once its landing page is online.
+   `status`), once its landing page is online. This is today's practice; whether paper DOIs
+   become findable at pre-press instead is for the JACoW board to decide (see [Open
+   questions](#open-questions)).
 4. **A findable DOI stays findable.** It is never deleted or hidden. If a paper is withdrawn after
    publication, its DOI keeps resolving to a landing page that says so, and its metadata is
    updated from the withdrawn record.
@@ -171,6 +173,9 @@ the generator: SPMS-era proceedings are CC BY 3.0.
 4. All registered DOIs are corrected by the back-fill, conference by conference, once the
    conference's records exist (converted from SPMS or rebuilt from Indico). The defects below are
    corrected together, without a separate priority.
+5. The back-fill also registers a conference DOI for every conference with paper DOIs that has
+   none (those before late 2019), from its conference record, and its paper DOIs then link to it
+   (IsPartOf, and the related item identified by the DOI instead of the ISBN).
 
 ## What the registered DOIs show
 
@@ -306,15 +311,16 @@ rules as `--lint`, which checks on a DataCite record alone what this specificati
 
 ## Open questions
 
-- **Conference DOIs for past conferences** (see the [conference record](conference-record.md#open-questions)):
-  without them, the papers of conferences before late 2019 link to their volume by ISBN only.
 - **Author identifiers from Indico** (see the [paper record](paper-record.md#open-questions)):
   what replaces MEOW's email-derived `JACoW-ID`.
 - **Publisher identifier.** DataCite's `publisher` can carry an identifier
   (`publisherIdentifier`, e.g. a ROR ID). Does JACoW have one, or should it get one?
-- **DOIs in pre-press papers.** The pre-press papers print their DOIs, which don't resolve until
-  the DOIs are made findable at Final Proceedings. Should they be made findable at pre-press,
-  with the pre-press landing pages, and updated at Final Proceedings?
+- **DOIs in pre-press papers (board decision).** The pre-press papers print their DOIs, which
+  don't resolve until the DOIs are made findable at Final Proceedings. Should they be made
+  findable at pre-press, with the pre-press landing pages, and updated at Final Proceedings? A
+  findable DOI can't be deleted, so a paper withdrawn after pre-press would keep its DOI with a
+  landing page saying so. The question is in the JACoW reference and DOI metadata consistency
+  plan for the board.
 - **Subjects.** "Accelerator Physics" is sent as free text, as in every JACoW DOI so far. Should
   a classification with a scheme be added, such as the OECD Fields of Science ("Physical
   sciences") or INSPIRE's "Accelerators"?
@@ -323,4 +329,4 @@ rules as `--lint`, which checks on a DataCite record alone what this specificati
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft, with the findings from the DOIs registered by JPSP and MEOW |
+| 0.1 | 2026-11-15 | First draft, with the findings from the DOIs registered by JPSP and MEOW; conference DOIs for past conferences |

@@ -133,8 +133,9 @@ The conference DOIs registered so far use three forms for the same title:
 1. `proceedings.status` is `in_preparation` before any proceedings are online, `pre_press` while
    the pre-press proceedings are online, and `published` once the final proceedings are.
 2. `doi` is the conference DOI, `10.18429/JACoW-<conference ID>`, registered at Final Proceedings.
-   Conference DOIs exist from late 2019 (FEL'19); earlier conferences have none (see [Open
-   questions](#open-questions)).
+   Conference DOIs exist from late 2019 (FEL'19). The DOI back-fill registers one for every earlier
+   conference with paper DOIs too, from its converted record, so that every paper DOI can link to
+   its volume by DOI.
 3. `landing_page` is the proceedings site.
 4. `isbn` is the ISBN-13 of the volume, with hyphens (`978-3-95450-208-0`); `issn` the ISSN of the
    series' proceedings, if the series has one (`2673-5490` for IPAC). Both MUST have a correct
@@ -252,7 +253,8 @@ The live DataCite records show what the conference record has to fix:
   4.0, whatever the conference's settings say. IPAC'22's record has no ISBN.
 - **The publisher** is "JACoW Publishing" in MEOW's records and "JACoW Publishing, Geneva,
   Switzerland" in JPSP's.
-- **Conferences before late 2019 have no conference DOI**, `10.18429/JACoW-IPAC2019` among them.
+- **Conferences before late 2019 have no conference DOI**, `10.18429/JACoW-IPAC2019` among them;
+  the back-fill registers them.
 
 The paper DOIs registered by MEOW also send their dates in a form DataCite doesn't define ("03 May
 23", "26 September 23" instead of ISO 8601), which the DataCite mapping specification will cover.
@@ -407,13 +409,16 @@ python tools/validate.py meta/conference.json meta/*.json
 
 ## Open questions
 
-- **Conference DOIs for past conferences.** Should the DOI back-fill register conference DOIs for
-  conferences before late 2019 from their converted records, so that every paper DOI can point to
-  the volume it is published in? And which conferences before 2015 have been back-filled already
-  as part of the digitisation work, and from what data?
-- **Editors in PURR.** Should PURR take the editors from Indico users (with the ORCID iD from the
-  JACoW profile and the ROR ID of the affiliation) instead of `editorial_json` and
-  `editorial_board`, so that the record gets identifiers?
+- **Digitised conferences.** Which conferences before 2015 have been back-filled already as part
+  of the digitisation work, and from what data? Their conference records, and the conference DOIs
+  the back-fill registers for them, depend on it.
+- **Editors from Indico users: how.** Decided in principle: PURR takes the editors from Indico
+  users instead of `editorial_json` and `editorial_board`, so that the record gets their ORCID iDs
+  and ROR-linked affiliations. Still to plan: where the editors are chosen (PURR settings, or an
+  Indico event role), how the printed order and the editor-in-chief are set, what happens for an
+  editor without an Indico account or ORCID iD, whether the affiliation is the one in the profile
+  at Final Proceedings or one chosen for the conference, and how `editorial_board` (the printed
+  editorial page) is generated from the same list.
 - **Publisher in DataCite.** SPMS-era records include the place ("JACoW Publishing, Geneva,
   Switzerland"), MEOW's don't. Should DataCite get the first publisher's name only, with JACoW's
   ROR ID (if it has one) as the publisher identifier?
@@ -427,4 +432,4 @@ python tools/validate.py meta/conference.json meta/*.json
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports; editors as creators of the conference DOI; a list of publishers |
+| 0.1 | 2026-11-15 | First draft; IBIC'19 example and findings from the IBIC'15 and IBIC'19 exports; editors as creators of the conference DOI; a list of publishers; conference DOIs for past conferences; editors from Indico users in principle |

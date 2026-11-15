@@ -242,6 +242,11 @@
               "enum": ["spaced", "hyphenated"],
               "default": "spaced"
             },
+            "custom_initials": {
+              "description": "With given = initials: the initials the author set in their JACoW profile (Y.B., C.W.), used instead of the rule for initials that can't be derived from the given names.",
+              "type": "string",
+              "pattern": "^[^\\s.]{1,3}\\.([ -]?[^\\s.]{1,3}\\.)*$"
+            },
             "as_printed": {
               "description": "The name exactly as printed. From Indico: generated from the names and the choice above. From SPMS: the initials SPMS printed (its iname) and the family name, as they were.",
               "$ref": "#/$defs/text"

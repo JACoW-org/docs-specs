@@ -100,6 +100,9 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
       their JACoW profile in Indico.
     - `initials`: with `given` = `initials`, how separate given names are joined: `spaced`
       (N. J. Olander, the default) or `hyphenated` (N.-J. Olander).
+    - `custom_initials`: with `given` = `initials`, the initials the author set in their JACoW
+      profile, for initials the rule can't derive from the given names (Yongbin → Y.B.,
+      Chih-Wei → C.W.).
     - `as_printed`: the name exactly as shown.
 
     The choice only affects how the name is shown. The full given name is always recorded, and
@@ -112,6 +115,8 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
     - `initials`: every given name becomes its first letter and a period; a hyphenated given name
       keeps its hyphen (Jean-Pierre → J.-P.); separate given names are joined by a space, or by a
       hyphen if `hyphenated`; then the family name.
+    - `initials` with `custom_initials`: those initials, then the family name. The reference
+      text uses them too.
 
     | `given_name` | Choice | `as_printed` |
     |---|---|---|
@@ -121,6 +126,7 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
     | Nils Johan | initials, hyphenated | N.-J. Olander |
     | Nils Johan | full | Nils Johan Olander |
     | Hans-Jürgen Karl | initials | H.-J. K. Müller |
+    | Yongbin | initials, custom initials Y.B. | Y.B. Leng |
 
     In records from SPMS, `as_printed` is the name as SPMS printed it: its initials (`iname`) and
     the family name, unchanged.
@@ -252,7 +258,7 @@ MEOW builds the record from what PURR sends:
 | `classification` | Contribution: track, session (code, title), contribution type |
 | `authors` | Contribution person links: author type (primary or co-author), speaker, display order, first and last name |
 | `authors[].ids.indico` | The linked Indico user |
-| `authors[].orcid`, `published_name` | The linked user's JACoW profile: ORCID iD, initials format, full first name |
+| `authors[].orcid`, `published_name` | The linked user's JACoW profile: ORCID iD, initials format, full first name, and the author's own initials (a new profile field, to be added to the Indico JACoW plugin) |
 | `affiliations` | The person link's JACoW affiliations (the plugin's ordered list), each an Indico affiliation with its ID, name, alternative names, city, country and ROR ID (affiliation metadata) |
 | `also_presented_as` | Contributions whose field `CAT_duplicate_of` names this contribution's code (MEOW already links them and gives them this contribution's DOI) |
 | `funding` | Not in Indico yet (see [Open questions](#open-questions)) |
@@ -437,11 +443,11 @@ Pull requests to this repository run it on the examples.
 
 ## Open questions
 
-- **Curated initials in Indico.** For about one author in five, SPMS printed initials that editors
-  had curated and that can't be derived from the names (Yongbin → Y.B., Chih-Wei → C.W.); the
-  Indico JACoW plugin generates them from the given names, so the same authors may now appear as Y.
-  Leng, or with C.-W. where SPMS printed C.W. Should the JACoW profile let authors set their initials, or should
-  they enter their given names so that the rule gives them (Yong Bin)?
+- **Pre-filling the custom initials.** The JACoW profile gets a field for the author's own initials
+  (`custom_initials`), because SPMS printed curated initials that the rule can't derive for about
+  one author in five. Should the field be pre-filled from SPMS's `iname` for authors whose Indico
+  account is linked to their SPMS ID (which depends on the answer about the SPMS migration), or
+  left for authors to fill in?
 - **Author identifiers from Indico.** MEOW's author ID is a slug of the email address or of the
   name and affiliations (see [Identifiers](#identifiers)), not an Indico ID, and it goes to
   DataCite under `JACoW-ID`, the scheme of the SPMS IDs. What should replace it: the
@@ -463,4 +469,4 @@ Pull requests to this repository run it on the examples.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports; no name identifiers derived from personal data, and MEOW's email-derived identifiers |
+| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports; no name identifiers derived from personal data, and MEOW's email-derived identifiers; `custom_initials` |

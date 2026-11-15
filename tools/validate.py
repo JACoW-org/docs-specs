@@ -102,10 +102,15 @@ def paper_rules(record):
         if record['record']['source']['system'] == 'indico':
             if INITIAL.search(author['given_name']):
                 yield f'authors/{i}/given_name must be the full given names, not initials'
-            expected = published_name(author['given_name'], author['family_name'], choice['given'],
-                                      choice.get('initials', 'spaced'))
+            if choice['given'] == 'initials' and 'custom_initials' in choice:
+                expected = f'{choice["custom_initials"]} {" ".join(author["family_name"].split())}'
+            else:
+                expected = published_name(author['given_name'], author['family_name'], choice['given'],
+                                          choice.get('initials', 'spaced'))
             if choice['as_printed'] != expected:
                 yield f'authors/{i}/published_name/as_printed must be "{expected}"'
+        elif 'custom_initials' in choice:
+            yield f'authors/{i}/published_name/custom_initials: only records from Indico have them'
         elif not choice['as_printed'].endswith(author['family_name']):
             yield f'authors/{i}/published_name/as_printed must end with the family name'
     if not any(a['role'] == 'primary' for a in record['authors']):
