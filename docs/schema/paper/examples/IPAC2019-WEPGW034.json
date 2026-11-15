@@ -1,0 +1,77 @@
+{
+  "$schema": "https://specs.jacow.org/schema/paper/0.1.json",
+  "record": {
+    "id": "IPAC2019-WEPGW034",
+    "version": 1,
+    "created": "2027-01-15T10:00:00+01:00",
+    "source": {
+      "system": "spms",
+      "event_id": "IPAC2019",
+      "contribution_id": "3215"
+    },
+    "generator": { "name": "SPMS converter", "version": "0.0.0-example" }
+  },
+  "conference": { "id": "IPAC2019" },
+  "code": "WEPGW034",
+  "title": "Development of L-band Cavity BPM for STF",
+  "abstract": "We developed a L-band beam position monitor with position resolution of few hundred nano meter for Superconducting Test Faciliy(STF) in KEK. The L-band BPM was developed to install inside the superconducting cryomodule of STF in KEK and it's test was performed at Accelerator Test Facility in KEK. The three L-band BPM are fabricated and installed at the end of Linac of ATF. The position resolution measurement was performed with new L-band BPM electronics.In this talk, we will describe about the development of L-band BPM and its beam test results of nano meter level beam position resolution with new electronics system.",
+  "language": "en",
+  "classification": {
+    "track": "MC6: Beam Instrumentation, Controls, Feedback and Operational Aspects",
+    "subtrack": "T03 Beam Diagnostics and Instrumentation",
+    "session": { "code": "WEPGW", "title": "Poster Session - Great White Shark" },
+    "contribution_type": "Poster"
+  },
+  "affiliations": [
+    { "id": "a1", "name": "Korea University Sejong Campus", "abbreviation": "KUS", "city": "Sejong", "country": "KR" },
+    { "id": "a2", "name": "High Energy Accelerator Research Organization", "abbreviation": "KEK", "city": "Ibaraki", "country": "JP" }
+  ],
+  "authors": [
+    {
+      "given_name": "Si-Won",
+      "family_name": "Jang",
+      "published_name": { "given": "initials", "as_printed": "S.W. Jang" },
+      "ids": { "spms": "44762" },
+      "role": "primary",
+      "presenter": true,
+      "affiliations": ["a1"]
+    },
+    {
+      "given_name": "Hitoshi",
+      "family_name": "Hayano",
+      "published_name": { "given": "initials", "as_printed": "H. Hayano" },
+      "ids": { "spms": "12862" },
+      "role": "coauthor",
+      "affiliations": ["a2"]
+    },
+    {
+      "given_name": "Eun-San",
+      "family_name": "Kim",
+      "published_name": { "given": "initials", "as_printed": "E.-S. Kim" },
+      "ids": { "spms": "1129" },
+      "role": "coauthor",
+      "affiliations": ["a1"]
+    }
+  ],
+  "presentation": {
+    "status": "presented",
+    "start": "2019-05-22T16:00:00+10:00"
+  },
+  "publication": {
+    "status": "published",
+    "doi": "10.18429/JACoW-IPAC2019-WEPGW034",
+    "landing_page": "https://jacow.org/ipac2019/doi/JACoW-IPAC2019-WEPGW034.html",
+    "pages": { "first": 2547, "last": 2549 },
+    "dates": {
+      "issued": "2019-06"
+    },
+    "license": { "id": "CC-BY-3.0", "url": "https://creativecommons.org/licenses/by/3.0/" },
+    "files": [
+      {
+        "role": "paper",
+        "media_type": "application/pdf",
+        "url": "https://jacow.org/ipac2019/papers/wepgw034.pdf"
+      }
+    ]
+  }
+}

@@ -131,7 +131,17 @@
     "text": { "type": "string", "minLength": 1 },
     "conference_id": { "type": "string", "pattern": "^[A-Z][A-Za-z-]*[0-9]{4}$" },
     "doi": { "description": "A DOI name without resolver, e.g. 10.18429/JACoW-IPAC2025-THPM024.", "type": "string", "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
-    "date": { "description": "An ISO 8601 calendar date.", "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "date": { "description": "An ISO 8601 date: a full date, or only year and month or the year where the source has no more (records from SPMS).", "type": "string", "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" },
+    "ids": {
+      "description": "JACoW's own identifiers from the systems the data came from, as strings: spms (SPMS, until about 2021; sent to DataCite as JACoW-ID, http://jacow.org/JACoW-<8 digits>) and indico (indico.jacow.org).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "spms": { "type": "string", "pattern": "^[0-9]+$" },
+        "indico": { "type": "string", "pattern": "^[0-9]+$" }
+      }
+    },
     "record": {
       "description": "About the record itself.",
       "type": "object",
@@ -176,7 +186,9 @@
       "additionalProperties": false,
       "properties": {
         "id": { "description": "Local to this record: a1, a2, ...", "type": "string", "pattern": "^a[0-9]+$" },
-        "name": { "description": "The institution's name as it is printed on the paper.", "$ref": "#/$defs/text" },
+        "name": { "description": "The institution's full name.", "$ref": "#/$defs/text" },
+        "abbreviation": { "description": "The institution's usual abbreviation, e.g. KEK.", "$ref": "#/$defs/text" },
+        "ids": { "description": "The institution's ID in SPMS or Indico (the Indico affiliation), where it has one.", "$ref": "#/$defs/ids" },
         "ror": { "description": "The ROR ID as a URL.", "type": "string", "pattern": "^https://ror\\.org/0[a-z0-9]{6}[0-9]{2}$" },
         "city": { "$ref": "#/$defs/text" },
         "country": { "description": "ISO 3166-1 alpha-2 code.", "type": "string", "pattern": "^[A-Z]{2}$" }
@@ -187,10 +199,10 @@
       "required": ["given_name", "family_name", "published_name", "role", "affiliations"],
       "additionalProperties": false,
       "properties": {
-        "given_name": { "description": "All given names, always in full (never initials), with diacritics and hyphens, whatever the author chose in published_name. DataCite, INSPIRE and the landing page metadata always get the full name.", "$ref": "#/$defs/text" },
+        "given_name": { "description": "All given names in full (never initials), with diacritics and hyphens, whatever the author chose in published_name. DataCite, INSPIRE and the landing page metadata always get the full name. Records from SPMS hold what SPMS has, which is occasionally only initials.", "$ref": "#/$defs/text" },
         "family_name": { "description": "The family name, including particles (Posthuma de Boer).", "$ref": "#/$defs/text" },
         "published_name": {
-          "description": "How the author wants their name shown on the paper and on the proceedings site: initials or the given names in full. Only the presentation: given_name always holds the full given names. The author's choice, from their JACoW profile in Indico.",
+          "description": "How the author's name is shown on the paper and on the proceedings site (author lists, landing page): initials or the given names in full. The author's choice, from their JACoW profile in Indico. Only the presentation: given_name always holds the full given names, and the reference text for citing the paper always uses initials (JACoW style).",
           "type": "object",
           "required": ["given", "as_printed"],
           "additionalProperties": false,
@@ -205,11 +217,12 @@
               "default": "spaced"
             },
             "as_printed": {
-              "description": "The name exactly as printed, generated from the names and the choice above.",
+              "description": "The name exactly as printed. From Indico: generated from the names and the choice above. From SPMS: the initials SPMS printed (its iname) and the family name, as they were.",
               "$ref": "#/$defs/text"
             }
           }
         },
+        "ids": { "description": "The author's person ID in SPMS and in Indico (the Indico user), where they have one.", "$ref": "#/$defs/ids" },
         "orcid": { "description": "The verified ORCID iD as a URL.", "type": "string", "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" },
         "role": { "description": "primary: primary author in Indico; coauthor: co-author.", "enum": ["primary", "coauthor"] },
         "presenter": { "type": "boolean", "default": false },

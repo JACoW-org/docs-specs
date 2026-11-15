@@ -20,13 +20,14 @@ SPMS.
 
 Today each output is built separately, and each describes the paper differently (see the JACoW
 reference and DOI metadata consistency plan). With one record, a field fixed once is fixed in every
-output.
+output. The same record is written for new conferences, from Indico, and for past ones, from SPMS,
+so the DOI back-fill and new proceedings share one mapping.
 
 ## Scope
 
 In scope: the contribution's own data — title, abstract, authors and their affiliations, how
-authors want their names shown, presentation and publication status, pages, dates, DOI, files,
-cited references and the record's history.
+authors' names are shown, the identifiers of people and institutions, presentation and publication
+status, pages, dates, DOI, files, cited references and the record's history.
 
 Not in scope:
 
@@ -34,8 +35,8 @@ Not in scope:
   publisher). It belongs to the conference record, a separate specification; the paper record only
   names the conference. Until that specification exists, the [fields the mappings
   need](#conference-fields-used) are listed below.
-- **How Indico or SPMS store the data.** [Sources](#where-the-data-comes-from) lists where each
-  field comes from in Indico, but the record doesn't depend on Indico's data model.
+- **How Indico or SPMS store the data.** [Where the data comes from](#where-the-data-comes-from)
+  lists the sources, but the record doesn't depend on their data models.
 - **The JACoW style** of the generated references, which the JACoW style rule set specifies.
 
 ## Specification
@@ -47,39 +48,64 @@ The words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-editor.
 1. A record MUST validate against the JSON Schema named in its `$schema`, and pass the [checks
    that a schema can't express](#validation).
 2. A record is created for every contribution listed in the proceedings, published or not, when
-   Final Proceedings first runs. It MUST NOT be deleted afterwards: a contribution removed from the
-   proceedings gets the publication status `withdrawn`.
+   Final Proceedings first runs, or when the SPMS converter first reads a past conference. It MUST
+   NOT be deleted afterwards: a contribution removed from the proceedings gets the publication
+   status `withdrawn`.
 3. `record.id` is the conference ID and the programme code, as in the DOI suffix:
    `IPAC2025-THPM024`. It never changes.
 4. `record.version` is 1 for the first record and increases by one with every change.
    Every version after the first MUST have an entry in `changes` that says what changed and why,
    with JSON Pointers to the changed fields. Earlier versions are kept (see [Storage](#storage)).
 5. `record.source` names the system the data came from (`indico` or `spms`) and the
-   contribution's page there.
-6. Text is Unicode in NFC normalization, without markup. Abstracts separate paragraphs with an
-   empty line.
-7. The record MUST NOT contain email addresses or other contact details: it is published.
-8. Data outside this specification MAY be kept under `extensions`, under a key naming who added it
+   contribution there.
+6. The record MUST NOT contain email addresses or other contact details: it is published.
+7. Data outside this specification MAY be kept under `extensions`, under a key naming who added it
    (for example `meow`). No output defined by this specification may depend on it.
+
+### Text
+
+1. Text is Unicode in NFC normalization. Abstracts separate paragraphs with an empty line.
+2. **Titles and abstracts are plain text, without markup**, written as the authors write them:
+   `Nb3Sn`, `e+e-`, `R&D`. Unicode subscript and superscript characters (Nb₃Sn) SHOULD NOT be used
+   for formulas: they don't match searches for the plain form.
+
+This follows what JACoW has always stored (SPMS and Indico titles are plain text) and what the
+outputs need:
+
+| Where the title goes | Markup |
+|---|---|
+| SPMS, Indico | Plain text |
+| DataCite | Free text |
+| Highwire Press and Dublin Core tags | Plain text |
+| Crossref (journals) | Optional face markup (`<i>`, `<b>`, `<sub>`, `<sup>`, small caps) and MathML |
+| CSL-JSON (Zotero, Mendeley) | Optional `<i>`, `<b>`, `<sub>`, `<sup>`, small caps |
+
+If formulas in titles turn out to need it, an optional `title_markup` with the subset Crossref and
+CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, without changing
+`title`.
 
 ### Authors and their names
 
 1. `authors` lists the authors in the order of the author list on the paper. At least one is a
    `primary` author; the others are `coauthor`. `presenter` marks who presented the contribution.
-2. **`given_name` always holds all given names in full**, as the author entered them, with
-   diacritics and hyphens: `Jean-Pierre`, `Hans-Jürgen Karl`. It MUST NOT hold initials, whatever
-   the author chose for display. `family_name` holds the family name, including particles:
+2. **`given_name` holds all given names in full**, as the author entered them, with diacritics and
+   hyphens: `Jean-Pierre`, `Hans-Jürgen Karl`. In records from Indico it MUST NOT hold initials,
+   whatever the author chose for display. Records from SPMS hold what SPMS has (see [Records from
+   SPMS](#records-from-spms)). `family_name` holds the family name, including particles:
    `Posthuma de Boer`.
-3. **`published_name` records how the author wants their name shown on the paper and on the
-   proceedings site** — the author's choice in their JACoW profile in Indico:
-    - `given`: `initials` (I. Halvorsen) or `full` (Tomasz Wierzbicki).
+3. **`published_name` records how the name is shown on the paper and on the proceedings site**
+   (author lists, session and author index pages, the landing page):
+    - `given`: `initials` (I. Halvorsen) or `full` (Tomasz Wierzbicki) — the author's choice in
+      their JACoW profile in Indico.
     - `initials`: with `given` = `initials`, how separate given names are joined: `spaced`
       (N. J. Olander, the default) or `hyphenated` (N.-J. Olander).
-    - `as_printed`: the name exactly as shown, generated by the rule below.
+    - `as_printed`: the name exactly as shown.
 
-    The choice only affects how the name is shown. The full given name is still recorded, and
-    outputs meant for machines get it (see [Where the name choice applies](#where-the-name-choice-applies)).
-4. **The rule for `as_printed`**, the same as the Indico JACoW plugin's:
+    The choice only affects how the name is shown. The full given name is always recorded, and
+    outputs meant for machines get it. **The reference text for citing the paper always uses
+    initials**, as the JACoW style guides say, whatever the author chose (see [Where the name
+    choice applies](#where-the-name-choice-applies)).
+4. **The rule for `as_printed`** in records from Indico, the same as the Indico JACoW plugin's:
     - `full`: the given names as entered, then the family name.
     - `initials`: every given name becomes its first letter and a period; a hyphenated given name
       keeps its hyphen (Jean-Pierre → J.-P.); separate given names are joined by a space, or by a
@@ -94,7 +120,10 @@ The words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-editor.
     | Nils Johan | full | Nils Johan Olander |
     | Hans-Jürgen Karl | initials | H.-J. K. Müller |
 
-5. `orcid` is the author's ORCID iD as a URL. It MUST be an iD the author verified by signing in at
+    In records from SPMS, `as_printed` is the name as SPMS printed it: its initials (`iname`) and
+    the family name, unchanged.
+5. `ids` holds the author's person IDs in SPMS and Indico, and `orcid` the ORCID iD as a URL (see
+   [Identifiers](#identifiers)). The ORCID iD MUST be one the author verified by signing in at
    ORCID, never one typed by someone else.
 6. `affiliations` on an author lists ids from the record's `affiliations`, in the order printed.
 
@@ -102,10 +131,28 @@ The words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-editor.
 
 1. The record's `affiliations` lists each institution once, with a local id (`a1`, `a2`, ...).
    Every affiliation MUST be used by at least one author, and every id an author uses MUST exist.
-2. `name` is the institution's name as printed on the paper; `city` and `country` (ISO 3166-1
-   alpha-2) are its location.
-3. `ror` is the institution's ROR ID as a URL. It SHOULD be present for every affiliation; a
-   missing ROR ID is reported by the pre-publication checks.
+2. `name` is the institution's full name, `abbreviation` its usual abbreviation (KEK), `city` and
+   `country` (ISO 3166-1 alpha-2) its location.
+3. `ids` holds the institution's ID in SPMS or Indico, and `ror` its ROR ID as a URL. The ROR ID
+   SHOULD be present for every affiliation in records from Indico; a missing one is reported by
+   the pre-publication checks.
+
+### Identifiers
+
+People and institutions have been identified differently in three eras. A record keeps every
+identifier its source has, so that a person or institution can be followed across eras:
+
+| Era | People | Institutions |
+|---|---|---|
+| SPMS (conferences until about 2021) | SPMS person ID (`ids.spms`) | Name, abbreviation, town and country; no ID in the exports |
+| Indico | Indico user ID on indico.jacow.org (`ids.indico`), when the author is linked to an account | Indico affiliation (`ids.indico`) or free text |
+| Indico with ORCID and ROR (JACoW plugin PR #32 onwards) | as Indico, plus the verified ORCID iD (`orcid`) | as Indico, plus the ROR ID (`ror`) |
+
+1. IDs from different systems MUST be kept apart: an SPMS ID and an Indico ID with the same number
+   are different people.
+2. In DataCite, the ORCID iD is the main name identifier. The SPMS ID is sent as it is today
+   (scheme `JACoW-ID`, `http://jacow.org/JACoW-<8 digits>`); the Indico ID needs a scheme of its
+   own (see [Open questions](#open-questions)).
 
 ### Presentation and publication
 
@@ -117,7 +164,7 @@ paper.
 |---|---|
 | `scheduled` | In the programme; the conference hasn't happened yet |
 | `presented` | Presented at the conference |
-| `not_presented` | In the programme but not presented |
+| `not_presented` | In the programme but not presented (no-show) |
 
 | `publication.status` | Meaning |
 |---|---|
@@ -126,8 +173,10 @@ paper.
 | `unpublished` | Listed in the proceedings without a paper |
 | `withdrawn` | Removed from the proceedings after publication |
 
-Which combinations a conference publishes is policy (Programme codes and paper status). A
-`published` record MUST have the DOI, landing page, pages, issue date, license and files.
+Attendance is recorded in Indico during the conference; posters are checked with JICT's poster
+police (see [Where the data comes from](#where-the-data-comes-from)). Which combinations a
+conference publishes is policy (Programme codes and paper status). A `published` record MUST have
+the DOI, landing page, pages, issue date, license and files.
 
 ### Publication data
 
@@ -135,9 +184,12 @@ Which combinations a conference publishes is policy (Programme codes and paper s
 2. `pages` holds the first and last page in the proceedings, as numbers.
 3. `dates`: `received`, `revised` and `accepted` from the editing workflow; `issued` is the day the
    proceedings with this paper were published. Every year shown in a reference or sent to DataCite
-   is the year of `issued` — never the year an output was generated.
-4. `files` lists the published files (paper, slides, poster) with their URL, size and SHA-256
-   checksum, so a rebuilt site can be checked against the published one.
+   is the year of `issued` — never the year an output was generated. Records from Indico MUST have
+   full dates; records from SPMS MAY have only the year and month, or the year, where nothing more
+   is known.
+4. `license` is the license printed on the paper, as an SPDX identifier.
+5. `files` lists the published files (paper, slides, poster) with their URL and, where known, size
+   and SHA-256 checksum, so a rebuilt site can be checked against the published one.
 
 ### Cited references
 
@@ -159,28 +211,53 @@ Reference Search Tool and DataCite (`Cites` relations) are fed from it.
 |---|---|
 | The paper's author list (prefilled templates) | `as_printed` |
 | The proceedings site: author lists, session and author index pages, the landing page | `as_printed` |
-| The reference text on the site for citing the paper (Word, LaTeX, BibTeX, RIS, EndNote) | Open question: `as_printed` or always initials ([see below](#open-questions)) |
+| The reference text for citing the paper (Word, LaTeX, BibTeX, RIS, EndNote exports) | Always initials, by the JACoW style |
 | DataCite | `given_name` and `family_name` in full |
 | Highwire Press and Dublin Core tags | Family, Given in full |
 | INSPIRE | Family, Given in full |
-| CSL-JSON | `given` and `family` in full |
+| CSL-JSON | `given` and `family` in full (the JACoW CSL style abbreviates them) |
 
 ## Where the data comes from
 
-For conferences in Indico, MEOW builds the record from what PURR sends. The fields come from:
+### Records from Indico
+
+MEOW builds the record from what PURR sends:
 
 | Field | Indico (with the JACoW plugin) |
 |---|---|
 | `code`, `title`, `abstract`, `keywords` | Contribution: code, title, description, keywords |
 | `classification` | Contribution: track, session (code, title), contribution type |
 | `authors` | Contribution person links: author type (primary or co-author), speaker, display order, first and last name |
+| `authors[].ids.indico` | The linked Indico user |
 | `authors[].orcid`, `published_name` | The linked user's JACoW profile: ORCID iD, initials format, full first name |
-| `affiliations` | The person link's JACoW affiliations (the plugin's ordered list), each an Indico affiliation with its name, city, country and ROR ID (affiliation metadata) |
-| `presentation` | Contribution: start time; attendance, once recorded in Indico |
+| `affiliations` | The person link's JACoW affiliations (the plugin's ordered list), each an Indico affiliation with its ID, name, alternative names, city, country and ROR ID (affiliation metadata) |
+| `presentation` | Contribution: start time. No-shows: JICT's poster police result, which today only reaches Indico as the contribution field `CAT_publish` = No (MEOW leaves such contributions out) |
 | `publication.dates` | Editing: first submission (received), last revision (revised), acceptance (accepted); Final Proceedings (issued) |
 | `publication.pages`, `doi`, `files` | MEOW, at Final Proceedings |
 
-For past conferences, the SPMS converter fills the same fields from an SPMS export.
+### Records from SPMS
+
+The SPMS converter reads SPMS's XML export (from JPSP). An export of IPAC'19 (2021, 64 session
+files, 4,927 authors) shows what it has and what the converter must handle. The export format
+changed as JPSP evolved, so exports from other years need checking too.
+
+| Field | SPMS export | Note |
+|---|---|---|
+| `given_name` | `fname` and `mname` | 99.8% have a full first name; 9 of 4,927 only initials. 131 middle names are only an initial. |
+| `published_name.as_printed` | `iname` and `lname` | The initials SPMS printed, curated by editors; often not derivable from the names: Yongbin → Y.B., Ross → R.B., Jan → J.T.M., Eun-San → E.-S. but Si-Won → S.W. |
+| `authors[].ids.spms` | `author_id` | The ID sent to DataCite as JACoW-ID |
+| `role` | contributor type: Primary Author, Owner, Co-Author | The paper affiliation is the one given under Primary Author or Presenter |
+| `affiliations` | `institute`: `full_name` (with `abbrev`), `town`, `country_code` | No institute ID; countries are names with non-ISO abbreviations (PRC, AUS) and need mapping to ISO codes |
+| `presentation`, `publication.status` | `publishable` | E.g. "No, Poster Police Failed" (not presented) or "No, Editor Status Code is not Publishable" |
+| `pages` | `toc` (first page) and `pages` (count) | |
+
+The converter MUST:
+
+- repair double-encoded text: the export declares ISO-8859-1 but holds UTF-8, so 119 names read as
+  "StÃ©phane" or "Marie-AgnÃ¨s", and titles carry stray "Â" characters;
+- remove control characters, which make 4 of the 64 files invalid XML;
+- drop the email addresses the export contains;
+- take the issue date from the live DataCite record or the proceedings where SPMS has none.
 
 ## Mappings
 
@@ -190,9 +267,10 @@ conference record.
 | Record | DataCite | Highwire Press / Dublin Core | CSL-JSON | BibTeX / RIS | INSPIRE |
 |---|---|---|---|---|---|
 | `title` | `titles[].title` | `citation_title`, `DC.title` | `title` | `title` / `TI` | `titles[].title` |
-| `authors[].given_name`, `family_name` | `creators[]`: `givenName`, `familyName`, `name` = Family, Given, `nameType` Personal | `citation_author`, `DC.creator` = Family, Given | `author[]`: `given`, `family` | `author` / `AU` | `authors[].full_name` = Family, Given |
-| `authors[].published_name` | — | — | — | Open question | — |
+| `authors[].given_name`, `family_name` | `creators[]`: `givenName`, `familyName`, `name` = Family, Given, `nameType` Personal | `citation_author`, `DC.creator` = Family, Given | `author[]`: `given`, `family` | `author` / `AU`, with initials by the JACoW style | `authors[].full_name` = Family, Given |
+| `authors[].published_name` | — | — | — | — | — |
 | `authors[].orcid` | `creators[].nameIdentifiers[]`, scheme ORCID | `citation_author_orcid` | `author[].ORCID` | — | `authors[].ids[]`, schema ORCID |
+| `authors[].ids` | `creators[].nameIdentifiers[]`: SPMS as JACoW-ID; Indico to be decided | — | — | — | — |
 | `affiliations[]` (via the author) | `creators[].affiliation[]`: `name`, `affiliationIdentifier` (ROR), `affiliationIdentifierScheme` ROR | `citation_author_institution` | — | — | `authors[].raw_affiliations[]` |
 | `abstract` | `descriptions[]`, type Abstract | `citation_abstract`, `DC.description` | `abstract` | `abstract` / `AB` | `abstracts[]` |
 | `keywords` | `subjects[]` | `citation_keywords`, `DC.subject` | `keyword` | `keywords` / `KW` | `keywords[]` |
@@ -222,14 +300,16 @@ IPAC2025), acronym as printed (IPAC'25), full title, proceedings title, series a
 venue (city, country), conference start and end dates, ISBN, ISSN, publisher and publisher place,
 editors, and the conference DOI.
 
-## Example
+## Examples
+
+### From Indico: TAC'27 MOXD01
 
 A record built from contribution MOXD01 of the test conference TAC'27 on the JACoW staging server:
-titles, authors, affiliations and ROR IDs are as in Indico there. The test conference has no real
-proceedings, so the DOI, pages, dates and files are illustrative and the DOI is not registered. The
-ORCID iD is [ORCID's fictitious example iD](https://orcid.org/0000-0002-1825-0097). The authors
-show both name choices: I. Halvorsen and R. Ashdown chose initials, Tomasz Wierzbicki his given
-name in full.
+titles, authors, affiliations, ROR IDs and Indico IDs are as in Indico there. The test conference
+has no real proceedings, so the DOI, pages, dates and files are illustrative and the DOI is not
+registered. The ORCID iD is [ORCID's fictitious example iD](https://orcid.org/0000-0002-1825-0097).
+The authors show both name choices: I. Halvorsen and R. Ashdown chose initials, Tomasz Wierzbicki
+his given name in full.
 
 [Download the example](../schema/paper/examples/TAC2027-MOXD01.json)
 
@@ -237,35 +317,56 @@ name in full.
 --8<-- "schema/paper/examples/TAC2027-MOXD01.json"
 ```
 
-### What is generated from it
+What is generated from it:
 
-The author line on the paper and on the proceedings site, from `as_printed`:
+- The author line on the paper and on the proceedings site, from `as_printed`:
 
-> I. Halvorsen, Tomasz Wierzbicki, R. Ashdown
+    > I. Halvorsen, Tomasz Wierzbicki, R. Ashdown
 
-The second author in the DataCite record, with the full given name and ROR IDs:
+- The reference text for citing it, always with initials (JACoW style):
+
+    > I. Halvorsen, T. Wierzbicki, and R. Ashdown, "Status of the European Spallation Source Linac
+    > Commissioning", in *Proc. TAC'27*, Lund, Sweden, May 2027, pp. 1–5.
+    > doi:10.18429/JACoW-TAC2027-MOXD01
+
+- The second author in the DataCite record, with the full given name and ROR IDs:
+
+    ```json
+    {
+      "name": "Wierzbicki, Tomasz",
+      "nameType": "Personal",
+      "givenName": "Tomasz",
+      "familyName": "Wierzbicki",
+      "affiliation": [
+        { "name": "European Spallation Source", "affiliationIdentifier": "https://ror.org/01wv9cn34",
+          "affiliationIdentifierScheme": "ROR", "schemeUri": "https://ror.org" },
+        { "name": "Istituto Nazionale di Fisica Nucleare", "affiliationIdentifier": "https://ror.org/005ta0471",
+          "affiliationIdentifierScheme": "ROR", "schemeUri": "https://ror.org" }
+      ]
+    }
+    ```
+
+- The first author's Highwire Press tags on the landing page:
+
+    ```html
+    <meta name="citation_author" content="Halvorsen, Ingrid">
+    <meta name="citation_author_institution" content="European Spallation Source">
+    <meta name="citation_author_orcid" content="https://orcid.org/0000-0002-1825-0097">
+    ```
+
+### From SPMS: IPAC'19 WEPGW034
+
+A record built from the SPMS export of IPAC'19 (JPSP, 2021), as the SPMS converter would write it.
+The title, abstract, names, printed initials, SPMS IDs, institutes and pages are from the export;
+the issue date (only the month is known) from the live DataCite record. The printed initials show
+why SPMS's `iname` is kept as it is: E.-S. Kim keeps the hyphen, S.W. Jang doesn't. SPMS has no
+ROR IDs, and the abstract keeps the export's text, typos included. The license is to be confirmed
+against the paper.
+
+[Download the example](../schema/paper/examples/IPAC2019-WEPGW034.json)
 
 ```json
-{
-  "name": "Wierzbicki, Tomasz",
-  "nameType": "Personal",
-  "givenName": "Tomasz",
-  "familyName": "Wierzbicki",
-  "affiliation": [
-    { "name": "European Spallation Source", "affiliationIdentifier": "https://ror.org/01wv9cn34",
-      "affiliationIdentifierScheme": "ROR", "schemeUri": "https://ror.org" },
-    { "name": "Istituto Nazionale di Fisica Nucleare", "affiliationIdentifier": "https://ror.org/005ta0471",
-      "affiliationIdentifierScheme": "ROR", "schemeUri": "https://ror.org" }
-  ]
-}
-```
-
-The first author's Highwire Press tags on the landing page:
-
-```html
-<meta name="citation_author" content="Halvorsen, Ingrid">
-<meta name="citation_author_institution" content="European Spallation Source">
-<meta name="citation_author_orcid" content="https://orcid.org/0000-0002-1825-0097">
+--8<-- "schema/paper/examples/IPAC2019-WEPGW034.json"
 ```
 
 ## Validation
@@ -276,9 +377,9 @@ can't express:
 - `record.id` and the DOI match the conference ID and the programme code;
 - every affiliation an author refers to exists, and every affiliation is used;
 - at least one primary author;
-- `as_printed` follows the rule above;
-- for records from Indico, `given_name` holds no initials (a given name that really is one letter
-  would be reported too, and needs a look);
+- for records from Indico: `as_printed` follows the rule above, and `given_name` holds no initials
+  (a given name that really is one letter would be reported too, and needs a look);
+- for records from SPMS: `as_printed` ends with the family name;
 - the first page is not after the last, and the dates are in order;
 - one `changes` entry for each version after the first.
 
@@ -291,21 +392,21 @@ Pull requests to this repository run it on the examples.
 
 ## Open questions
 
-- Should the reference text on the proceedings site, for citing a paper, follow each author's
-  choice (`as_printed`), or always use initials as the JACoW style guides do today? The JACoW CSL
-  style used by Zotero and Mendeley abbreviates every given name and can't follow a per-author
-  choice.
-- For past conferences, SPMS may only hold initials. Is `given_name` then allowed to hold initials
-  for `spms` records, with a flag saying so, or does the converter leave the record without a full
-  given name until someone completes it?
-- Titles and abstracts sometimes need subscripts, superscripts or Greek letters. Is Unicode enough,
-  or does the record need a small markup subset (`<sub>`, `<sup>`, `<i>`)? Indico abstracts are
-  Markdown today.
-- Should the record keep the SPMS-era JACoW person ID that MEOW sends to DataCite today, or only
-  the ORCID iD?
-- Where are the records archived besides the proceedings sites: a Git repository per conference,
-  object storage, or both?
-- Is attendance (`presented` or `not_presented`) recorded in Indico, so that MEOW can fill it?
+- **Curated initials in Indico.** SPMS printed initials editors had curated (Yongbin → Y.B., Ross
+  → R.B.); the Indico JACoW plugin generates them from the given names, so the same authors may now
+  appear as Y. Leng or R. Hogan. Should the JACoW profile let authors set their initials, or should
+  they enter their given names so that the rule gives them (Yong Bin)?
+- **Indico IDs in DataCite.** MEOW sends its author ID with the scheme `JACoW-ID`, the scheme of the
+  SPMS IDs, so DataCite has two numbering systems under one name. What does MEOW's author ID hold
+  (an Indico user, or a person in one event, which is not stable across conferences), and which
+  scheme name should Indico IDs get?
+- **Attendance in Indico.** JICT's poster police only reaches Indico as `CAT_publish` = No, which
+  also means "don't publish" for editorial reasons. Should JICT record the attendance itself, in a
+  field of its own, so that MEOW can tell a no-show from an editorial exclusion?
+- **SPMS names with only initials.** About 0.2% of SPMS authors have only initials as a first name.
+  Are they completed from Indico profiles, where the same person has one, or left as they are?
+- **Archive.** Where are the records archived besides the proceedings sites: a Git repository per
+  conference, object storage, or both?
 
 ## Changes
 

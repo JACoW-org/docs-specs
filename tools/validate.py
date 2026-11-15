@@ -55,12 +55,17 @@ def paper_rules(record):
     used = set()
     for i, author in enumerate(record['authors']):
         choice = author['published_name']
-        expected = published_name(author['given_name'], author['family_name'], choice['given'],
-                                  choice.get('initials', 'spaced'))
-        if record['record']['source']['system'] == 'indico' and INITIAL.search(author['given_name']):
-            yield f'authors/{i}/given_name must be the full given names, not initials'
-        if choice['as_printed'] != expected:
-            yield f'authors/{i}/published_name/as_printed must be "{expected}"'
+        # Records from Indico: full given names, and the printed name follows the rule. Records
+        # from SPMS keep what SPMS has: its own printed initials, occasionally no full name.
+        if record['record']['source']['system'] == 'indico':
+            if INITIAL.search(author['given_name']):
+                yield f'authors/{i}/given_name must be the full given names, not initials'
+            expected = published_name(author['given_name'], author['family_name'], choice['given'],
+                                      choice.get('initials', 'spaced'))
+            if choice['as_printed'] != expected:
+                yield f'authors/{i}/published_name/as_printed must be "{expected}"'
+        elif not choice['as_printed'].endswith(author['family_name']):
+            yield f'authors/{i}/published_name/as_printed must end with the family name'
         for ref in author['affiliations']:
             used.add(ref)
             if ref not in ids:
@@ -78,7 +83,8 @@ def paper_rules(record):
     dates = publication.get('dates', {})
     order = [d for d in ('received', 'revised', 'accepted', 'issued') if d in dates]
     for earlier, later in zip(order, order[1:]):
-        if dates[later] < dates[earlier]:
+        n = min(len(dates[earlier]), len(dates[later]))  # partial dates compare as far as both go
+        if dates[later][:n] < dates[earlier][:n]:
             yield f'publication date {later} is before {earlier}'
     version, changes = record['record']['version'], record.get('changes', [])
     if [c['version'] for c in changes] != list(range(2, version + 1)):
