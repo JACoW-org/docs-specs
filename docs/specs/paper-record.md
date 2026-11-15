@@ -32,9 +32,8 @@ status, pages, dates, DOI, files, cited references and the record's history.
 Not in scope:
 
 - **Conference-level data** (proceedings title, venue, conference dates, ISBN, ISSN, editors,
-  publisher). It belongs to the conference record, a separate specification; the paper record only
-  names the conference. Until that specification exists, the [fields the mappings
-  need](#conference-fields-used) are listed below.
+  publisher). It is in the [conference metadata record](conference-record.md); the paper record
+  only names the conference.
 - **How Indico or SPMS store the data.** [Where the data comes from](#where-the-data-comes-from)
   lists the sources, but the record doesn't depend on their data models.
 - **The JACoW style** of the generated references, which the JACoW style rule set specifies.
@@ -183,8 +182,10 @@ the DOI, landing page, pages, issue date, license and files.
 1. `doi` is `10.18429/JACoW-<conference ID>-<code>`.
 2. `pages` holds the first and last page in the proceedings, as numbers.
 3. `dates`: `received`, `revised` and `accepted` from the editing workflow; `issued` is the day the
-   proceedings with this paper were published. Every year shown in a reference or sent to DataCite
-   is the year of `issued` — never the year an output was generated. Records from Indico MUST have
+   proceedings with this paper were published. The publication year sent to DataCite and in the
+   landing page tags is the year of `issued` — never the year an output was generated. The month
+   and year in the reference text are the conference's, as the JACoW style says (see the
+   [conference record](conference-record.md#dates-and-venue)). Records from Indico MUST have
    full dates; records from SPMS MAY have only the year and month, or the year, where nothing more
    is known.
 4. `license` is the license printed on the paper, as an SPDX identifier.
@@ -262,7 +263,7 @@ The converter MUST:
 ## Mappings
 
 How each field reaches the generated outputs. Fields marked *(conference)* come from the
-conference record.
+[conference record](conference-record.md#mappings).
 
 | Record | DataCite | Highwire Press / Dublin Core | CSL-JSON | BibTeX / RIS | INSPIRE |
 |---|---|---|---|---|---|
@@ -293,13 +294,6 @@ conference record.
 The DataCite mapping in full, with the conference-level DOI and corrections of past DOIs, is the
 subject of the DataCite mapping specification.
 
-### Conference fields used
-
-Until the conference record is specified, the mappings need these conference fields: ID (e.g.
-IPAC2025), acronym as printed (IPAC'25), full title, proceedings title, series and series number,
-venue (city, country), conference start and end dates, ISBN, ISSN, publisher and publisher place,
-editors, and the conference DOI.
-
 ## Examples
 
 ### From Indico: TAC'27 MOXD01
@@ -307,7 +301,7 @@ editors, and the conference DOI.
 A record built from contribution MOXD01 of the test conference TAC'27 on the JACoW staging server:
 titles, authors, affiliations, ROR IDs and Indico IDs are as in Indico there. The test conference
 has no real proceedings, so the DOI, pages, dates and files are illustrative and the DOI is not
-registered. The ORCID iD is [ORCID's fictitious example iD](https://orcid.org/0000-0002-1825-0097).
+registered. Its conference record is the [TAC'27 example](conference-record.md#from-indico-tac27). The ORCID iD is [ORCID's fictitious example iD](https://orcid.org/0000-0002-1825-0097).
 The authors show both name choices: I. Halvorsen and R. Ashdown chose initials, Tomasz Wierzbicki
 his given name in full.
 
@@ -360,8 +354,9 @@ A record built from the SPMS export of IPAC'19 (JPSP, 2021), as the SPMS convert
 The title, abstract, names, printed initials, SPMS IDs, institutes and pages are from the export;
 the issue date (only the month is known) from the live DataCite record. The printed initials show
 why SPMS's `iname` is kept as it is: E.-S. Kim keeps the hyphen, S.W. Jang doesn't. SPMS has no
-ROR IDs, and the abstract keeps the export's text, typos included. The license is to be confirmed
-against the paper.
+ROR IDs, and the abstract keeps the export's text, typos included. The license is CC BY 3.0, as in
+the paper's DataCite record. Its conference record is the [IPAC'19
+example](conference-record.md#from-spms-ipac19).
 
 [Download the example](../schema/paper/examples/IPAC2019-WEPGW034.json)
 
@@ -412,4 +407,4 @@ Pull requests to this repository run it on the examples.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-15 | First draft |
+| 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year |

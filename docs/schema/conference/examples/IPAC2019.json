@@ -1,0 +1,43 @@
+{
+  "$schema": "https://specs.jacow.org/schema/conference/0.1.json",
+  "record": {
+    "id": "IPAC2019",
+    "version": 1,
+    "created": "2027-01-15T10:00:00+01:00",
+    "source": { "system": "spms", "url": "https://spms.kek.jp/pls/ipac19/", "event_id": "ipac19" },
+    "generator": { "name": "SPMS converter", "version": "0.0.0-example" }
+  },
+  "conference": {
+    "acronym": "IPAC'19",
+    "title": "10th International Particle Accelerator Conference",
+    "series": { "name": "International Particle Accelerator Conference", "acronym": "IPAC", "number": 10 },
+    "dates": { "start": "2019-05-19", "end": "2019-05-24" },
+    "timezone": "Australia/Melbourne",
+    "venue": { "city": "Melbourne", "country": "AU", "as_printed": "Melbourne, Australia" },
+    "language": "en"
+  },
+  "proceedings": {
+    "status": "published",
+    "title": "Proceedings of the 10th International Particle Accelerator Conference",
+    "landing_page": "https://jacow.org/ipac2019/",
+    "isbn": "978-3-95450-208-0",
+    "publisher": { "name": "JACoW Publishing", "place": "Geneva, Switzerland" },
+    "editors": [
+      { "given_name": "Mark", "family_name": "Boland", "orcid": "https://orcid.org/0000-0001-9780-5005", "affiliations": ["a1"] },
+      { "given_name": "Hitoshi", "family_name": "Tanaka", "orcid": "https://orcid.org/0000-0003-1848-2338", "affiliations": ["a2"] },
+      { "given_name": "David", "family_name": "Button", "orcid": "https://orcid.org/0000-0001-8544-0459", "affiliations": ["a3"] },
+      { "given_name": "Rohan", "family_name": "Dowd", "ids": { "spms": "21442" }, "affiliations": ["a3"] },
+      { "given_name": "Volker RW", "family_name": "Schaa", "orcid": "https://orcid.org/0000-0003-1866-8570", "affiliations": ["a4"] },
+      { "given_name": "Eugene", "family_name": "Tan", "ids": { "spms": "6962" }, "affiliations": ["a3"] }
+    ],
+    "dates": { "issued": "2019-06" },
+    "license": { "id": "CC-BY-3.0", "url": "https://creativecommons.org/licenses/by/3.0/" },
+    "copyright_year": 2019
+  },
+  "affiliations": [
+    { "id": "a1", "name": "UoM", "abbreviation": "UoM", "city": "Saskatoon", "country": "CA" },
+    { "id": "a2", "name": "High Energy Accelerator Research Organization", "abbreviation": "KEK", "city": "Tsukuba", "country": "JP" },
+    { "id": "a3", "name": "Australian Nuclear Science and Technology Organisation", "abbreviation": "ANSTO", "city": "Kirrawee", "country": "AU" },
+    { "id": "a4", "name": "GSI Helmholtzzentrum für Schwerionenforschung", "abbreviation": "GSI", "city": "Darmstadt", "country": "DE" }
+  ]
+}

@@ -3,6 +3,10 @@
 **CAT**
 :   Conference Assembly Tool: PURR and MEOW together, which build the proceedings from Indico.
 
+**Conference ID**
+:   A conference's series acronym and four-digit year, as in its DOIs: IPAC2025. Printed in
+    references as the acronym with a two-digit year: IPAC'25.
+
 **CSL**
 :   Citation Style Language, the format of the citation styles that Zotero, Mendeley and other
     reference managers use.

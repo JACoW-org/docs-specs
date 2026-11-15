@@ -129,7 +129,7 @@
   },
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
-    "conference_id": { "type": "string", "pattern": "^[A-Z][A-Za-z-]*[0-9]{4}$" },
+    "conference_id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z-]*[0-9]{4}$" },
     "doi": { "description": "A DOI name without resolver, e.g. 10.18429/JACoW-IPAC2025-THPM024.", "type": "string", "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
     "date": { "description": "An ISO 8601 date: a full date, or only year and month or the year where the source has no more (records from SPMS).", "type": "string", "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" },
     "ids": {
@@ -151,7 +151,7 @@
         "id": {
           "description": "The record's permanent ID: conference ID and programme code, as in the DOI suffix, e.g. IPAC2025-THPM024.",
           "type": "string",
-          "pattern": "^[A-Z][A-Za-z-]*[0-9]{4}-[A-Z0-9]+$"
+          "pattern": "^[A-Za-z][A-Za-z-]*[0-9]{4}-[A-Z0-9]+$"
         },
         "version": { "description": "1 for the first published record, increased by one on every change.", "type": "integer", "minimum": 1 },
         "created": { "type": "string", "format": "date-time" },

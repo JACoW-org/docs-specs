@@ -22,15 +22,17 @@ Once a version is *Accepted*, its file never changes: a fix is a new version (se
 | Schema | Version | Status | Specification |
 |---|---|---|---|
 | [`paper/0.1.json`](paper/0.1.json) | 0.1 | Draft | [Paper metadata record](../specs/paper-record.md) |
+| [`conference/0.1.json`](conference/0.1.json) | 0.1 | Draft | [Conference metadata record](../specs/conference-record.md) |
 
 Example records are under `<name>/examples/`, for example
-[`paper/examples/TAC2027-MOXD01.json`](paper/examples/TAC2027-MOXD01.json).
+[`paper/examples/TAC2027-MOXD01.json`](paper/examples/TAC2027-MOXD01.json) and
+[`conference/examples/TAC2027.json`](conference/examples/TAC2027.json).
 
 ## Validating records
 
 `tools/validate.py` in the [repository](https://github.com/jacow-org/specs) checks records against
 their schema (resolved from `$schema` to the file in the repository) and the rules a schema can't
-express:
+express, and paper records against their conference record:
 
 ```sh
 pip install jsonschema

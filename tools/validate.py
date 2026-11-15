@@ -5,7 +5,9 @@
 
 Without arguments, every example under docs/schema/*/examples/ is checked. A record's "$schema"
 URL (https://specs.jacow.org/schema/...) is resolved to the file in this repository, so records
-can be checked against a schema before it is published. Needs the jsonschema package.
+can be checked against a schema before it is published. Paper records are also checked against
+the conference record of their conference, if it is among the records checked or stored next to
+them as conference.json. Needs the jsonschema package.
 """
 
 import json
@@ -44,15 +46,52 @@ def published_name(given_name, family_name, given='initials', initials='spaced')
     return f'{first} {" ".join(family_name.split())}'.strip()
 
 
+def before(a, b):
+    """Whether ISO date a is before b; partial dates (2019-06) compare as far as both go."""
+    n = min(len(a), len(b))
+    return a[:n] < b[:n]
+
+
+def isbn_ok(isbn):
+    digits = [int(c) for c in isbn.replace('-', '')]
+    return len(digits) == 13 and sum(d * (3 if i % 2 else 1) for i, d in enumerate(digits)) % 10 == 0
+
+
+def issn_ok(issn):
+    chars = issn.replace('-', '')
+    check = sum(int(c) * (8 - i) for i, c in enumerate(chars[:7])) + (10 if chars[7] == 'X' else int(chars[7]))
+    return check % 11 == 0
+
+
+def affiliation_rules(record, refs):
+    """Affiliation ids are unique, every reference exists, every affiliation is used. refs is a list
+    of (where, [ids])."""
+    ids = [a['id'] for a in record.get('affiliations', [])]
+    if len(ids) != len(set(ids)):
+        yield 'affiliation ids must be unique'
+    used = set()
+    for where, references in refs:
+        for ref in references:
+            used.add(ref)
+            if ref not in ids:
+                yield f'{where} refers to unknown affiliation {ref}'
+    for unused in sorted(set(ids) - used):
+        yield f'affiliation {unused} is not used'
+
+
+def change_rules(record):
+    version, changes = record['record']['version'], record.get('changes', [])
+    if [c['version'] for c in changes] != list(range(2, version + 1)):
+        yield f'changes must have one entry for each version from 2 to {version}, in order'
+
+
 def paper_rules(record):
     """The paper record rules beyond the schema (see docs/specs/paper-record.md)."""
     conference, code = record['conference']['id'], record['code']
     if record['record']['id'] != f'{conference}-{code}':
         yield f'record.id must be "{conference}-{code}"'
-    ids = [a['id'] for a in record['affiliations']]
-    if len(ids) != len(set(ids)):
-        yield 'affiliation ids must be unique'
-    used = set()
+    yield from affiliation_rules(record, [(f'authors/{i}', a['affiliations'])
+                                          for i, a in enumerate(record['authors'])])
     for i, author in enumerate(record['authors']):
         choice = author['published_name']
         # Records from Indico: full given names, and the printed name follows the rule. Records
@@ -66,12 +105,6 @@ def paper_rules(record):
                 yield f'authors/{i}/published_name/as_printed must be "{expected}"'
         elif not choice['as_printed'].endswith(author['family_name']):
             yield f'authors/{i}/published_name/as_printed must end with the family name'
-        for ref in author['affiliations']:
-            used.add(ref)
-            if ref not in ids:
-                yield f'authors/{i} refers to unknown affiliation {ref}'
-    for unused in sorted(set(ids) - used):
-        yield f'affiliation {unused} is not used by any author'
     if not any(a['role'] == 'primary' for a in record['authors']):
         yield 'at least one author must be a primary author'
     publication = record['publication']
@@ -83,34 +116,101 @@ def paper_rules(record):
     dates = publication.get('dates', {})
     order = [d for d in ('received', 'revised', 'accepted', 'issued') if d in dates]
     for earlier, later in zip(order, order[1:]):
-        n = min(len(dates[earlier]), len(dates[later]))  # partial dates compare as far as both go
-        if dates[later][:n] < dates[earlier][:n]:
+        if before(dates[later], dates[earlier]):
             yield f'publication date {later} is before {earlier}'
-    version, changes = record['record']['version'], record.get('changes', [])
-    if [c['version'] for c in changes] != list(range(2, version + 1)):
-        yield f'changes must have one entry for each version from 2 to {version}, in order'
+    yield from change_rules(record)
 
 
-RULES = {'paper': paper_rules}
+def conference_rules(record):
+    """The conference record rules beyond the schema (see docs/specs/conference-record.md)."""
+    cid, conference, proceedings = record['record']['id'], record['conference'], record['proceedings']
+    series, dates = conference['series'], conference['dates']
+    year = dates['start'][:4]
+    if cid != f'{series["acronym"]}{year}':
+        yield f'record.id must be the series acronym and the year the conference starts: "{series["acronym"]}{year}"'
+    if conference['acronym'] != f"{series['acronym']}'{year[2:]}":
+        yield f"conference.acronym must be \"{series['acronym']}'{year[2:]}\""
+    if before(dates['end'], dates['start']):
+        yield 'conference.dates.end is before start'
+    if not conference['venue']['as_printed'].startswith(conference['venue']['city']):
+        yield 'conference.venue.as_printed must start with the city'
+    if proceedings['title'] != f'Proceedings of the {conference["title"]}':
+        yield f'proceedings.title must be "Proceedings of the {conference["title"]}"'
+    if (doi := proceedings.get('doi')) and doi.upper() != f'10.18429/JACOW-{cid}'.upper():
+        yield f'proceedings.doi must be 10.18429/JACoW-{cid}'
+    if (isbn := proceedings.get('isbn')) and not isbn_ok(isbn):
+        yield f'proceedings.isbn {isbn} has a wrong check digit'
+    if (issn := proceedings.get('issn')) and not issn_ok(issn):
+        yield f'proceedings.issn {issn} has a wrong check digit'
+    pdates = proceedings.get('dates', {})
+    for name in ('pre_press', 'issued'):
+        if name in pdates and before(pdates[name], dates['start']):
+            yield f'proceedings.dates.{name} is before the conference starts'
+    if 'pre_press' in pdates and 'issued' in pdates and before(pdates['issued'], pdates['pre_press']):
+        yield 'proceedings.dates.issued is before pre_press'
+    editors = proceedings['editors']
+    if record['record']['source']['system'] == 'indico':
+        for i, editor in enumerate(editors):
+            if INITIAL.search(editor['given_name']):
+                yield f'proceedings/editors/{i}/given_name must be the full given names, not initials'
+    yield from affiliation_rules(record, [(f'proceedings/editors/{i}', e['affiliations'])
+                                          for i, e in enumerate(editors)]
+                                 + [('conference/hosts', conference.get('hosts', []))])
+    yield from change_rules(record)
 
 
-def validate(path):
-    record = json.loads(Path(path).read_text())
+def paper_in_conference(paper, conference):
+    """A paper record against its conference record."""
+    status = conference['proceedings']['status']
+    publication = paper['publication']
+    if publication['status'] == 'published' and status == 'in_preparation':
+        yield 'published, but the proceedings are in preparation'
+    issued = publication.get('dates', {}).get('issued')
+    conference_issued = conference['proceedings'].get('dates', {}).get('issued')
+    if issued and conference_issued and before(issued, conference_issued):
+        yield f'publication.dates.issued is before the proceedings were issued ({conference_issued})'
+    if (pres := paper.get('presentation', {})).get('status') == 'scheduled' and status == 'published':
+        yield 'presentation.status is still scheduled, but the proceedings are published'
+
+
+RULES = {'paper': paper_rules, 'conference': conference_rules}
+
+
+def kind(record):
+    return record.get('$schema', '').removeprefix(SCHEMA_URL).split('/')[0]
+
+
+def validate(record):
     schema = load_schema(record.get('$schema', ''))
     validator = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
     errors = [f'{"/".join(map(str, e.absolute_path)) or "(record)"}: {e.message}'
               for e in validator.iter_errors(record)]
     if not errors:
-        kind = record['$schema'].removeprefix(SCHEMA_URL).split('/')[0]
-        errors = list(RULES.get(kind, lambda r: [])(record))
+        errors = list(RULES.get(kind(record), lambda r: [])(record))
     return errors
 
 
 def main(paths):
-    paths = paths or sorted(SCHEMA_DIR.glob('*/examples/*.json'))
+    paths = [Path(p) for p in paths] or sorted(SCHEMA_DIR.glob('*/examples/*.json'))
+    records = {path: json.loads(path.read_text()) for path in paths}
+    results = {path: validate(record) for path, record in records.items()}
+    # the conference records among those checked, and conference.json next to the paper records
+    conferences = {r['record']['id']: r for p, r in records.items()
+                   if kind(r) == 'conference' and not results[p]}
+    for path, record in records.items():
+        if kind(record) != 'paper' or results[path]:
+            continue
+        cid = record['conference']['id']
+        stored = path.parent / 'conference.json'
+        if cid not in conferences and stored.exists() and stored not in records:
+            conference = json.loads(stored.read_text())
+            if not validate(conference):
+                conferences[conference['record']['id']] = conference
+        if cid in conferences:
+            results[path] = [f'conference {cid}: {e}' for e in paper_in_conference(record, conferences[cid])]
     failed = 0
     for path in paths:
-        errors = validate(path)
+        errors = results[path]
         shown = Path(path).resolve()
         shown = shown.relative_to(ROOT) if ROOT in shown.parents else shown
         print(f'{"FAIL" if errors else "ok  "} {shown}')

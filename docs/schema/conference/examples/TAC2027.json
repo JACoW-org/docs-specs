@@ -1,0 +1,51 @@
+{
+  "$schema": "https://specs.jacow.org/schema/conference/0.1.json",
+  "record": {
+    "id": "TAC2027",
+    "version": 1,
+    "created": "2027-08-16T10:12:00+02:00",
+    "source": { "system": "indico", "url": "https://indico.jacow.org/event/5/", "event_id": "5" },
+    "generator": { "name": "MEOW", "version": "0.0.0-example" }
+  },
+  "conference": {
+    "acronym": "TAC'27",
+    "title": "1st Test Accelerator Conference",
+    "series": { "name": "Test Accelerator Conference", "acronym": "TAC", "number": 1 },
+    "dates": { "start": "2027-05-03", "end": "2027-05-05" },
+    "timezone": "Europe/Stockholm",
+    "venue": { "name": "Test Conference Centre", "city": "Lund", "country": "SE", "as_printed": "Lund, Sweden" },
+    "hosts": ["a1"],
+    "language": "en"
+  },
+  "proceedings": {
+    "status": "published",
+    "title": "Proceedings of the 1st Test Accelerator Conference",
+    "doi": "10.18429/JACoW-TAC2027",
+    "landing_page": "https://jacow.org/tac2027/",
+    "isbn": "978-3-95450-999-7",
+    "publisher": { "name": "JACoW Publishing", "place": "Geneva, Switzerland" },
+    "editors": [
+      {
+        "given_name": "Ingrid",
+        "family_name": "Halvorsen",
+        "orcid": "https://orcid.org/0000-0002-1825-0097",
+        "ids": { "indico": "2" },
+        "role": "editor_in_chief",
+        "affiliations": ["a1"]
+      },
+      {
+        "given_name": "Rachel",
+        "family_name": "Ashdown",
+        "ids": { "indico": "11" },
+        "affiliations": ["a2"]
+      }
+    ],
+    "dates": { "pre_press": "2027-05-05", "issued": "2027-08-16" },
+    "license": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+    "copyright_year": 2027
+  },
+  "affiliations": [
+    { "id": "a1", "name": "European Spallation Source", "abbreviation": "ESS", "ids": { "indico": "2" }, "ror": "https://ror.org/01wv9cn34", "city": "Lund", "country": "SE" },
+    { "id": "a2", "name": "Science and Technology Facilities Council", "abbreviation": "STFC", "ids": { "indico": "17" }, "ror": "https://ror.org/057g20z61", "city": "Swindon", "country": "GB" }
+  ]
+}

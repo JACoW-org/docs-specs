@@ -53,5 +53,6 @@ nav:
   - Specifications:
     - specs/index.md
     - Paper metadata record: specs/paper-record.md
+    - Conference metadata record: specs/conference-record.md
   - Schemas: schema/index.md
   - Glossary: glossary.md
