@@ -1,0 +1,53 @@
+site_name: JACoW - Policies and Specifications
+site_url: https://specs.jacow.org/
+site_description: "JACoW's policies and technical specifications, the agreed rules that JACoW's tools, templates and conferences follow."
+theme:
+  name: material
+  palette:
+    # Palette toggle for light mode
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: blue
+      toggle:
+          icon: material/brightness-7
+          name: Switch to dark mode
+    # Palette toggle for dark mode
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: blue
+      toggle:
+          icon: material/brightness-4
+          name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - content.code.copy
+repo_name: 'jacow-org/specs'
+repo_url: 'https://github.com/jacow-org/specs'
+edit_uri: edit/main/docs/
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.details
+plugins:
+  - privacy
+  - search
+  - open-in-new-tab:
+      add_icon: true
+  - git-revision-date-localized:
+      type: date
+      fallback_to_build_date: true
+nav:
+  - Introduction: index.md
+  - How this site works: process.md
+  - Policies:
+    - policy/index.md
+  - Specifications:
+    - specs/index.md
+  - Schemas: schema/index.md
+  - Glossary: glossary.md

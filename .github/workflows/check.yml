@@ -1,0 +1,21 @@
+name: Check
+
+# Every pull request must build without warnings (broken links, pages missing from the
+# navigation) and every schema must be valid JSON.
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: mkdocs build --strict
+      - name: Schemas are valid JSON
+        run: find docs/schema -name '*.json' -print0 | xargs -0 -r -n1 python -m json.tool > /dev/null

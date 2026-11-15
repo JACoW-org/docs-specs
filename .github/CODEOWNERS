@@ -1,0 +1,9 @@
+# Who must approve changes, per section (see docs/process.md). The teams are still to be
+# created in JACoW-org; until then GitHub ignores these lines.
+#
+# Policies: approved by the JACoW board
+# /docs/policy/   <JACoW-org board team>
+#
+# Specifications and their schemas: approved by the maintainers of the tools that implement them
+# /docs/specs/    <JACoW-org maintainers team>
+# /docs/schema/   <JACoW-org maintainers team>
