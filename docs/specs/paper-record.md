@@ -274,10 +274,10 @@ Reference Search Tool and DataCite (`Cites` relations) are fed from it.
 |---|---|
 | The paper's author list (prefilled templates) | `as_printed` |
 | The proceedings site: author lists, session and author index pages, the landing page | `as_printed` |
-| The reference text for citing the paper (Word, LaTeX, BibTeX, RIS, EndNote exports) | Always initials, by the JACoW style |
-| DataCite | `given_name` and `family_name` in full |
-| Highwire Press and Dublin Core tags | Family, Given in full |
-| INSPIRE | Family, Given in full |
+| The reference text for citing the paper (Word, LaTeX, BibTeX, RIS, EndNote exports) | Always initials, by the JACoW style: the initials of `as_printed`, `custom_initials`, or by the rule |
+| DataCite | `givenName` and `familyName` in full, and `name` as "Family, Given" |
+| Highwire Press and Dublin Core tags | `citation_author` and `DC.creator` as "Family, Given", in full |
+| INSPIRE | `full_name` as "Family, Given", in full |
 | CSL-JSON | `given` and `family` in full (the JACoW CSL style abbreviates them) |
 
 ## Where the data comes from
