@@ -324,8 +324,10 @@ DataCite records.
 | `given_name` | `fname` and `mname` | Full first names for 99.8% or more; initials only for 9 of 5,214 (IPAC'19), 2 of 770 (IBIC'19), none in IBIC'15 |
 | `published_name.as_printed` | `iname` and `lname` | The initials SPMS printed, curated by editors (see below) |
 | `authors[].ids.spms` | `author_id` | The same across conferences; sent to DataCite as JACoW-ID |
-| `role`, `presenter` | contributor `type`: Primary Author, Owner, Co-Author, Presenter, Speaker | An author's institutions carry `ckey` (PRI, PRE, COA): the affiliation given in that role |
-| `affiliations` | `institute`: `full_name` (with `abbrev`), `town`, `country_code` | No institute ID |
+| `authors`, `role` | The `contributor` elements of type Primary Author (`primary`) and Co-Author (`coauthor`), in order | The export has one `contributor` element per person and role, so a person can appear several times |
+| `presenter` | The person (`author_id`) of the contributor of type Speaker | The Speaker element repeats an author; it adds no author |
+| — | Contributor of type Owner | The account that submitted the paper, not a role on the paper; left out |
+| `affiliations` | The `institute` elements of the Primary Author and Co-Author contributors: `full_name` (with `abbrev`), `town`, `country_code` | Each contributor element carries its own copy of the person's institutions, marked with `ckey` (PRI, COA, PRE: the role it belongs to). The Owner's copy is the account's whole list, with departments, not the affiliation given for the paper. No institute ID |
 | `funding` | `agency` | Free text, in 29% of IPAC'19 papers |
 | `presentation.start` | The session's `date` (`24-May-19`) and `btime` (`1000`) | Local time without a zone: the converter applies the conference record's `timezone` |
 | `presentation`, `publication.status` | `publishable` | E.g. "No, Poster Police Failed" (not presented), "No, Editor Status Code is not Publishable" |
