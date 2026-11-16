@@ -2,11 +2,14 @@
 
 | | |
 |---|---|
-| **Status** | Draft 0.1 |
-| **Applies to** | MEOW (new DOIs), the DOI back-fill (corrections of registered DOIs) |
-| **Builds on** | [Paper metadata record](paper-record.md), [Conference metadata record](conference-record.md) |
-| **DataCite** | [Metadata Schema 4](https://schema.datacite.org/), REST API JSON |
-| **Reference implementation** | `tools/datacite.py` in this repository |
+| Status | Draft |
+| Version | 0.1 |
+| Owner | Johan Olander |
+| Implemented by | MEOW (new DOIs), the DOI back-fill (corrections of registered DOIs) |
+| Builds on | [Paper metadata record](paper-record.md), [Conference metadata record](conference-record.md) |
+| DataCite | [Metadata Schema 4](https://schema.datacite.org/) (4.4 or later, for `relatedItems` and the Withdrawn date), REST API JSON |
+| Reference implementation | `tools/datacite.py` in this repository |
+| Accepted | not yet |
 
 ## Summary
 
@@ -15,7 +18,7 @@ and, since late 2019, for every proceedings volume (`10.18429/JACoW-IPAC2025`). 
 says how the DataCite metadata of both is generated from the paper and conference records:
 attribute by attribute, for new DOIs and for corrections of the 26,000 DOIs registered since 2016.
 
-The DOIs registered so far were written by three generators (JPSP in the SPMS era, then two
+The DOIs registered so far were written by four generators (JPSP in the SPMS era, then three
 generations of MEOW), each with its own defects. Since November 2024, MEOW publishes slugs of
 authors' email addresses as name identifiers, and for a year and a half it sent no affiliations
 at all (see [What the registered DOIs show](#what-the-registered-dois-show)). Generating all
@@ -31,12 +34,14 @@ This specification covers:
 
 It doesn't cover the records themselves (the [paper](paper-record.md) and
 [conference](conference-record.md) record specifications), the landing pages and their metadata
-tags (a separate specification), or who approves corrections of published metadata (the planned
-policy on changes to published DOI metadata).
+tags ([Landing page metadata](landing-metadata.md)), or who approves corrections of published
+metadata (the planned policy [Changes to published DOI metadata](../policy/index.md)).
 
 ## Specification
 
-The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in
+[BCP 14](https://www.rfc-editor.org/info/bcp14) (RFC 2119, RFC 8174) when, and only when, they
+appear in capitals.
 
 ### General rules
 
@@ -70,7 +75,8 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
    questions](#open-questions)).
 4. **A findable DOI stays findable.** It is never deleted or hidden. If a paper is withdrawn after
    publication, its DOI keeps resolving to a landing page that says so, and its metadata is
-   updated from the withdrawn record.
+   updated from the withdrawn record: the same metadata as before, with a Withdrawn date whose
+   `dateInformation` is the reason (see [Dates](#dates)).
 5. The metadata of a findable DOI is updated whenever its record gets a new version, and from that
    version only.
 
@@ -94,7 +100,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | `sizes` | "N pages", the number of pages | Not the page range ("69-71 pages") |
 | `formats` | The media types of the `paper` files: `application/pdf` | Not "PDF" |
 | `rightsList` | `publication.license`, see [Licenses](#licenses) | |
-| `descriptions` | `abstract` as Abstract; the conference as SeriesInformation: "<conference title> (<acronym>), <venue as printed>, <dates>" | |
+| `descriptions` | `abstract` as Abstract; the conference as SeriesInformation: "<conference title> (<acronym>), <venue as printed>, <dates>" | SeriesInformation names the conference, as in every JACoW DOI so far; the proceedings themselves are the related item |
 | `geoLocations` | `geoLocationPlace`: the conference's `venue.as_printed` | |
 | `fundingReferences` | One per entry in `funders`: `funderName`, `funderIdentifier` with `funderIdentifierType` ROR or Crossref Funder ID, `awardNumber`, `awardTitle` | Not from the free-text `funding` |
 
@@ -131,8 +137,8 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
    What else is sent for authors from Indico is open (see the paper record's open questions);
    until it is settled, nothing is.
 3. `affiliation` lists the person's affiliations in the record's order, each with its `name` and,
-   where the record has one, its ROR ID (`affiliationIdentifier`, scheme ROR). A person with no
-   affiliation in the record has none in DataCite; every author in the record has one.
+   where the record has one, its ROR ID (`affiliationIdentifier`, scheme ROR). Every author of a
+   published paper and every editor has at least one in the record, so every creator has one.
 4. The hosts of the conference are contributors of type HostingInstitution, with `nameType`
    Organizational and their ROR ID as name identifier.
 
@@ -144,6 +150,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | `publication.dates.received` | Submitted | ✓ | |
 | `publication.dates.accepted` | Accepted | ✓ | |
 | `publication.dates.revised` | Updated | ✓ | |
+| `publication.withdrawal` | Withdrawn, `dateInformation` the reason | ✓ (withdrawn papers) | |
 | `conference.dates` | Other, `dateInformation` "Conference dates", as an interval (`2027-05-03/2027-05-05`) | ✓ | ✓ |
 
 1. Every date is ISO 8601: a full date, or only the year and month or the year for records from
@@ -154,11 +161,19 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ### Licenses
 
-`rightsList` holds one entry for the record's license: `rights` the license's name ("Creative
-Commons Attribution 4.0 International"), `rightsUri` its URL as in the record,
-`rightsIdentifier` the SPDX identifier in lower case (`cc-by-4.0`), `rightsIdentifierScheme` SPDX
-and `schemeUri` `https://spdx.org/licenses/`. It is the record's license, never a value fixed in
-the generator: SPMS-era proceedings are CC BY 3.0.
+`rightsList` holds one entry for the record's license: `rights` the license's name, `rightsUri`
+its URL as in the record, `rightsIdentifier` the SPDX identifier in lower case (`cc-by-4.0`),
+`rightsIdentifierScheme` SPDX and `schemeUri` `https://spdx.org/licenses/`. It is the record's
+license, never a value fixed in the generator: the SPMS-era proceedings checked (IPAC'19, IBIC'19)
+are CC BY 3.0, not CC BY 4.0.
+
+The name comes from this table, by the SPDX identifier; a license not in it is added here before
+it is used, and the generator refuses one it doesn't know:
+
+| SPDX identifier | `rights` |
+|---|---|
+| `CC-BY-3.0` | Creative Commons Attribution 3.0 Unported |
+| `CC-BY-4.0` | Creative Commons Attribution 4.0 International |
 
 ### Corrections
 
@@ -211,9 +226,9 @@ The changes between MEOW's generations came with three MEOW commits:
 - **2b7dd3a (28 April 2026)** sent the affiliations again, added `nameType`, the space after the
   comma, and ISO dates. COOL'25, SRF'25 and ERL'24, registered since, have them.
 - None has changed the author ID: the DOIs registered from IBIC'24 to ERL'24 (October 2026) carry
-  about 17,100 email-derived identifiers in about 2,400 DOIs, and **MEOW still sends them**.
-  MEOW SHOULD stop sending them before the next proceedings, whatever replaces them, so that the
-  number doesn't grow before the back-fill.
+  about 17,100 email-derived identifiers in about 2,400 DOIs, and **MEOW still sends them**,
+  against general rule 3. Stopping them before the next proceedings, whatever replaces them,
+  keeps the number from growing before the back-fill.
 
 Besides: until 2b7dd3a MEOW set `publicationYear` from the day it ran, so ICALEPCS'23's 338 paper
 DOIs say 2024 while their Issued date is in 2023; FEL'19's conference DOI has an ISSN of `""`; and
@@ -288,18 +303,19 @@ Part of the TAC'27 paper DOI:
 `tools/datacite.py` generates the metadata from records and checks it:
 
 ```sh
-pip install jsonschema
+pip install -r tools/requirements.txt
 # the DataCite payloads of a conference and its papers, one file per DOI
-python tools/datacite.py --out datacite/ meta/conference.json meta/*.json
+python tools/datacite.py --out datacite/ meta/*.json
 # check DataCite records, generated or as returned by https://api.datacite.org/dois/<doi>
 python tools/datacite.py --lint datacite/*.json
 ```
 
-The records are validated first (`tools/validate.py`); DOIs are generated for published
-proceedings only, and for their published papers. The generated metadata is checked by the same
+The records are validated first (`tools/validate.py`; files that aren't records and archived
+versions in `meta/` are left out); DOIs are generated for published proceedings only, and for
+their published and withdrawn papers. The generated metadata is checked by the same
 rules as `--lint`, which checks on a DataCite record alone what this specification requires:
 
-- the required attributes are there, with the types, publisher and `url` as above;
+- the required attributes are there, with the types, publisher and `url` (`https`) as above;
 - every person has `nameType` Personal, given and family name, and `name` as "Family, Given";
   every author has an affiliation; `JACoW-ID` holds only SPMS IDs, and ORCID only ORCID iD URLs;
 - every date is ISO 8601; there is an Issued date, and `publicationYear` is its year; no Valid
@@ -330,4 +346,5 @@ rules as `--lint`, which checks on a DataCite record alone what this specificati
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-16 | Review: withdrawn papers (Withdrawn date); the license table; four generators; `url` checked for `https`; header as the other specifications |
 | 0.1 | 2026-11-15 | First draft, with the findings from the DOIs registered by JPSP and MEOW; conference DOIs for past conferences; funding references; JACoW's ROR ID |

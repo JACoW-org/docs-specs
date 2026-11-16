@@ -47,5 +47,6 @@ and the date it was last accepted. The statuses and how a page moves between the
 [How this site works](process.md). Only *Accepted* pages are binding; *Draft* and *Proposed* pages
 are open for comment.
 
-In specifications, the words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used
-as defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+In specifications, the key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are
+used as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) (RFC 2119 and RFC 8174):
+only when they appear in capitals.

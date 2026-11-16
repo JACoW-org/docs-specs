@@ -19,7 +19,7 @@
 
 ## Specification
 
-<The rules. Use MUST, SHOULD and MAY as defined in RFC 2119.>
+<The rules. Use MUST, MUST NOT, SHOULD, SHOULD NOT and MAY as described in BCP 14 (RFC 2119, RFC 8174), in capitals.>
 
 ## Examples
 

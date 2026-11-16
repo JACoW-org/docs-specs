@@ -2,11 +2,14 @@
 
 | | |
 |---|---|
-| **Status** | Draft 0.1 |
-| **Applies to** | MEOW (the DOI landing pages of proceedings sites) |
-| **Builds on** | [Paper metadata record](paper-record.md), [Conference metadata record](conference-record.md) |
-| **Standards** | [Google Scholar inclusion guidelines](https://scholar.google.com/intl/en/scholar/inclusion.html#indexing) (Highwire Press tags), [Dublin Core in HTML](https://www.dublincore.org/specifications/dublin-core/dc-html/) |
-| **Reference implementation** | `tools/landing.py` in this repository |
+| Status | Draft |
+| Version | 0.1 |
+| Owner | Johan Olander |
+| Implemented by | MEOW (the DOI landing pages of proceedings sites) |
+| Builds on | [Paper metadata record](paper-record.md), [Conference metadata record](conference-record.md) |
+| Standards | Highwire Press `citation_*` tags, as [Google Scholar's inclusion guidelines](https://scholar.google.com/intl/en/scholar/inclusion.html#indexing) describe them and as Zotero's Embedded Metadata translator reads them; [Dublin Core in HTML](https://www.dublincore.org/specifications/dublin-core/dc-html/) |
+| Reference implementation | `tools/landing.py` in this repository |
+| Accepted | not yet |
 
 ## Summary
 
@@ -30,13 +33,15 @@ content and layout of the page, the proceedings site's other pages, or the DataC
 
 ## Specification
 
-The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in
+[BCP 14](https://www.rfc-editor.org/info/bcp14) (RFC 2119, RFC 8174) when, and only when, they
+appear in capitals.
 
 ### General rules
 
 1. Every published paper (`publication.status` `published`) has one landing page, the
    `publication.landing_page` of its record, to which its DOI resolves. A withdrawn paper keeps its
-   page, which says that it was withdrawn.
+   page and its tags; the page says when and why it was withdrawn (`publication.withdrawal`).
 2. **The tags come from the records**, the paper record and the conference record, and from
    nothing else; they repeat the values sent to DataCite.
 3. **No email address or other contact detail** appears anywhere in the page head, including
@@ -48,7 +53,9 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 6. The head declares the Dublin Core vocabularies:
    `<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">` and
    `<link rel="schema.DCTERMS" href="http://purl.org/dc/terms/">`; Dublin Core names are written
-   `DC.<element>` and `DCTERMS.<term>`, never `DC:` or `dcterms:`.
+   `DC.<element>` for the fifteen DC 1.1 elements (title, creator, subject, publisher,
+   identifier, language, rights, ...) and `DCTERMS.<term>` for the other DCMI terms (issued,
+   isPartOf), never `DC:` or `dcterms:`.
 
 ### The tags
 
@@ -62,7 +69,7 @@ In this order:
 | `citation_author_orcid` | The author's ORCID iD as a URL, where the record has one | After its author |
 | `citation_publication_date` | `publication.dates.issued`, as YYYY/MM/DD | YYYY/MM or YYYY for records from SPMS that have no more: never an invented day |
 | `citation_conference_title` | `proceedings.title` ("Proceedings of the 16th International Particle Accelerator Conference") | Not the acronym, place and dates |
-| `citation_publisher` | The first of the proceedings' `publishers` ("JACoW Publishing") | The name only |
+| `citation_publisher` | The first of the proceedings' `publishers` ("JACoW Publishing") | The name only; one tag, so JACoW |
 | `citation_firstpage`, `citation_lastpage` | `publication.pages` | Both, also for a one-page paper |
 | `citation_doi` | `publication.doi` | |
 | `citation_isbn`, `citation_issn` | `proceedings.isbn`, `issn` | Where there is one |
@@ -72,15 +79,18 @@ In this order:
 | `citation_pdf_url` | The URL of the `paper` file, `https`, on the same site as the landing page | |
 | `DC.title` | `title` | |
 | `DC.creator` | Each author, as for `citation_author` | |
-| `DC.issued` | `publication.dates.issued`, ISO 8601 (2027-08-16) | |
-| `DC.publisher` | Each of the proceedings' `publishers` | |
+| `DCTERMS.issued` | `publication.dates.issued`, ISO 8601 (2027-08-16) | |
+| `DC.publisher` | Each of the proceedings' `publishers`, JACoW first | |
 | `DC.identifier` | `https://doi.org/` and the DOI | |
-| `DC.relation.ispartof` | `proceedings.title` | |
 | `DCTERMS.isPartOf` | `urn:ISBN:` and the ISBN | Where there is one |
 | `DC.subject` | One tag per keyword | |
 | `DC.language` | `language` | |
 | `DC.rights` | The URL of `publication.license` | |
-| `DC.citation.spage`, `DC.citation.epage` | `publication.pages` | |
+| `DC.citation.spage`, `DC.citation.epage` | `publication.pages` | Not DCMI terms: the names Open Journal Systems uses for pages next to Dublin Core |
+
+`citation_author_institution`, `citation_author_orcid`, `citation_doi`, `citation_keywords`,
+`citation_language` and `citation_abstract` are Highwire Press tags that Google Scholar's
+guidelines don't list; Zotero and other harvesters read them.
 
 **No `citation_journal_title`**: a conference paper has `citation_conference_title` only, or Google
 Scholar takes it for a journal article. Tags without a value are left out, never written empty.
@@ -100,7 +110,7 @@ against MEOW's landing page template.
 | `citation_conference_title` | "10th Int. Particle Accelerator Conf. (IPAC'19), Melbourne, Australia, 19-24 May 2019" | — | "IPAC2025, Taipei, Taiwan, ..." (code, venue, dates) |
 | `citation_journal_title` | — | — | "Proceedings of IPAC2025" |
 | Pages of a one-page paper | ✓ | — | left out (only a range "a-b" gives pages) |
-| `DC.issued` | the unfilled placeholder `meta_cit_date` (IPAC'16), otherwise YYYY/MM: not ISO 8601 | — | YYYY/MM/DD: not ISO 8601 |
+| Issue date in Dublin Core | the unfilled placeholder `meta_cit_date` (IPAC'16), otherwise YYYY/MM: not ISO 8601 | — | YYYY/MM/DD: not ISO 8601 |
 | Dublin Core names | `DC:identifier`, `dcterms:issued`, `dcterms:isPartOf` | — | `dcterms:issued`, `dcterms:isPartOf` |
 | `citation_pdf_url` | `http` in some (IPAC'19), `https` in others (IPAC'21) | — | ✓ |
 | Publisher | "JACOW Publishing, Geneva, Switzerland" | — | "JACoW Publishing, Geneva, Switzerland" |
@@ -137,9 +147,8 @@ year and month). Part of the first:
 <meta name="citation_lastpage" content="5">
 <meta name="citation_doi" content="10.18429/JACoW-TAC2027-MOXD01">
 ...
-<meta name="DC.issued" content="2027-08-16">
+<meta name="DCTERMS.issued" content="2027-08-16">
 <meta name="DC.identifier" content="https://doi.org/10.18429/JACoW-TAC2027-MOXD01">
-<meta name="DC.relation.ispartof" content="Proceedings of the 1st Test Accelerator Conference">
 <meta name="DCTERMS.isPartOf" content="urn:ISBN:978-3-95450-999-7">
 ```
 
@@ -147,7 +156,7 @@ year and month). Part of the first:
 
 ```sh
 pip install -r tools/requirements.txt
-# the head of a paper's landing page
+# the head of a paper's landing page (or of all of a site's papers: meta/*.json)
 python tools/landing.py meta/conference.json meta/MOXD01.json
 # check landing pages (files or URLs) against the rules
 python tools/landing.py --lint https://jacow.org/ipac2025/doi/jacow-ipac2025-thps127
@@ -155,13 +164,15 @@ python tools/landing.py --lint https://jacow.org/ipac2025/doi/jacow-ipac2025-thp
 python tools/landing.py --lint page.html --records meta/conference.json meta/MOXD01.json
 ```
 
-`--lint` checks that the required tags are there (title, authors, publication date, conference
-title, DOI, PDF URL, and their Dublin Core equivalents); that there is no `citation_journal_title`,
-no email address, no unfilled placeholder and no `DC:` or `dcterms:` name; that dates have their
-formats and the PDF URL is `https`; that every author has an institution; and that
+`--lint` checks that the required tags are there (`citation_title`, `citation_author`,
+`citation_publication_date`, `citation_conference_title`, `citation_doi`, `citation_pdf_url`,
+`DC.title`, `DC.creator`, `DCTERMS.issued`, `DC.identifier`); that there is no
+`citation_journal_title`, no email address in a tag or in a comment in the head, no unfilled
+placeholder, and no `DC:`, `dcterms:`, `DC.issued` or `DC.relation.ispartof` name; that dates
+have their formats and the PDF URL is `https`; that every author has an institution; and that
 `citation_author` and `DC.creator` list the same number of authors. With `--records`, the page's
-citation and Dublin Core tags must be exactly those of the records, in order, and the `<title>`
-the paper's title.
+citation and Dublin Core tags must be exactly those of the records, in order, and the page must
+have a `<title>` that is the paper's title.
 
 ## Open questions
 
@@ -176,4 +187,5 @@ the paper's title.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-16 | Review: `DCTERMS.issued`, no `DC.relation.ispartof`; the sources of the tags named; withdrawn papers keep their tags; `--lint` also checks comments and a missing `<title>` |
 | 0.1 | 2026-11-15 | First draft, with the checks of the JPSP and MEOW landing pages |

@@ -40,14 +40,18 @@ Not in scope:
 
 ## Specification
 
-The words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in
+[BCP 14](https://www.rfc-editor.org/info/bcp14) (RFC 2119, RFC 8174) when, and only when, they
+appear in capitals.
 
 ### The record
 
 1. A record MUST validate against the JSON Schema named in its `$schema`, and pass the [checks
    that a schema can't express](#validation).
 2. A record is created for every contribution listed in the proceedings, published or not, when
-   Final Proceedings first runs, or when the SPMS converter first reads a past conference. It MUST
+   the pre-press proceedings or Final Proceedings first run, whichever comes first, or when the
+   SPMS converter first reads a past conference. The pre-press site's reference exports are
+   generated from it, with `publication.status` `in_preparation`. It MUST
    NOT be deleted afterwards: a contribution removed from the proceedings gets the publication
    status `withdrawn`. A paper presented twice, under two programme codes (for example also in a
    student poster session), has one record, under its primary code; the other presentations are
@@ -61,7 +65,8 @@ The words MUST, SHOULD and MAY are used as in [RFC 2119](https://www.rfc-editor.
    contribution there.
 6. The record MUST NOT contain email addresses or other contact details: it is published.
 7. Data outside this specification MAY be kept under `extensions`, under a key naming who added it
-   (for example `meow`). No output defined by this specification may depend on it.
+   (for example `meow`). Generators MUST NOT depend on it for any output defined by this
+   specification.
 
 ### Text
 
@@ -100,9 +105,9 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
       their JACoW profile in Indico.
     - `initials`: with `given` = `initials`, how separate given names are joined: `spaced`
       (N. J. Olander, the default) or `hyphenated` (N.-J. Olander).
-    - `custom_initials`: with `given` = `initials`, the initials the author set in their JACoW
-      profile, for initials the rule can't derive from the given names (Yongbin → Y.B.,
-      Chih-Wei → C.W.).
+    - `custom_initials`: the initials the author set in their JACoW profile, for initials the rule
+      can't derive from the given names (Yongbin → Y.B., Chih-Wei → C.W.), whatever the author
+      chose for `given`.
     - `as_printed`: the name exactly as shown.
 
     The choice only affects how the name is shown. The full given name is always recorded, and
@@ -115,8 +120,10 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
     - `initials`: every given name becomes its first letter and a period; a hyphenated given name
       keeps its hyphen (Jean-Pierre → J.-P.); separate given names are joined by a space, or by a
       hyphen if `hyphenated`; then the family name.
-    - `initials` with `custom_initials`: those initials, then the family name. The reference
-      text uses them too.
+    - `initials` with `custom_initials`: those initials, then the family name.
+
+    The reference text uses `custom_initials` whatever the author chose for `given`: an author
+    who shows the full name (Yongbin Leng) is cited with their own initials (Y.B. Leng).
 
     | `given_name` | Choice | `as_printed` |
     |---|---|---|
@@ -127,6 +134,7 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
     | Nils Johan | full | Nils Johan Olander |
     | Hans-Jürgen Karl | initials | H.-J. K. Müller |
     | Yongbin | initials, custom initials Y.B. | Y.B. Leng |
+    | Yongbin | full, custom initials Y.B. | Yongbin Leng (cited as Y.B. Leng) |
 
     In records from SPMS, `as_printed` is the name as SPMS printed it: its initials (`iname`) and
     the family name, unchanged.
@@ -135,6 +143,9 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
    [Identifiers](#identifiers)). The ORCID iD MUST be one the author verified by signing in at
    ORCID, never one typed by someone else.
 6. `affiliations` on an author lists ids from the record's `affiliations`, in the order printed.
+   **An author of a published or withdrawn paper MUST have at least one affiliation**; the
+   generated outputs (DataCite, the landing page tags) depend on it. An author without an
+   institution is given the one they enter in Indico for that case.
 
 ### Affiliations
 
@@ -142,7 +153,7 @@ CSL share (`<i>`, `<b>`, `<sub>`, `<sup>`) can be added in a minor version, with
    Every affiliation MUST be used by at least one author, and every id an author uses MUST exist.
 2. `name` is the institution's full name, `abbreviation` its usual abbreviation (KEK), `city` and
    `country` (ISO 3166-1 alpha-2) its location.
-3. `ids` holds the institution's ID in SPMS or Indico, and `ror` its ROR ID as a URL. The ROR ID
+3. `ids` holds the institution's ID in Indico (SPMS exports have none), and `ror` its ROR ID as a URL. The ROR ID
    SHOULD be present for every affiliation in records from Indico; a missing one is reported by
    the pre-publication checks.
 
@@ -153,8 +164,8 @@ identifier its source has, so that a person or institution can be followed acros
 
 | Era | People | Institutions |
 |---|---|---|
-| SPMS (proceedings until 2022) | SPMS person ID (`ids.spms`) | Name, abbreviation, town and country; no ID in the exports |
-| Indico (proceedings by CAT, from 2023) | Indico user ID on indico.jacow.org (`ids.indico`), when the author is linked to an account | Indico affiliation (`ids.indico`) or free text |
+| SPMS (proceedings built by JPSP, up to LINAC'22 in 2022) | SPMS person ID (`ids.spms`) | Name, abbreviation, town and country; no ID in the exports |
+| Indico (proceedings built by CAT, from FEL'22 in 2022) | Indico user ID on indico.jacow.org (`ids.indico`), when the author is linked to an account | Indico affiliation (`ids.indico`) or free text |
 | Indico with ORCID and ROR (JACoW plugin PR #32 onwards) | as Indico, plus the verified ORCID iD (`orcid`) | as Indico, plus the ROR ID (`ror`) |
 
 1. SPMS person IDs are the same across conferences: of the people in two of the three exports
@@ -195,7 +206,7 @@ paper.
 
 | `publication.status` | Meaning |
 |---|---|
-| `in_preparation` | Before Final Proceedings |
+| `in_preparation` | Before Final Proceedings, also while the paper is on the pre-press site |
 | `published` | The paper is in the proceedings |
 | `unpublished` | Listed in the proceedings without a paper |
 | `withdrawn` | Removed from the proceedings after publication |
@@ -205,8 +216,17 @@ police. **JICT records attendance in a field of its own** (a contribution field 
 `CAT_presented`, to be added), from which `presentation.status` comes; `CAT_publish` then only
 carries the editorial decision, so that a no-show and an editorial exclusion stay apart (see
 [Where the data comes from](#where-the-data-comes-from)). Which combinations a
-conference publishes is policy (Programme codes and paper status). A `published` record MUST have
-the DOI, landing page, pages, issue date, license and files.
+conference publishes is policy ([Programme codes and paper status](../policy/index.md), planned).
+
+A `published` or `withdrawn` record MUST have the DOI, landing page, pages, issue date, license
+and the paper's PDF in `files`, and every author an affiliation. A paper is `published` only in
+proceedings that are `published`: on the pre-press site it is still `in_preparation`.
+
+**A withdrawn paper keeps everything it had when it was published**, and adds `withdrawal`: the
+date and the reason. Its DOI, landing page, reference exports and metadata stay; the DataCite
+record gets a `Withdrawn` date with the reason ([DataCite mapping](datacite.md)), and the landing
+page says that the paper was withdrawn, when and why, and keeps its tags
+([Landing page metadata](landing-metadata.md)). The reference text is the published form.
 
 ### Funding
 
@@ -282,8 +302,8 @@ MEOW builds the record from what PURR sends:
 
 ### Records from SPMS
 
-Conferences published until 2022 are in SPMS; CAT built the first proceedings from Indico in 2023.
-The SPMS converter reads SPMS's XML export (produced by JPSP). Three exports were compared, taken at
+The proceedings of conferences up to LINAC'22 (2022) were built by JPSP from SPMS; from FEL'22
+(2022) on, CAT built them from Indico. The cut-over is per conference, not by year. The SPMS converter reads SPMS's XML export (produced by JPSP). Three exports were compared, taken at
 different stages and with different JPSP versions:
 
 | Export | Taken | Papers | Authors | Stage |
@@ -341,30 +361,34 @@ How each field reaches the generated outputs. Fields marked *(conference)* come 
 | `title` | `titles[].title` | `citation_title`, `DC.title` | `title` | `title` / `TI` | `titles[].title` |
 | `authors[].given_name`, `family_name` | `creators[]`: `givenName`, `familyName`, `name` = Family, Given, `nameType` Personal | `citation_author`, `DC.creator` = Family, Given | `author[]`: `given`, `family` | `author` / `AU`, with initials by the JACoW style | `authors[].full_name` = Family, Given |
 | `authors[].published_name` | — | — | — | — | — |
-| `authors[].orcid` | `creators[].nameIdentifiers[]`, scheme ORCID | `citation_author_orcid` | `author[].ORCID` | — | `authors[].ids[]`, schema ORCID |
+| `authors[].orcid` | `creators[].nameIdentifiers[]`, scheme ORCID | `citation_author_orcid` | — | — | `authors[].ids[]`, schema ORCID |
 | `authors[].ids` | `creators[].nameIdentifiers[]`: SPMS as JACoW-ID; Indico to be decided, never an identifier derived from an email address or name | — | — | — | — |
 | `affiliations[]` (via the author) | `creators[].affiliation[]`: `name`, `affiliationIdentifier` (ROR), `affiliationIdentifierScheme` ROR | `citation_author_institution` | — | — | `authors[].raw_affiliations[]` |
-| `abstract` | `descriptions[]`, type Abstract | `citation_abstract`, `DC.description` | `abstract` | `abstract` / `AB` | `abstracts[]` |
-| `keywords` | `subjects[]` | `citation_keywords`, `DC.subject` | `keyword` | `keywords` / `KW` | `keywords[]` |
+| `abstract` | `descriptions[]`, type Abstract | `citation_abstract` | `abstract` | — / `AB` | `abstracts[]` |
+| `keywords` | `subjects[]`, after "Accelerator Physics" | `citation_keywords`, `DC.subject` | `keyword` | — / `KW` | `keywords[]` |
+| `classification.track`, `subtrack` | `subjects[]`, after the keywords | — | — | — | — |
 | `language` | `language` | `citation_language`, `DC.language` | `language` | `language` / `LA` | — |
 | `publication.doi` | `doi` | `citation_doi`, `DC.identifier` | `DOI` | `doi` / `DO` | `dois[]` |
 | `publication.landing_page` | `url` | — | `URL` | `url` / `UR` | — |
-| `publication.pages` | `relatedItems[].firstPage`, `lastPage` | `citation_firstpage`, `citation_lastpage` | `page` | `pages` / `SP`, `EP` | `publication_info[].page_start`, `page_end` |
-| `publication.dates.issued` | `dates[]` Issued; `publicationYear` and `relatedItems[].publicationYear` from its year | `citation_publication_date`, `DC.issued` | `issued` | — (they print the conference's month and year, as the reference text does) | `imprints[].date`, `publication_info[].year` |
+| `publication.pages` | `relatedItems[].firstPage`, `lastPage`; `sizes` ("5 pages") | `citation_firstpage`, `citation_lastpage`, `DC.citation.spage`, `epage` | `page` | `pages` / `SP`, `EP` | `publication_info[].page_start`, `page_end` |
+| `publication.dates.issued` | `dates[]` Issued; `publicationYear` and `relatedItems[].publicationYear` from its year | `citation_publication_date`, `DCTERMS.issued` | `issued` | — (they print the conference's month and year, as the reference text does) | `imprints[].date`, `publication_info[].year` |
 | `publication.dates.received`, `revised`, `accepted` | `dates[]` Submitted, Updated, Accepted | — | — | — | — |
+| `publication.withdrawal` | `dates[]` Withdrawn, with the reason as `dateInformation` | — | — | — | — |
 | `publication.license` | `rightsList[]` | `DC.rights` | — | — | `license[]` |
-| `publication.files[]` (paper) | `formats`, `sizes` | `citation_pdf_url` | — | — | `documents[]` |
+| `publication.files[]` (paper) | `formats` | `citation_pdf_url` | — | — | `documents[]` |
 | `cites[].doi` | `relatedIdentifiers[]`, relation Cites | — | — | — | `references[]` |
-| `funding` | — | — | — | `note` / `N1` | `funding_info[]` |
+| `funding` | — | — | — | — | `funding_info[]` |
 | `funders` | `fundingReferences[]`: `funderName`, `funderIdentifier` (ROR or Crossref Funder ID), `awardNumber`, `awardTitle` | — | — | — | — |
 | `code` | — (it is in the DOI) | — | `number` | — | `publication_info[].artid` |
-| *(conference)* proceedings title, ISBN | `relatedItems[]`, relation IsPublishedIn, type ConferenceProceeding, with title and ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_conference_title`, `citation_isbn` | `container-title`, `ISBN` | `booktitle`, `isbn` / `T2`, `SN` | `publication_info[].conf_acronym` |
+| *(conference)* proceedings title, ISBN | `relatedItems[]`, relation IsPublishedIn, type ConferenceProceeding, with title and ISBN; `relatedIdentifiers[]` ISBN, IsPartOf | `citation_conference_title`, `citation_isbn`, `DCTERMS.isPartOf` (ISBN) | `container-title`, `ISBN` | `isbn` / `T2`, `SN` | — |
+| *(conference)* acronym | — | — | `event-title`, `container-title-short` (Proc. TAC’27) | `booktitle` (Proc. TAC'27) / `J2` | — |
 | *(conference)* venue | `geoLocations[].geoLocationPlace` | — | `event-place` | `venue` / `CY` | — |
 | *(conference)* conference dates | `dates[]`, type Other, `dateInformation` "Conference dates" | — | `event-date` | — | — |
-| *(conference)* publisher, place | `publisher`; `relatedItems[].publisher` | `citation_publisher`, `DC.publisher` | `publisher`, `publisher-place` | `publisher`, `address` / `PB` | — |
+| *(conference)* publishers | `publisher`; `relatedItems[].publisher`: JACoW Publishing | `citation_publisher`: JACoW Publishing; `DC.publisher`: each | `publisher`, `publisher-place`: JACoW Publishing, Geneva | `publisher` (each, joined by `and`), `address` (Geneva) / `PB` (JACoW Publishing) | — |
 | *(conference)* ISSN | `relatedIdentifiers[]` ISSN, IsPartOf | `citation_issn` | `ISSN` | `issn` / `SN` | — |
 
-The DataCite mapping in full, with the conference DOI and the corrections of registered DOIs, is
+Where an output can name only one publisher, it names JACoW Publishing (see the
+[conference record](conference-record.md#proceedings)). The DataCite mapping in full, with the conference DOI and the corrections of registered DOIs, is
 the [DataCite mapping](datacite.md) specification.
 
 ## Examples
@@ -448,13 +472,20 @@ can't express:
 - for records from Indico: `as_printed` follows the rule above, and `given_name` holds no initials
   (a given name that really is one letter would be reported too, and needs a look);
 - for records from SPMS: `as_printed` ends with the family name;
-- the first page is not after the last, and the dates are in order;
-- one `changes` entry for each version after the first.
+- the first page is not after the last, and the dates are in order; records from Indico have
+  full dates;
+- one `changes` entry for each version after the first;
+- no email address anywhere in the record, all text in Unicode NFC, and `https` links; ORCID iDs and
+  ROR IDs have correct check digits;
+- against its conference record: a published or withdrawn paper only in published proceedings.
 
 ```sh
-pip install jsonschema
+pip install -r tools/requirements.txt
 python tools/validate.py meta/*.json
 ```
+
+Given a site's whole `meta/` directory, the tools leave out the files that aren't records
+(`meta/site.json`) and the archived versions (`<code>.v<version>.json`).
 
 Pull requests to this repository run it on the examples.
 
@@ -476,4 +507,5 @@ Pull requests to this repository run it on the examples.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-16 | Review: records from pre-press on; withdrawn papers keep everything and record `withdrawal`; an affiliation for every author of a published paper; `custom_initials` whatever the display choice; mapping table aligned with the other specifications; SPMS–CAT cut-over per conference; more checks |
 | 0.1 | 2026-11-15 | First draft; conference fields moved to the conference record; the reference text shows the conference's month and year; `also_presented_as` and `funding`; SPMS findings from three exports; no name identifiers derived from personal data, and MEOW's email-derived identifiers; `custom_initials`; `funders`; attendance from JICT in its own field; archive in object storage; SPMS initials completed where linked |
