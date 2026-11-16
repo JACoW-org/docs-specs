@@ -82,6 +82,11 @@ The parts, in order, separated by commas:
    the initials by the rule ("Tomasz" → "T."). Up to six authors are all
    listed: two joined by "and", three or more with a serial comma ("A, B, and C"). Above six, the
    first author and *et al.* (italic where the format has italics).
+
+    An author who cites the paper MAY list more authors before *et al.*, for example to show a
+    particular contribution: the style guides show "A. T. Alpha, B. Beta, *et al.*" for two primary
+    authors. How many are listed is the citing author's choice, and checks MUST NOT report it. The
+    first author MUST be the paper's first author as published.
 2. **Title**, in quotation marks, with the comma outside: “Title”,.
 3. **Where.** Published: "in" and *Proc.* and the conference acronym, in italics (*Proc. TAC’27*).
    Otherwise: "presented at" and the acronym, in roman.
@@ -310,8 +315,8 @@ python tools/references.py --verify docs/reference-templates/*/xslt
 - **For the JUStG.** The reference rules this specification had to choose until the JUStG
   settles them: the en dash in page ranges (the LaTeX guide asks for one, its examples and the
   Word templates use a hyphen); "May" without a period (example [10] in both guides has "May.");
-  and, above six authors, the first author and *et al.* without a comma ("A. Alpha *et al.*").
-  The author's own and hyphenated initials print in references as on the paper: decided.
+  Decided: the author's own and hyphenated initials print in references as on the paper; above six
+  authors the exports give the first author and *et al.*, and a citing author may list more.
 - **CSL-JSON on the proceedings site.** Where is it offered: as a sixth export on the paper page,
   embedded in the landing page for Zotero's connector, or both?
 - **Adopting the shared templates.** Neither tool uses them yet: MEOW has its own `xslt/`, and the
@@ -323,5 +328,6 @@ python tools/references.py --verify docs/reference-templates/*/xslt
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-16 | How many authors a citation lists before *et al.* is the citing author's choice; the first author is the paper's first author as published |
 | 0.1 | 2026-11-16 | Review: templates 0.2; the citation key folds every Latin letter, and a name in another script gives the conference ID and code alone; references to papers not in the proceedings carry nothing of the proceedings; the author's own initials also for authors who show the full name; CSL `editor`, `keyword`, one page; one publisher means JACoW Publishing; withdrawn papers keep their exports |
 | 0.1 | 2026-11-15 | First draft, with the checks of MEOW's templates and the shared templates |
