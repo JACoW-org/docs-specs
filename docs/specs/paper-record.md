@@ -327,7 +327,7 @@ DataCite records.
 | `authors`, `role` | The `contributor` elements of type Primary Author (`primary`) and Co-Author (`coauthor`), in order | The export has one `contributor` element per person and role, so a person can appear several times |
 | `presenter` | The person (`author_id`) of the contributor of type Speaker | The Speaker element repeats an author; it adds no author |
 | — | Contributor of type Owner | The account that submitted the paper, not a role on the paper; left out |
-| `affiliations` | The `institute` elements of the Primary Author and Co-Author contributors: `full_name` (with `abbrev`), `town`, `country_code` | Each contributor element carries its own copy of the person's institutions, marked with `ckey` (PRI, COA, PRE: the role it belongs to). The Owner's copy is the account's whole list, with departments, not the affiliation given for the paper. No institute ID |
+| `affiliations` | The `institute` elements of the Primary Author and Co-Author contributors: `full_name` (with `abbrev`), `town`, `country_code` | Each contributor element carries its own copy of the person's institutions, marked with `ckey` (PRI, COA, PRE: the role it belongs to). The Owner's copy has no `ckey` and is the account's own list, often with departments; it differs from the paper's affiliations in more than half of IBIC'15's papers. No institute ID |
 | `funding` | `agency` | Free text, in 29% of IPAC'19 papers |
 | `presentation.start` | The session's `date` (`24-May-19`) and `btime` (`1000`) | Local time without a zone: the converter applies the conference record's `timezone` |
 | `presentation`, `publication.status` | `publishable` | E.g. "No, Poster Police Failed" (not presented), "No, Editor Status Code is not Publishable" |
