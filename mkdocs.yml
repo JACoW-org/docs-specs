@@ -60,5 +60,6 @@ nav:
     - DataCite mapping: specs/datacite.md
     - Reference exports: specs/reference-exports.md
     - Landing page metadata: specs/landing-metadata.md
+    - Paper checks: specs/paper-checks.md
   - Schemas: schema/index.md
   - Glossary: glossary.md
