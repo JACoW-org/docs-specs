@@ -209,6 +209,7 @@ and title, authors, layout and the rest of the paper aren't checked.
 |---|---|---|---|---|
 | `title-match` | The title as in the conference's records | compared with refdb's copy, ignoring case and spaces | — | ✓ intent; **≠** general rule 6 (refdb, not Indico) |
 | `authors-match` | The author list as in the records | compared name by name with refdb's copy; initials and surname as a looser match (warning) | — | as above; and it runs only if refdb's conference ID equals the Indico event ID, which it doesn't for papers checked from Indico |
+| `authors-parse` | Which names in the author paragraphs are authors | only names with initials ("A. B. Name") | [Paper record](paper-record.md#authors-and-their-names): an author may show the first name in full | **≠**: "Tomasz Wierzbicki" isn't seen as an author |
 
 ### Rules the sources give that Cat Scan doesn't check
 
@@ -244,7 +245,10 @@ the staging server; none is in Cat Scan's own repositories yet.
    As written, the function also compares a time with a time zone with one without, which Python
    refuses, so it may fail before deleting anything; what happens on the production bucket is to
    be confirmed.
-10. **The template's own styles** that Cat Scan doesn't know: the caption styles (`JACoW_Fig_Caption`,
+10. **Authors who show their first name in full** are dropped from the author list Cat Scan reads
+    from the paper (`authors-parse`); with the Indico comparison, the names Indico expects are
+    kept.
+11. **The template's own styles** that Cat Scan doesn't know: the caption styles (`JACoW_Fig_Caption`,
     `JACoW_Table_Caption` and their Multi Line forms) and the other paragraph styles of the template
     get warnings, and third-level headings, once recognised, fail on alignment and bold (see
     `h-third`).
@@ -260,6 +264,12 @@ From the records, which Cat Scan doesn't use yet:
 1. **Title and author list against Indico**: the contribution's title, and the author list as the
    paper record prints it (`as_printed`, in the order of the contribution), instead of refdb's
    copy (general rule 6). It works for every conference in Indico and needs no refdb.
+   *Implemented on the local branches* (November 2026): the Indico JACoW plugin gives the title
+   and the author list as its paper templates print them
+   (`/event/<id>/contributions/<id>/paper-template/data`, no email addresses), and Cat Scan
+   compares papers checked from Indico with it, in the report section "Title and Authors in
+   Indico". Papers checked on the web page are still compared with refdb, when a conference is
+   chosen.
 2. **References to JACoW papers** (a DOI `10.18429/JACoW-...`): the first author is the paper's
    first author as published, and the conference, year and pages are those of the published
    paper; the number of authors before *et al.* isn't checked.
@@ -301,5 +311,6 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
 | 0.1 | 2026-11-16 | The fixes on the local branch; four defects found by running the checker on the template and the style guide |
 | 0.1 | 2026-11-16 | First draft: the inventory of Cat Scan's checks, their sources and the conflicts |
