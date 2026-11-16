@@ -134,7 +134,7 @@ paper only links to the report; on a LaTeX paper it lists the issues. Values are
 | ID | Check | Cat Scan | Source | Status |
 |---|---|---|---|---|
 | `styles-present` | The 14 JACoW styles are in the document | Error if one is missing | Template | ✓ (but `JACoW_Third-level Heading` is checked under another name elsewhere, see below) |
-| `styles-only` | Every paragraph uses a JACoW style or a caption style | Warning per paragraph; `Normal` is warned about | Guide: "Standard JACoW styles" | ✓ |
+| `styles-only` | Every paragraph uses a JACoW style or a caption style | Warning per paragraph; `Normal` is warned about | Guide: "Standard JACoW styles" | ✓, but the template's other paragraph styles (body text without indent, footnotes, table text, equations) are warned about too |
 | `template-current` | "The latest JACoW template must be used" | — | Guide | **not checked** (only the style names are) |
 
 #### Title, authors, abstract (Word)
@@ -155,7 +155,7 @@ paper only links to the report; on a LaTeX paper it lists the issues. Values are
 |---|---|---|---|---|
 | `h-section` | Section headings | centred, 12 pt bold, 9 pt before, 3 pt after; uppercase not checked | Guide: 12 pt bold uppercase, centred | ✓ (case **not checked**) |
 | `h-subsection` | Subsection headings | 12 pt italic, 6 pt before, 3 pt after; Title Case not checked | Guide | ✓ (case **not checked**) |
-| `h-third` | Third-level headings | 10 pt bold, 6 pt before, 0 pt after | Guide | **≠**: looked for under the style name `JACoW_Third - Level Heading`; the template's is `JACoW_Third-level Heading`, so third-level headings aren't recognised, and long ones are checked as body text |
+| `h-third` | Third-level headings | 10 pt bold, 6 pt before, 0 pt after, no alignment | Guide: 10 pt bold, run into the paragraph; template: justified, first line 0.33 cm | **≠**: looked for under the style name `JACoW_Third - Level Heading`; the template's is `JACoW_Third-level Heading`, so third-level headings aren't recognised, and long ones are checked as body text. Once recognised, the template's own fail: a run-in heading is a justified, indented paragraph, and only its first words are bold |
 | `para-format` | Body paragraphs of 50 characters or more | justified, 10 pt, 0 pt before and after, first line 9.35 pt (0.33 cm) | Guide; template (187 twips) | ✓ |
 | `font-family` | Times or Times New Roman, and Symbol | — | Guide: Fonts, checklist | **not checked** |
 | `no-page-numbers` | No page numbers | — | Guide | **not checked** |
@@ -166,6 +166,7 @@ paper only links to the report; on a LaTeX paper it lists the issues. Values are
 |---|---|---|---|---|
 | `fig-caption` | "Figure n:" with a colon | Error otherwise | Guide | ✓ |
 | `fig-numbering` | One caption per number, no gaps, each figure cited in the text | Error | Guide: numbered in ascending order | ✓ |
+| `caption-styles` | Captions in a caption style | Word's `Caption`, `Figure Caption`, `Table Caption` and their Multi Line forms | Template: `JACoW_Fig_Caption`, `JACoW_Table_Caption` and their Multi Line forms | **≠**: captions in the template's own styles always get a warning |
 | `fig-format` | Caption 10 pt, 3 pt before, at least 3 pt after; centred up to 55 characters, justified above | 55 characters stand for "one line"; 40 to 80 characters always a warning | Guide: one line centred, more justified | ✓ (the length is an approximation) |
 | `fig-mention` | "Fig. n" in a sentence, "Figure n" at its start; caption below the figure, ending with a period | — | Guide | **not checked** |
 | `tbl-caption` | "Table n:" | Error otherwise | Guide | ✓ |
@@ -219,7 +220,9 @@ the JACoW Word template's current version. From the LaTeX guide: everything but 
 
 ### Cat Scan against itself
 
-Defects that need no decision, to be fixed in Cat Scan:
+Defects that need no decision, to be fixed in Cat Scan. All are fixed on the local branch
+`spec-fixes` of `catscan-checker` and `catscan-interface` (November 2026), with tests, and run on
+the staging server; none is in Cat Scan's own repositories yet.
 
 1. **Style names** that don't match the template: `JACoW_References when ≤ 9` (the reference
    check) and `JACoW_Third - Level Heading` (the heading check).
@@ -237,8 +240,18 @@ Defects that need no decision, to be fixed in Cat Scan:
 8. **The Word checker reads papers from `https://indico.jacow.org`**, fixed in its code, while the
    worker and finder take the Indico address from their settings.
 9. **Stored reports are deleted after five minutes**, by the clean-up function, which removes every
-   object older than that from the bucket, the reports linked from the Indico comments among them
-   (as the code reads; to be confirmed on the production bucket).
+   object older than that from the bucket, the reports linked from the Indico comments among them.
+   As written, the function also compares a time with a time zone with one without, which Python
+   refuses, so it may fail before deleting anything; what happens on the production bucket is to
+   be confirmed.
+10. **The template's own styles** that Cat Scan doesn't know: the caption styles (`JACoW_Fig_Caption`,
+    `JACoW_Table_Caption` and their Multi Line forms) and the other paragraph styles of the template
+    get warnings, and third-level headings, once recognised, fail on alignment and bold (see
+    `h-third`).
+
+Run on the Word style guide (the `.docx` in Cat Scan's repository), the fixed checker passes every
+section except Tables and References, where the guide's annexes start their numbering again, and
+the paragraph styles, where the guide has `Normal` paragraphs.
 
 ### Proposed checks
 
@@ -288,4 +301,5 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-16 | The fixes on the local branch; four defects found by running the checker on the template and the style guide |
 | 0.1 | 2026-11-16 | First draft: the inventory of Cat Scan's checks, their sources and the conflicts |
