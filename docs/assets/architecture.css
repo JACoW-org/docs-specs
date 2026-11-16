@@ -1,0 +1,64 @@
+/* The architecture diagram (docs/architecture.md, docs/assets/architecture.svg). */
+.arch {
+  --a-fg: #1f2937; --a-muted: #4b5563; --a-line: #6b7280; --a-bad: #b91c1c; --a-ok: #15803d;
+  --a-src: #e8f0fe; --a-src-s: #4a6fa5;
+  --a-build: #fff4e0; --a-build-s: #b7791f;
+  --a-rec: #e6f4ea; --a-rec-s: #2f855a;
+  --a-out: #f3e8fd; --a-out-s: #7b4fa8;
+  --a-use: #f1f3f4; --a-use-s: #6b7280;
+  --a-ext: transparent;
+}
+[data-md-color-scheme="slate"] .arch {
+  --a-fg: #e5e7eb; --a-muted: #b6bcc6; --a-line: #9ca3af; --a-bad: #f87171; --a-ok: #4ade80;
+  --a-src: #1e2b40; --a-src-s: #7aa2e3;
+  --a-build: #352a14; --a-build-s: #e0a64a;
+  --a-rec: #15301f; --a-rec-s: #5cc58a;
+  --a-out: #2c1f3d; --a-out-s: #b48ae0;
+  --a-use: #262a31; --a-use-s: #9ca3af;
+}
+
+.arch-view { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 0 0 .6rem; }
+.arch-view input { position: absolute; opacity: 0; pointer-events: none; }
+.arch-view label {
+  cursor: pointer; padding: .25rem .8rem; border-radius: 1rem; font-size: .75rem;
+  border: 1px solid var(--md-default-fg-color--lighter); color: var(--md-default-fg-color--light);
+}
+.arch-view input:checked + label {
+  background: var(--md-primary-fg-color); border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+.arch-view input:focus-visible + label { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
+.arch-view .arch-hint { font-size: .7rem; color: var(--md-default-fg-color--light); }
+
+/* Wide diagram: scroll sideways on narrow screens rather than shrink the text away. */
+.arch-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; contain: inline-size; }
+.arch-svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--md-text-font-family, sans-serif); }
+
+.arch-svg .h { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; fill: var(--a-muted); }
+.arch-svg .group { fill: none; stroke: var(--a-build-s); stroke-dasharray: 4 3; }
+.arch-svg .g { font-size: 11px; font-weight: 700; fill: var(--a-build-s); }
+.arch-svg .e { fill: none; stroke: var(--a-line); stroke-width: 1.5; }
+.arch-svg .head { fill: var(--a-line); }
+
+.arch-svg .n rect { stroke-width: 1.5; }
+.arch-svg .src rect { fill: var(--a-src); stroke: var(--a-src-s); }
+.arch-svg .build rect { fill: var(--a-build); stroke: var(--a-build-s); }
+.arch-svg .rec rect { fill: var(--a-rec); stroke: var(--a-rec-s); }
+.arch-svg .out rect { fill: var(--a-out); stroke: var(--a-out-s); }
+.arch-svg .use rect { fill: var(--a-use); stroke: var(--a-use-s); }
+.arch-svg .ext rect { fill: var(--a-ext); stroke: var(--a-line); stroke-dasharray: 3 3; }
+.arch-svg .t { font-size: 13px; font-weight: 700; fill: var(--a-fg); }
+.arch-svg .s { font-size: 11px; fill: var(--a-muted); }
+.arch-svg .m { font-size: 10.5px; fill: var(--a-muted); font-family: var(--md-code-font-family, monospace); }
+.arch-svg .c { font-size: 10px; fill: var(--a-ok); font-family: var(--md-code-font-family, monospace); }
+.arch-svg .d { font-size: 11px; font-weight: 600; fill: var(--a-bad); }
+.arch-svg a.link:hover rect, .arch-svg a.link:focus rect { stroke-width: 3; }
+.arch-svg a.link:hover .t { text-decoration: underline; }
+
+/* The two views */
+.arch:has(#arch-today:checked) .target-only,
+.arch:has(#arch-target:checked) .today-only { display: none; }
+.arch:has(#arch-today:checked) .new { opacity: .32; }
+.arch:has(#arch-today:checked) .new rect { stroke-dasharray: 5 4; }
+/* Browsers without :has() show the target view. */
+@supports not selector(:has(*)) { .arch .today-only { display: none; } .arch-view { display: none; } }

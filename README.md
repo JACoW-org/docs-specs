@@ -33,7 +33,9 @@ $ mkdocs build --strict
 ```
 
 The tools in `tools/` check records (`validate.py`), generate and check DataCite metadata
-(`datacite.py`) and the reference exports (`references.py`). All checks, as pull requests run them:
+(`datacite.py`), the reference exports (`references.py`) and the landing page tags
+(`landing.py`), and draw the architecture diagram (`architecture.py`). All checks, as pull
+requests run them:
 
 ```sh
 $ pip install -r requirements.txt -r tools/requirements.txt

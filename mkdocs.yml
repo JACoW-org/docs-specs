@@ -37,6 +37,8 @@ markdown_extensions:
   - pymdownx.snippets:
       base_path: [docs]
       check_paths: true
+extra_css:
+  - assets/architecture.css
 plugins:
   - privacy
   - search
@@ -48,6 +50,7 @@ plugins:
 nav:
   - Introduction: index.md
   - How this site works: process.md
+  - Architecture: architecture.md
   - Policies:
     - policy/index.md
   - Specifications:

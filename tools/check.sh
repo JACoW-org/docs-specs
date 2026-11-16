@@ -39,6 +39,10 @@ for pair in TAC2027:TAC2027-MOXD01 IPAC2019:IPAC2019-WEPGW034; do
   "$PY" tools/landing.py --lint docs/examples/landing/$paper.html --records $ex/conference/examples/$conf.json $ex/paper/examples/$paper.json
 done
 
+echo '== Architecture: the diagram is current'
+"$PY" tools/architecture.py | diff - docs/assets/architecture.svg \
+  || { echo 'docs/assets/architecture.svg is out of date: regenerate it with tools/architecture.py'; exit 1; }
+
 echo '== Site: builds without warnings'
 mkdocs build --strict --quiet -d "$tmp/site"
 
