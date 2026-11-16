@@ -1,0 +1,160 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<xsl:output omit-xml-declaration="yes" indent="no" encoding="UTF-8" method="text" media-type="text/plain"/>
+
+<!-- One RIS line: tag, two spaces, hyphen, space, value. Skipped when the value is empty. -->
+<xsl:template name="line">
+<xsl:param name="tag"/>
+<xsl:param name="value"/>
+<xsl:if test="normalize-space($value) != ''">
+<xsl:value-of select="$tag"/><xsl:text>  - </xsl:text><xsl:value-of select="normalize-space($value)"/><xsl:text>
+</xsl:text>
+</xsl:if>
+</xsl:template>
+
+<!-- Initials of a given name: "Jean-Pierre" -> "J.-P.", "Albert T." -> "A. T.", "A.T." -> "A. T." -->
+<xsl:template name="initials">
+    <xsl:param name="s"/>
+    <xsl:param name="newWord" select="true()"/>
+    <xsl:param name="sep" select="''"/>
+    <xsl:param name="started" select="false()"/>
+    <xsl:if test="$s != ''">
+        <xsl:variable name="c" select="substring($s, 1, 1)"/>
+        <xsl:variable name="rest" select="substring($s, 2)"/>
+        <xsl:choose>
+            <xsl:when test="$c = '-'">
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="true()"/>
+                    <xsl:with-param name="sep" select="substring('-', 1, number($started))"/>
+                    <xsl:with-param name="started" select="$started"/>
+                </xsl:call-template>
+            </xsl:when>
+            <xsl:when test="$c = ' ' or $c = '.'">
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="true()"/>
+                    <xsl:with-param name="sep">
+                        <xsl:choose>
+                            <xsl:when test="$sep = '-'">-</xsl:when>
+                            <xsl:when test="$started"><xsl:text> </xsl:text></xsl:when>
+                        </xsl:choose>
+                    </xsl:with-param>
+                    <xsl:with-param name="started" select="$started"/>
+                </xsl:call-template>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:if test="$newWord">
+                    <xsl:value-of select="$sep"/>
+                    <xsl:value-of select="$c"/>
+                    <xsl:text>.</xsl:text>
+                </xsl:if>
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="false()"/>
+                    <xsl:with-param name="sep" select="substring($sep, 1, number(not($newWord)) * string-length($sep))"/>
+                    <xsl:with-param name="started" select="true()"/>
+                </xsl:call-template>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:if>
+</xsl:template>
+
+<!--
+    The initials printed in the reference: the reference XML's <initials>, filled from the records
+    (the initials on the paper, the author's own, or SPMS's curated ones), else derived from the
+    first name, for reference XML without <initials>.
+-->
+<xsl:template name="author-initials">
+    <xsl:choose>
+        <xsl:when test="normalize-space(initials) != ''">
+            <xsl:value-of select="normalize-space(initials)"/>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:call-template name="initials">
+                <xsl:with-param name="s" select="normalize-space(first-name)"/>
+            </xsl:call-template>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
+<!-- "Last, F. M." with the initials of the reference -->
+<xsl:template name="person">
+<xsl:param name="tag"/>
+<xsl:call-template name="line">
+<xsl:with-param name="tag" select="$tag"/>
+<xsl:with-param name="value">
+<xsl:variable name="init"><xsl:call-template name="author-initials"/></xsl:variable>
+<xsl:value-of select="normalize-space(last-name)"/>
+<xsl:if test="$init != ''"><xsl:text>, </xsl:text><xsl:value-of select="$init"/></xsl:if>
+</xsl:with-param>
+</xsl:call-template>
+</xsl:template>
+
+<xsl:template match="reference">
+<xsl:variable name="dateString" select="conference/start-date"/>
+<xsl:variable name="published" select="contribution/status = 'in_proceedings'"/>
+<xsl:variable name="booktitle" select="translate(normalize-space(conference/booktitle-short), &quot;'&quot;, '’')"/>
+<xsl:call-template name="line">
+<xsl:with-param name="tag">TY</xsl:with-param>
+<xsl:with-param name="value"><xsl:choose><xsl:when test="contribution/status = 'in_proceedings'">CONF</xsl:when><xsl:otherwise>UNPB</xsl:otherwise></xsl:choose></xsl:with-param>
+</xsl:call-template>
+<xsl:for-each select="contribution/authors-list/author">
+<xsl:call-template name="person"><xsl:with-param name="tag">AU</xsl:with-param></xsl:call-template>
+</xsl:for-each>
+<xsl:for-each select="contribution/editors-list/editor[$published]">
+<xsl:call-template name="person"><xsl:with-param name="tag">ED</xsl:with-param></xsl:call-template>
+</xsl:for-each>
+<xsl:call-template name="line"><xsl:with-param name="tag">TI</xsl:with-param><xsl:with-param name="value" select="contribution/title"/></xsl:call-template>
+<xsl:if test="$published and $booktitle != ''">
+<xsl:call-template name="line"><xsl:with-param name="tag">J2</xsl:with-param><xsl:with-param name="value" select="concat('Proc. ', $booktitle)"/></xsl:call-template>
+</xsl:if>
+<xsl:call-template name="line"><xsl:with-param name="tag">CY</xsl:with-param><xsl:with-param name="value" select="conference/venue"/></xsl:call-template>
+<xsl:if test="$published">
+<xsl:call-template name="line"><xsl:with-param name="tag">T2</xsl:with-param><xsl:with-param name="value" select="conference/booktitle-long"/></xsl:call-template>
+<xsl:call-template name="line"><xsl:with-param name="tag">T3</xsl:with-param><xsl:with-param name="value" select="conference/series"/></xsl:call-template>
+</xsl:if>
+<xsl:call-template name="line"><xsl:with-param name="tag">LA</xsl:with-param><xsl:with-param name="value" select="language"/></xsl:call-template>
+<xsl:call-template name="line"><xsl:with-param name="tag">AB</xsl:with-param><xsl:with-param name="value" select="contribution/abstract"/></xsl:call-template>
+<xsl:if test="$published">
+<xsl:call-template name="line"><xsl:with-param name="tag">PB</xsl:with-param><xsl:with-param name="value" select="publisher"/></xsl:call-template>
+</xsl:if>
+<xsl:if test="$published and contribution/pages/number > 0">
+<xsl:call-template name="line"><xsl:with-param name="tag">SP</xsl:with-param><xsl:with-param name="value" select="contribution/pages/start-page"/></xsl:call-template>
+<xsl:call-template name="line"><xsl:with-param name="tag">EP</xsl:with-param><xsl:with-param name="value" select="contribution/pages/start-page + contribution/pages/number - 1"/></xsl:call-template>
+</xsl:if>
+<xsl:for-each select="contribution/keywords/keyword">
+<xsl:call-template name="line"><xsl:with-param name="tag">KW</xsl:with-param><xsl:with-param name="value" select="."/></xsl:call-template>
+</xsl:for-each>
+<xsl:if test="string-length($dateString) >= 7">
+<xsl:call-template name="line"><xsl:with-param name="tag">DA</xsl:with-param><xsl:with-param name="value" select="concat(substring($dateString, 1, 4), '/', substring($dateString, 6, 2))"/></xsl:call-template>
+</xsl:if>
+<xsl:call-template name="line"><xsl:with-param name="tag">PY</xsl:with-param><xsl:with-param name="value" select="substring($dateString, 1, 4)"/></xsl:call-template>
+<!-- SN: the ISBN of the volume, or the ISSN where there is no ISBN -->
+<xsl:if test="$published">
+<xsl:call-template name="line"><xsl:with-param name="tag">SN</xsl:with-param><xsl:with-param name="value">
+<xsl:choose>
+<xsl:when test="normalize-space(conference/isbn) != ''"><xsl:value-of select="conference/isbn"/></xsl:when>
+<xsl:when test="conference/issn != '0000-0000'"><xsl:value-of select="conference/issn"/></xsl:when>
+</xsl:choose>
+</xsl:with-param></xsl:call-template>
+<xsl:call-template name="line"><xsl:with-param name="tag">DO</xsl:with-param><xsl:with-param name="value" select="contribution/doi"/></xsl:call-template>
+</xsl:if>
+<!-- N1: for a paper that isn't in the proceedings, the note of the reference -->
+<xsl:if test="not($published)">
+<xsl:variable name="month" select="normalize-space(conference/month)"/>
+<xsl:call-template name="line"><xsl:with-param name="tag">N1</xsl:with-param><xsl:with-param name="value">
+<xsl:text>presented at </xsl:text><xsl:value-of select="$booktitle"/><xsl:text>, </xsl:text><xsl:value-of select="normalize-space(conference/venue)"/><xsl:text>, </xsl:text>
+<xsl:if test="$month != ''"><xsl:value-of select="$month"/><xsl:if test="$month != 'May'"><xsl:text>.</xsl:text></xsl:if><xsl:text> </xsl:text></xsl:if>
+<xsl:value-of select="substring($dateString, 1, 4)"/><xsl:text>, paper </xsl:text><xsl:value-of select="contribution/paper-code"/><xsl:text>, </xsl:text>
+<xsl:choose>
+<xsl:when test="contribution/status = 'conference'">this conference</xsl:when>
+<xsl:when test="contribution/status = 'to_be_published'">to be published</xsl:when>
+<xsl:otherwise>unpublished</xsl:otherwise>
+</xsl:choose>
+</xsl:with-param></xsl:call-template>
+</xsl:if>
+<xsl:call-template name="line"><xsl:with-param name="tag">UR</xsl:with-param><xsl:with-param name="value" select="contribution/url"/></xsl:call-template>
+<xsl:text>ER  - </xsl:text>
+</xsl:template>
+
+</xsl:stylesheet>

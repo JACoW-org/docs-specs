@@ -6,6 +6,7 @@ templates, CSL-JSON, and a check of a set of templates against them.
     python tools/references.py --status unpublished conference.json paper.json
     python tools/references.py --xslt DIR conference.json paper.json      # run the templates in DIR
     python tools/references.py --check DIR conference.json paper.json ... # check them
+    python tools/references.py --verify DIR                               # only their SHA256SUMS
 
 The shared templates are in docs/reference-templates/<version>/xslt/ (published on the specs site
 at /reference-templates/<version>/xslt/); --check also verifies their SHA256SUMS file.
@@ -14,18 +15,21 @@ The reference text is the JACoW style for a paper in JACoW proceedings (docs/spe
 reference_text() is its definition in code. --xslt and --check need lxml. --check renders every
 paper in every status that applies, and checks that the Word and LaTeX outputs read as the
 reference text, that the RIS, EndNote and BibTeX outputs are well formed, and that BibTeX and
-LaTeX use the same key.
+LaTeX use the same key, folded as the rule says for every letter it folds; and that the forms
+that aren't in the proceedings carry nothing of the proceedings (title, ISBN, publisher, pages,
+DOI, editors).
 """
 
 import html
 import json
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validate import kind, published_name, validate  # noqa: E402
+from validate import load, published_name  # noqa: E402
 
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 STATUSES = ('in_proceedings', 'unpublished', 'to_be_published', 'conference')
@@ -42,13 +46,20 @@ def status_of(paper):
             'in_preparation': 'to_be_published'}[paper['publication']['status']]
 
 
+def in_proceedings(paper):
+    return paper['publication']['status'] in ('published', 'withdrawn')
+
+
 def reference_initials(author):
     """The initials in the reference: those printed on the paper where the author chose initials
-    (the rule, hyphenated, the author's own, or SPMS's curated ones); by the rule otherwise."""
+    (the rule, hyphenated, the author's own, or SPMS's curated ones); the author's own initials
+    where they chose the full name but set them; by the rule otherwise."""
     name = author['published_name']
     family = ' '.join(author['family_name'].split())
     if name['given'] == 'initials' and name['as_printed'].endswith(family):
         return name['as_printed'][:-len(family)].strip()
+    if 'custom_initials' in name:
+        return name['custom_initials']
     return published_name(author['given_name'], '', 'initials').strip()
 
 
@@ -61,17 +72,48 @@ def acronym(conference, typographic=True):
     return a.replace("'", '’') if typographic else a
 
 
-# Letters with diacritics and their base letters, as in the templates' citation key
-FOLD = str.maketrans('ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÑñÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿŁłŃńŚśŹźŻżĆćĘęĄąČčŠšŽžŘřĚěŮůŇňŤťĎďĞğŞşİıŐőŰűĐđ',
-                     'AAAAAAaaaaaaCcEEEEeeeeIIIIiiiiNnOOOOOOooooooUUUUuuuuYyyLlNnSsZzZzCcEeAaCcSsZzRrEeUuNnTtDdGgSsIiOoUuDd')
+# Folding the citation key to ASCII. Letters written as two (ß -> ss) first, then every Latin
+# letter with diacritics to its base letter (its Unicode decomposition without the marks), and
+# the letters that have none (ø, ł, đ, ...). The templates carry the same tables, as literals:
+# --check runs every letter of them through the templates.
+EXPAND = {'ß': 'ss', 'ẞ': 'SS', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'þ': 'th', 'Þ': 'TH',
+          'ĳ': 'ij', 'Ĳ': 'IJ'}
+STROKES = {'ø': 'o', 'Ø': 'O', 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'ı': 'i',
+           'ħ': 'h', 'Ħ': 'H', 'ŋ': 'n', 'Ŋ': 'N', 'ŧ': 't', 'Ŧ': 'T', 'ƀ': 'b', 'ɨ': 'i', 'Ɨ': 'I'}
 
 
-def bibtex_key(paper, conference):
+def _fold_table():
+    pairs = dict(STROKES)
+    for cp in [*range(0xC0, 0x250), *range(0x1E00, 0x1F00)]:
+        ch = chr(cp)
+        if ch in EXPAND or ch in pairs:
+            continue
+        base = ''.join(c for c in unicodedata.normalize('NFD', ch) if not unicodedata.combining(c))
+        if len(base) == 1 and base.isascii() and base.isalpha():
+            pairs[ch] = base
+    return ''.join(pairs), ''.join(pairs.values())
+
+
+FOLD_FROM, FOLD_TO = _fold_table()
+FOLD = str.maketrans(FOLD_FROM, FOLD_TO)
+KEY_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789-'
+
+
+def key_name(family):
+    """A family name as it is in the citation key."""
+    for a, b in EXPAND.items():
+        family = family.replace(a, b)
+    family = '-'.join(family.translate(FOLD).lower().split())
+    return ''.join(c for c in family if c in KEY_CHARS)
+
+
+def bibtex_key(paper, conference, family=None):
     """First author's family name, folded to ASCII (other characters dropped), a colon, the
-    conference ID and a hyphen and the paper code, all in lower case."""
-    family = '-'.join(paper['authors'][0]['family_name'].translate(FOLD).lower().split())
-    family = ''.join(c for c in family if c in 'abcdefghijklmnopqrstuvwxyz0123456789-')
-    return f'{family}:{conference["record"]["id"].lower()}-{paper["code"].lower()}'
+    conference ID and a hyphen and the paper code, all in lower case; without the name and the
+    colon where nothing of the name is left (a name in another script)."""
+    name = key_name(paper['authors'][0]['family_name'] if family is None else family)
+    code = f'{conference["record"]["id"].lower()}-{paper["code"].lower()}'
+    return f'{name}:{code}' if name else code
 
 
 # ---------------------------------------------------------------------------------------------
@@ -197,19 +239,24 @@ def csl_json(paper, conference, status=None):
     }
     if 'abstract' in paper:
         item['abstract'] = paper['abstract']
+    if paper.get('keywords'):
+        item['keyword'] = ', '.join(paper['keywords'])
     if status == 'in_proceedings':
         item.update({
             'container-title': p['title'],
             'container-title-short': f'Proc. {acronym(conference)}',
             'collection-title': c['series']['name'],
-            'publisher': ' and '.join(x['name'] for x in p['publishers']),
+            'editor': [{'given': e['given_name'], 'family': e['family_name']} for e in p['editors']],
+            # one publisher only: JACoW Publishing, the first
+            'publisher': p['publishers'][0]['name'],
             'publisher-place': p['publishers'][0]['place'],
             'issued': {'date-parts': [[int(x) for x in pub['dates']['issued'].split('-')]]},
         })
         if 'number' in c['series']:
             item['collection-number'] = c['series']['number']
         if 'pages' in pub:
-            item['page'] = f'{pub["pages"]["first"]}-{pub["pages"]["last"]}'
+            first, last = pub['pages']['first'], pub['pages']['last']
+            item['page'] = f'{first}-{last}' if last > first else str(first)
         for key, value in (('DOI', pub.get('doi')), ('URL', pub.get('landing_page')),
                            ('ISBN', p.get('isbn')), ('ISSN', p.get('issn'))):
             if value:
@@ -264,8 +311,32 @@ def plain_latex(out):
     return ' '.join(body.split()).replace("'", '’')
 
 
+# What the forms that aren't in the proceedings must not carry
+NOT_PUBLISHED = {
+    'bibtex': re.compile(r'^\s*(booktitle|pages|publisher|address|isbn|issn|doi|series|number) =', re.M),
+    'ris': re.compile(r'^(T2|J2|SN|PB|ED|SP|EP|DO)  - ', re.M),
+    'endnote': re.compile(r'<(isbn|issn|publisher|pub-location|pages|electronic-resource-num)>|>Proc\. '),
+}
+
+
+def check_keys(templates, paper, conference):
+    """The citation key of every letter the rule folds, and of a name in another script."""
+    problems = []
+    for family in (FOLD_FROM, ''.join(EXPAND), 'Ştefănescu Nguyễn', '王'):
+        xml = reference_xml(paper, conference, 'unpublished')
+        xml = xml.replace(f'<last-name>{html.escape(paper["authors"][0]["family_name"], quote=False)}</last-name>',
+                          f'<last-name>{family}</last-name>', 1)
+        out = render({f: templates[f] for f in ('bibtex', 'latex')}, xml)
+        key = bibtex_key(paper, conference, family)
+        if not out['bibtex'].split('{', 1)[1].startswith(key + ','):
+            problems.append(f'bibtex: the key of {family[:20]!r}... is {out["bibtex"].split("{", 1)[1].split(",")[0]!r}, not {key!r}')
+        if f'\\bibitem{{{key}}}' not in out['latex']:
+            problems.append(f'latex: the \\bibitem key of {family[:20]!r}... is not {key!r}')
+    return problems
+
+
 def check(templates, paper, conference):
-    statuses = ['in_proceedings'] if paper['publication']['status'] == 'published' else []
+    statuses = ['in_proceedings'] if in_proceedings(paper) else []
     statuses += ['unpublished', 'to_be_published', 'conference']
     problems = []
     for status in statuses:
@@ -300,23 +371,27 @@ def check(templates, paper, conference):
             problems.append(f'{where} bibtex: key is not {key}')
         if f'\\bibitem{{{key}}}' not in out['latex']:
             problems.append(f'{where} latex: \\bibitem key is not {key}')
+        if status != 'in_proceedings':
+            for f, pattern in NOT_PUBLISHED.items():
+                if m := pattern.search(out[f]):
+                    problems.append(f'{where} {f}: {m.group(0).strip()!r} in a reference that isn\'t in the proceedings')
+        elif (pages := paper['publication'].get('pages')) and pages['first'] == pages['last'] \
+                and f'{pages["first"]}-{pages["last"]}' in out['endnote']:
+            problems.append(f'{where} endnote: one page given as a range')
     return problems
 
 
 # ---------------------------------------------------------------------------------------------
 
-def load(paths):
-    records = [json.loads(Path(p).read_text()) for p in paths]
-    for path, record in zip(paths, records):
-        if errors := validate(record):
-            raise SystemExit(f'{path}: not a valid record:\n  ' + '\n  '.join(errors))
-    conferences = [r for r in records if kind(r) == 'conference']
-    if len(conferences) != 1:
-        raise SystemExit('give exactly one conference record')
-    return conferences[0], [r for r in records if kind(r) == 'paper']
-
-
 def main(argv):
+    if argv[:1] == ['--verify']:
+        problems = [p for d in argv[1:] for p in checksums(d)]
+        for d in argv[1:]:
+            if not (Path(d) / 'SHA256SUMS').exists():
+                problems.append(f'{d}: no SHA256SUMS')
+        for problem in problems:
+            print(f'FAIL {problem}')
+        return 1 if problems else 0
     status = xslt = check_dir = None
     while argv and argv[0].startswith('--'):
         opt, value, argv = argv[0], argv[1], argv[2:]
@@ -334,7 +409,7 @@ def main(argv):
     if check_dir:
         templates = transforms(check_dir)
         failed = 0
-        for problem in checksums(check_dir):
+        for problem in checksums(check_dir) + (check_keys(templates, papers[0], conference) if papers else []):
             print(f'FAIL {problem}')
             failed += 1
         for paper in papers:

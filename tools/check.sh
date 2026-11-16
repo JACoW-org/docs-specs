@@ -23,12 +23,12 @@ diff -r "$tmp/datacite" docs/examples/datacite \
   || { echo 'docs/examples/datacite is out of date: regenerate it with tools/datacite.py --out'; exit 1; }
 "$PY" tools/datacite.py --lint docs/examples/datacite/*.json
 
-echo '== Reference exports: every released template set against the reference text'
-for dir in docs/reference-templates/*/xslt; do
-  echo "-- $dir"
-  "$PY" tools/references.py --check "$dir" $ex/conference/examples/TAC2027.json $ex/paper/examples/TAC2027-MOXD01.json tests/records/*.json
-  "$PY" tools/references.py --check "$dir" $ex/conference/examples/IPAC2019.json $ex/paper/examples/IPAC2019-WEPGW034.json
-done
+echo '== Reference exports: the current templates against the reference text; released ones unchanged'
+latest=$(ls -d docs/reference-templates/*/xslt | sort -V | tail -n 1)
+echo "-- $latest"
+"$PY" tools/references.py --check "$latest" $ex/conference/examples/TAC2027.json $ex/paper/examples/TAC2027-MOXD01.json tests/records/*.json
+"$PY" tools/references.py --check "$latest" $ex/conference/examples/IPAC2019.json $ex/paper/examples/IPAC2019-WEPGW034.json
+"$PY" tools/references.py --verify docs/reference-templates/*/xslt
 
 echo '== Landing pages: the published examples are current and match their records'
 for pair in TAC2027:TAC2027-MOXD01 IPAC2019:IPAC2019-WEPGW034; do

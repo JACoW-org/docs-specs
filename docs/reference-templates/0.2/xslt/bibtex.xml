@@ -1,0 +1,274 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<xsl:output omit-xml-declaration="yes" indent="no" encoding="UTF-8" method="text" media-type="text/plain"/>
+
+<!--
+    Escape LaTeX special characters. Braces become \textbraceleft{}/\textbraceright{} because BibTeX
+    counts braces even after a backslash, so \{ could leave a field unbalanced.
+    The string is halved recursively to keep the recursion depth low.
+-->
+<xsl:template name="escape">
+    <xsl:param name="s"/>
+    <xsl:variable name="len" select="string-length($s)"/>
+    <xsl:choose>
+        <xsl:when test="$len = 0"/>
+        <xsl:when test="$len = 1">
+            <xsl:choose>
+                <xsl:when test="$s = '\'"><xsl:text>\textbackslash{}</xsl:text></xsl:when>
+                <xsl:when test="$s = '{'"><xsl:text>\textbraceleft{}</xsl:text></xsl:when>
+                <xsl:when test="$s = '}'"><xsl:text>\textbraceright{}</xsl:text></xsl:when>
+                <xsl:when test="$s = '~'"><xsl:text>\textasciitilde{}</xsl:text></xsl:when>
+                <xsl:when test="$s = '^'"><xsl:text>\textasciicircum{}</xsl:text></xsl:when>
+                <xsl:when test="contains('&amp;%$#_', $s)"><xsl:text>\</xsl:text><xsl:value-of select="$s"/></xsl:when>
+                <xsl:otherwise><xsl:value-of select="$s"/></xsl:otherwise>
+            </xsl:choose>
+        </xsl:when>
+        <xsl:when test="translate($s, '\~^&amp;%$#_{}', '') = $s">
+            <xsl:value-of select="$s"/>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:variable name="half" select="floor($len div 2)"/>
+            <xsl:call-template name="escape">
+                <xsl:with-param name="s" select="substring($s, 1, $half)"/>
+            </xsl:call-template>
+            <xsl:call-template name="escape">
+                <xsl:with-param name="s" select="substring($s, $half + 1)"/>
+            </xsl:call-template>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
+<!-- Initials of a given name: "Jean-Pierre" -> "J.-P.", "Albert T." -> "A. T.", "A.T." -> "A. T." -->
+<xsl:template name="initials">
+    <xsl:param name="s"/>
+    <xsl:param name="newWord" select="true()"/>
+    <xsl:param name="sep" select="''"/>
+    <xsl:param name="started" select="false()"/>
+    <xsl:if test="$s != ''">
+        <xsl:variable name="c" select="substring($s, 1, 1)"/>
+        <xsl:variable name="rest" select="substring($s, 2)"/>
+        <xsl:choose>
+            <xsl:when test="$c = '-'">
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="true()"/>
+                    <xsl:with-param name="sep" select="substring('-', 1, number($started))"/>
+                    <xsl:with-param name="started" select="$started"/>
+                </xsl:call-template>
+            </xsl:when>
+            <xsl:when test="$c = ' ' or $c = '.'">
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="true()"/>
+                    <xsl:with-param name="sep">
+                        <xsl:choose>
+                            <xsl:when test="$sep = '-'">-</xsl:when>
+                            <xsl:when test="$started"><xsl:text> </xsl:text></xsl:when>
+                        </xsl:choose>
+                    </xsl:with-param>
+                    <xsl:with-param name="started" select="$started"/>
+                </xsl:call-template>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:if test="$newWord">
+                    <xsl:value-of select="$sep"/>
+                    <xsl:value-of select="$c"/>
+                    <xsl:text>.</xsl:text>
+                </xsl:if>
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="false()"/>
+                    <xsl:with-param name="sep" select="substring($sep, 1, number(not($newWord)) * string-length($sep))"/>
+                    <xsl:with-param name="started" select="true()"/>
+                </xsl:call-template>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:if>
+</xsl:template>
+
+<!--
+    The initials printed in the reference: the reference XML's <initials>, filled from the records
+    (the initials on the paper, the author's own, or SPMS's curated ones), else derived from the
+    first name, for reference XML without <initials>.
+-->
+<xsl:template name="author-initials">
+    <xsl:choose>
+        <xsl:when test="normalize-space(initials) != ''">
+            <xsl:value-of select="normalize-space(initials)"/>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:call-template name="initials">
+                <xsl:with-param name="s" select="normalize-space(first-name)"/>
+            </xsl:call-template>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
+<!--
+    The citation key: first author's family name, a colon, the conference code, a hyphen, the paper
+    code, in lower case and ASCII ("halvorsen:tac2027-moxd01"). Letters written as two become two
+    (ß ss, æ ae, œ oe, þ th, ĳ ij); every other Latin letter with diacritics becomes its base letter
+    (ş s, ễ e, ø o, ł l); spaces become hyphens; any other character is dropped. Where nothing of the
+    name is left (a name in another script), the key is the conference code and paper code alone.
+    Shared by BibTeX and LaTeX; the tables are those of tools/references.py.
+-->
+<xsl:variable name="fold-from" select="'øØłŁđĐðÐıħĦŋŊŧŦƀɨƗÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĄąĆćĈĉĊċČčĎďĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĨĩĪīĬĭĮįİĴĵĶķĹĺĻļĽľŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžƠơƯưǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜǞǟǠǡǦǧǨǩǪǫǬǭǰǴǵǸǹǺǻȀȁȂȃȄȅȆȇȈȉȊȋȌȍȎȏȐȑȒȓȔȕȖȗȘșȚțȞȟȦȧȨȩȪȫȬȭȮȯȰȱȲȳḀḁḂḃḄḅḆḇḈḉḊḋḌḍḎḏḐḑḒḓḔḕḖḗḘḙḚḛḜḝḞḟḠḡḢḣḤḥḦḧḨḩḪḫḬḭḮḯḰḱḲḳḴḵḶḷḸḹḺḻḼḽḾḿṀṁṂṃṄṅṆṇṈṉṊṋṌṍṎṏṐṑṒṓṔṕṖṗṘṙṚṛṜṝṞṟṠṡṢṣṤṥṦṧṨṩṪṫṬṭṮṯṰṱṲṳṴṵṶṷṸṹṺṻṼṽṾṿẀẁẂẃẄẅẆẇẈẉẊẋẌẍẎẏẐẑẒẓẔẕẖẗẘẙẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ'"/>
+<xsl:variable name="fold-to" select="'oOlLdDdDihHnNtTbiIAAAAAACEEEEIIIINOOOOOUUUUYaaaaaaceeeeiiiinooooouuuuyyAaAaAaCcCcCcCcDdEeEeEeEeEeGgGgGgGgHhIiIiIiIiIJjKkLlLlLlNnNnNnOoOoOoRrRrRrSsSsSsSsTtTtUuUuUuUuUuUuWwYyYZzZzZzOoUuAaIiOoUuUuUuUuUuAaAaGgKkOoOojGgNnAaAaAaEeEeIiIiOoOoRrRrUuUuSsTtHhAaEeOoOoOoOoYyAaBbBbBbCcDdDdDdDdDdEeEeEeEeEeFfGgHhHhHhHhHhIiIiKkKkKkLlLlLlLlMmMmMmNnNnNnNnOoOoOoOoPpPpRrRrRrRrSsSsSsSsSsTtTtTtTtUuUuUuUuUuVvVvWwWwWwWwWwXxXxYyZzZzZzhtwyAaAaAaAaAaAaAaAaAaAaAaAaEeEeEeEeEeEeEeEeIiIiOoOoOoOoOoOoOoOoOoOoOoOoUuUuUuUuUuUuUuYyYyYyYy'"/>
+<xsl:variable name="key-chars" select="'abcdefghijklmnopqrstuvwxyz0123456789-'"/>
+<xsl:template name="expand">
+    <xsl:param name="s"/>
+    <xsl:if test="$s != ''">
+        <xsl:variable name="c" select="substring($s, 1, 1)"/>
+        <xsl:choose>
+            <xsl:when test="$c = 'ß'">ss</xsl:when>
+            <xsl:when test="$c = 'ẞ'">SS</xsl:when>
+            <xsl:when test="$c = 'æ'">ae</xsl:when>
+            <xsl:when test="$c = 'Æ'">AE</xsl:when>
+            <xsl:when test="$c = 'œ'">oe</xsl:when>
+            <xsl:when test="$c = 'Œ'">OE</xsl:when>
+            <xsl:when test="$c = 'þ'">th</xsl:when>
+            <xsl:when test="$c = 'Þ'">TH</xsl:when>
+            <xsl:when test="$c = 'ĳ'">ij</xsl:when>
+            <xsl:when test="$c = 'Ĳ'">IJ</xsl:when>
+            <xsl:otherwise><xsl:value-of select="$c"/></xsl:otherwise>
+        </xsl:choose>
+        <xsl:call-template name="expand"><xsl:with-param name="s" select="substring($s, 2)"/></xsl:call-template>
+    </xsl:if>
+</xsl:template>
+<xsl:template name="key">
+    <xsl:variable name="expanded">
+        <xsl:call-template name="expand"><xsl:with-param name="s" select="normalize-space(contribution/authors-list/author[1]/last-name)"/></xsl:call-template>
+    </xsl:variable>
+    <xsl:variable name="raw" select="translate(translate(translate($expanded, $fold-from, $fold-to), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), ' ', '-')"/>
+    <xsl:variable name="name" select="translate($raw, translate($raw, $key-chars, ''), '')"/>
+    <xsl:if test="$name != ''">
+        <xsl:value-of select="$name"/>
+        <xsl:text>:</xsl:text>
+    </xsl:if>
+    <xsl:value-of select="translate(conference/code, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
+    <xsl:text>-</xsl:text>
+    <xsl:value-of select="translate(contribution/paper-code, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
+</xsl:template>
+
+<!-- "De Gamma, J.-P.": BibTeX reads "Last, First" unambiguously, also for multi-word last names -->
+<xsl:template match="author">
+    <xsl:call-template name="escape">
+        <xsl:with-param name="s" select="normalize-space(last-name)"/>
+    </xsl:call-template>
+    <xsl:variable name="init">
+        <xsl:call-template name="author-initials"/>
+    </xsl:variable>
+    <xsl:if test="$init != ''">
+        <xsl:text>, </xsl:text>
+        <xsl:call-template name="escape">
+            <xsl:with-param name="s" select="$init"/>
+        </xsl:call-template>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="reference">
+<xsl:choose>
+<xsl:when test="contribution/status = 'in_proceedings'">@inproceedings</xsl:when>
+<xsl:otherwise>@unpublished</xsl:otherwise>
+</xsl:choose>
+<xsl:text>{</xsl:text>
+<xsl:variable name="lowercase" select="'abcdefghijklmnopqrstuvwxyz'" />
+<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'" />
+<xsl:call-template name="key"/><xsl:text>,
+    author = {</xsl:text>
+<xsl:for-each select="contribution/authors-list/author">
+<xsl:if test="position() > 1"><xsl:text> and </xsl:text></xsl:if>
+<xsl:apply-templates select="."/>
+</xsl:for-each>
+<xsl:text>},
+    title = {</xsl:text><xsl:call-template name="escape"><xsl:with-param name="s" select="normalize-space(contribution/title)"/></xsl:call-template><xsl:text>},</xsl:text>
+<xsl:variable name="published" select="contribution/status = 'in_proceedings'"/>
+<xsl:if test="$published and conference/booktitle-short != ''"><xsl:text>
+    booktitle = {Proc. </xsl:text><xsl:value-of select="conference/booktitle-short"/><xsl:text>},</xsl:text></xsl:if>
+<xsl:if test="$published and contribution/pages/number > 0">
+<xsl:text>
+    pages = {</xsl:text>
+<xsl:value-of select="contribution/pages/start-page"/>
+<xsl:if test="contribution/pages/number > 1">
+<xsl:text>--</xsl:text>
+<xsl:value-of select="contribution/pages/start-page + contribution/pages/number - 1"/>
+</xsl:if>
+<xsl:text>},</xsl:text>
+</xsl:if>
+<xsl:text>
+    paper = {</xsl:text><xsl:value-of select="contribution/paper-code"></xsl:value-of><xsl:text>},</xsl:text>
+<xsl:text>
+    venue = {</xsl:text><xsl:call-template name="escape"><xsl:with-param name="s" select="normalize-space(conference/venue)"/></xsl:call-template><xsl:text>},</xsl:text>
+<xsl:if test="contribution/status != 'in_proceedings'">
+<xsl:text>
+    intype = {presented at </xsl:text>
+<xsl:value-of select="conference/booktitle-short"/>
+<xsl:text>},</xsl:text>
+</xsl:if>
+<xsl:if test="$published and conference/series != ''">
+<xsl:text>
+    series = {</xsl:text>
+<xsl:value-of select="conference/series"/>
+<xsl:text>},</xsl:text>
+</xsl:if>
+<xsl:if test="$published and conference/series-number != ''">
+<xsl:text>
+    number = {</xsl:text>
+<xsl:value-of select="conference/series-number"/>
+<xsl:text>},</xsl:text></xsl:if>
+<xsl:if test="$published">
+<xsl:text>
+    publisher = {</xsl:text>
+<xsl:choose>
+<xsl:when test="publishers/publisher">
+<xsl:for-each select="publishers/publisher">
+<xsl:if test="position() > 1"><xsl:text> and </xsl:text></xsl:if>
+<xsl:call-template name="escape"><xsl:with-param name="s" select="normalize-space(@name)"/></xsl:call-template>
+</xsl:for-each>
+</xsl:when>
+<xsl:otherwise><xsl:call-template name="escape"><xsl:with-param name="s" select="normalize-space(publisher)"/></xsl:call-template></xsl:otherwise>
+</xsl:choose>
+<xsl:text>},</xsl:text>
+<xsl:if test="normalize-space(publisher-venue) != ''"><xsl:text>
+    address = {</xsl:text><xsl:call-template name="escape"><xsl:with-param name="s" select="normalize-space(publisher-venue)"/></xsl:call-template><xsl:text>},</xsl:text></xsl:if>
+</xsl:if>
+<xsl:variable name="dateString" select="conference/start-date"></xsl:variable>
+<xsl:variable name="month" select="normalize-space(conference/month)"/>
+<xsl:if test="$month != ''"><xsl:text>
+    month = </xsl:text><xsl:value-of select="translate($month, $uppercase, $lowercase)"/><xsl:text>,</xsl:text></xsl:if>
+<xsl:text>
+    year = {</xsl:text><xsl:value-of select="substring($dateString, 1, 4)"/><xsl:text>},</xsl:text>
+<xsl:if test="$published and conference/issn != '' and conference/issn != '0000-0000'"><xsl:text>
+    issn = {</xsl:text><xsl:value-of select="conference/issn"/><xsl:text>},</xsl:text></xsl:if>
+<xsl:if test="$published and conference/isbn != ''"><xsl:text>
+    isbn = {</xsl:text><xsl:value-of select="conference/isbn"/><xsl:text>},</xsl:text></xsl:if>
+<xsl:if test="$published and contribution/doi != ''"><xsl:text>
+    doi = {</xsl:text><xsl:value-of select="contribution/doi"/><xsl:text>},</xsl:text></xsl:if>
+<xsl:if test="normalize-space(contribution/url) != ''"><xsl:text>
+    url = {</xsl:text><xsl:value-of select="contribution/url"/><xsl:text>},</xsl:text></xsl:if>
+<xsl:if test="contribution/status != 'in_proceedings'">
+<xsl:text>
+    note = {presented at </xsl:text>
+<xsl:value-of select="conference/booktitle-short"></xsl:value-of>
+<xsl:text>, </xsl:text>
+<xsl:call-template name="escape"><xsl:with-param name="s" select="normalize-space(conference/venue)"/></xsl:call-template>
+<xsl:text>, </xsl:text>
+<xsl:if test="$month != ''"><xsl:value-of select="$month"/><xsl:if test="$month != 'May'"><xsl:text>.</xsl:text></xsl:if><xsl:text> </xsl:text></xsl:if>
+<xsl:value-of select="substring($dateString, 1, 4)"></xsl:value-of>
+<xsl:text>, paper </xsl:text>
+<xsl:value-of select="contribution/paper-code"></xsl:value-of>
+<xsl:text>, </xsl:text>
+<xsl:if test="contribution/status = 'conference'"><xsl:text>this conference</xsl:text></xsl:if>
+<xsl:if test="contribution/status = 'unpublished'"><xsl:text>unpublished</xsl:text></xsl:if>
+<xsl:if test="contribution/status = 'to_be_published'"><xsl:text>to be published</xsl:text></xsl:if>
+<xsl:text>},</xsl:text>
+</xsl:if>
+<xsl:text>
+    language = {</xsl:text><xsl:value-of select="language"/><xsl:text>}</xsl:text>
+<xsl:text>,</xsl:text>
+<xsl:text>
+    eventdate = {</xsl:text><xsl:value-of select="conference/start-date"/><xsl:text>/</xsl:text><xsl:value-of select="conference/end-date"/><xsl:text>},
+</xsl:text>
+<xsl:text>}</xsl:text>
+</xsl:template>
+
+</xsl:stylesheet>

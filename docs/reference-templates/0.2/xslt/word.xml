@@ -1,0 +1,224 @@
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<xsl:output indent="no" encoding="UTF-8" method="html" media-type="text/html"/>
+
+<!--
+    JACoW reference for MS Word (JACoW MSWord Style Guide, Annex B / IEEE style).
+    Output is an HTML fragment so that italics, fonts and the DOI hyperlink
+    survive when pasted into Word.
+
+    Examples:
+    A. T. Alpha, B. Beta, and J.-P. Gamma, “Title”, in Proc. IPAC’23, Venice, Italy, May 2023, pp. 57–59. doi:10.18429/JACoW-IPAC2023-ID
+    A. Alpha, “Title”, presented at IPAC’14, Dresden, Germany, Jun. 2014, paper MOP057, unpublished.
+    A. Alpha and B. T. Beta, “Title”, presented at IPAC’25, Taipei, Taiwan, Jun. 2025, paper MOAB01, this conference.
+-->
+
+<!-- Initials of a given name: "Jean-Pierre" -> "J.-P.", "Albert T." -> "A. T.", "A.T." -> "A. T." -->
+<xsl:template name="initials">
+    <xsl:param name="s"/>
+    <xsl:param name="newWord" select="true()"/>
+    <xsl:param name="sep" select="''"/>
+    <xsl:param name="started" select="false()"/>
+    <xsl:if test="$s != ''">
+        <xsl:variable name="c" select="substring($s, 1, 1)"/>
+        <xsl:variable name="rest" select="substring($s, 2)"/>
+        <xsl:choose>
+            <xsl:when test="$c = '-'">
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="true()"/>
+                    <xsl:with-param name="sep" select="substring('-', 1, number($started))"/>
+                    <xsl:with-param name="started" select="$started"/>
+                </xsl:call-template>
+            </xsl:when>
+            <xsl:when test="$c = ' ' or $c = '.'">
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="true()"/>
+                    <xsl:with-param name="sep">
+                        <xsl:choose>
+                            <xsl:when test="$sep = '-'">-</xsl:when>
+                            <xsl:when test="$started"><xsl:text> </xsl:text></xsl:when>
+                        </xsl:choose>
+                    </xsl:with-param>
+                    <xsl:with-param name="started" select="$started"/>
+                </xsl:call-template>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:if test="$newWord">
+                    <xsl:value-of select="$sep"/>
+                    <xsl:value-of select="$c"/>
+                    <xsl:text>.</xsl:text>
+                </xsl:if>
+                <xsl:call-template name="initials">
+                    <xsl:with-param name="s" select="$rest"/>
+                    <xsl:with-param name="newWord" select="false()"/>
+                    <xsl:with-param name="sep" select="substring($sep, 1, number(not($newWord)) * string-length($sep))"/>
+                    <xsl:with-param name="started" select="true()"/>
+                </xsl:call-template>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:if>
+</xsl:template>
+
+<!--
+    The initials printed in the reference: the reference XML's <initials>, filled from the records
+    (the initials on the paper, the author's own, or SPMS's curated ones), else derived from the
+    first name, for reference XML without <initials>.
+-->
+<xsl:template name="author-initials">
+    <xsl:choose>
+        <xsl:when test="normalize-space(initials) != ''">
+            <xsl:value-of select="normalize-space(initials)"/>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:call-template name="initials">
+                <xsl:with-param name="s" select="normalize-space(first-name)"/>
+            </xsl:call-template>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
+<!-- "A. T. Alpha" -->
+<xsl:template match="author">
+    <xsl:variable name="init">
+        <xsl:call-template name="author-initials"/>
+    </xsl:variable>
+    <xsl:if test="$init != ''">
+        <xsl:value-of select="$init"/>
+        <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:value-of select="normalize-space(last-name)"/>
+</xsl:template>
+
+<xsl:template match="reference">
+    <xsl:variable name="status" select="contribution/status"/>
+    <xsl:variable name="paperCode" select="normalize-space(contribution/paper-code)"/>
+    <xsl:variable name="doi" select="normalize-space(contribution/doi)"/>
+    <!-- IPAC'25 -> IPAC’25 -->
+    <xsl:variable name="booktitle" select="translate(normalize-space(conference/booktitle-short), &quot;'&quot;, '’')"/>
+    <xsl:variable name="month" select="normalize-space(conference/month)"/>
+
+    <!--
+        Paragraph formatting per Annex B, Table 1: Times New Roman 9 pt, justified,
+        line spacing exactly 10.4 pt (mso-line-height-rule is read by Word, ignored by browsers),
+        space before 0 pt, after 3 pt.
+        No hanging indent on purpose: it depends on the number of references and exists to make
+        room for the "[n]" label, so it is left to the References style of the JACoW Word template.
+    -->
+    <p style="font-family: 'Times New Roman', Times, serif; font-size: 9pt; line-height: 10.4pt; mso-line-height-rule: exactly; text-align: justify; margin: 0 0 3pt 0;">
+
+        <!-- Authors: all names up to six (serial comma for three or more), first author + et al. above six -->
+        <xsl:variable name="set" select="contribution/authors-list/author"/>
+        <xsl:variable name="count" select="count($set)"/>
+        <xsl:choose>
+            <xsl:when test="$count > 6">
+                <xsl:apply-templates select="$set[1]"/>
+                <xsl:text> </xsl:text>
+                <em>et al.</em>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:for-each select="$set">
+                    <xsl:if test="position() > 1">
+                        <xsl:choose>
+                            <xsl:when test="$count = 2"><xsl:text> and </xsl:text></xsl:when>
+                            <xsl:when test="position() = $count"><xsl:text>, and </xsl:text></xsl:when>
+                            <xsl:otherwise><xsl:text>, </xsl:text></xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:if>
+                    <xsl:apply-templates select="."/>
+                </xsl:for-each>
+            </xsl:otherwise>
+        </xsl:choose>
+
+        <!-- Title -->
+        <xsl:text>, “</xsl:text>
+        <xsl:value-of select="normalize-space(contribution/title)"/>
+        <xsl:text>”, </xsl:text>
+
+        <!-- Proceedings title (italic) or "presented at" (normal font) -->
+        <xsl:choose>
+            <xsl:when test="$status = 'in_proceedings'">
+                <xsl:text>in </xsl:text>
+                <em><xsl:text>Proc. </xsl:text><xsl:value-of select="$booktitle"/></em>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>presented at </xsl:text>
+                <xsl:value-of select="$booktitle"/>
+            </xsl:otherwise>
+        </xsl:choose>
+
+        <!-- Location -->
+        <xsl:if test="normalize-space(conference/venue) != ''">
+            <xsl:text>, </xsl:text>
+            <xsl:value-of select="normalize-space(conference/venue)"/>
+        </xsl:if>
+
+        <!-- Month (three-letter abbreviation, no period after May) and year -->
+        <xsl:if test="$month != '' or normalize-space(conference/year) != ''">
+            <xsl:text>, </xsl:text>
+            <xsl:if test="$month != ''">
+                <xsl:value-of select="$month"/>
+                <xsl:if test="$month != 'May'"><xsl:text>.</xsl:text></xsl:if>
+                <xsl:text> </xsl:text>
+            </xsl:if>
+            <xsl:value-of select="normalize-space(conference/year)"/>
+        </xsl:if>
+
+        <xsl:choose>
+            <!-- Published in the proceedings: pages, then DOI -->
+            <xsl:when test="$status = 'in_proceedings' and contribution/pages/number > 0">
+                <xsl:variable name="startPage" select="contribution/pages/start-page"/>
+                <xsl:variable name="endPage" select="$startPage + contribution/pages/number - 1"/>
+                <xsl:choose>
+                    <xsl:when test="$endPage > $startPage">
+                        <xsl:text>, pp. </xsl:text>
+                        <xsl:value-of select="$startPage"/>
+                        <xsl:text>–</xsl:text>
+                        <xsl:value-of select="$endPage"/>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>, p. </xsl:text>
+                        <xsl:value-of select="$startPage"/>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <!-- Paper ID only in the absence of a DOI -->
+                <xsl:if test="$doi = '' and $paperCode != ''">
+                    <xsl:text>, paper </xsl:text>
+                    <xsl:value-of select="$paperCode"/>
+                </xsl:if>
+                <xsl:text>.</xsl:text>
+            </xsl:when>
+            <!-- In the proceedings but no page information -->
+            <xsl:when test="$status = 'in_proceedings'">
+                <xsl:if test="$paperCode != ''">
+                    <xsl:text>, paper </xsl:text>
+                    <xsl:value-of select="$paperCode"/>
+                </xsl:if>
+                <xsl:text>.</xsl:text>
+            </xsl:when>
+            <!-- Not (yet) in the proceedings -->
+            <xsl:otherwise>
+                <xsl:if test="$paperCode != ''">
+                    <xsl:text>, paper </xsl:text>
+                    <xsl:value-of select="$paperCode"/>
+                </xsl:if>
+                <xsl:choose>
+                    <xsl:when test="$status = 'conference'"><xsl:text>, this conference.</xsl:text></xsl:when>
+                    <xsl:when test="$status = 'to_be_published'"><xsl:text>, to be published.</xsl:text></xsl:when>
+                    <xsl:otherwise><xsl:text>, unpublished.</xsl:text></xsl:otherwise>
+                </xsl:choose>
+            </xsl:otherwise>
+        </xsl:choose>
+
+        <!-- DOI: Liberation Mono 8 pt, on one line, hyperlinked (Blue, Accent 1, 25% darker) -->
+        <xsl:if test="$doi != '' and $status = 'in_proceedings'">
+            <xsl:text> </xsl:text>
+            <a href="https://doi.org/{$doi}" style="font-family: 'Liberation Mono', 'Courier New', monospace; font-size: 8pt; color: #2F5496; white-space: nowrap; text-decoration: none;">
+                <xsl:text>doi:</xsl:text>
+                <xsl:value-of select="$doi"/>
+            </a>
+        </xsl:if>
+    </p>
+</xsl:template>
+
+</xsl:stylesheet>
