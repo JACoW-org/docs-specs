@@ -25,7 +25,7 @@
       "items": { "$ref": "#/$defs/change" }
     },
     "extensions": {
-      "description": "Data outside this specification, under a key naming who added it (e.g. meow). No output defined by the specification may depend on it.",
+      "description": "Data outside this specification, under a key naming who added it (e.g. meow). Generators MUST NOT depend on it for any output defined by the specification.",
       "type": "object"
     }
   },
@@ -39,7 +39,7 @@
           "description": "The conference ID: acronym and four-digit year, as in the DOIs, e.g. IPAC2025. It never changes.",
           "$ref": "#/$defs/conference_id"
         },
-        "version": { "type": "integer", "minimum": 1 },
+        "version": { "description": "1 for the first record, increased by one on every change.", "type": "integer", "minimum": 1 },
         "created": { "type": "string", "format": "date-time" },
         "updated": { "type": "string", "format": "date-time" },
         "source": {
@@ -56,7 +56,7 @@
         "generator": {
           "description": "The tool that wrote this version.",
           "type": "object",
-          "required": ["name"],
+          "required": ["name", "version"],
           "additionalProperties": false,
           "properties": {
             "name": { "type": "string" },
@@ -68,7 +68,7 @@
     "conference": {
       "description": "The event.",
       "type": "object",
-      "required": ["acronym", "title", "series", "dates", "venue"],
+      "required": ["acronym", "title", "series", "dates", "timezone", "venue"],
       "additionalProperties": false,
       "properties": {
         "acronym": {
@@ -193,7 +193,8 @@
         }
       },
       "if": { "properties": { "status": { "const": "published" } } },
-      "then": { "required": ["landing_page", "isbn", "dates", "license"], "properties": { "dates": { "required": ["issued"] } } }
+      "then": { "required": ["landing_page", "isbn", "dates", "license"],
+                "properties": { "dates": { "required": ["issued"] }, "editors": { "minItems": 1 } } }
     },
     "editor": {
       "type": "object",
@@ -224,8 +225,8 @@
       "properties": {
         "id": { "description": "Local id, referred to by editors and hosts.", "$ref": "#/$defs/affiliation_ref" },
         "name": { "$ref": "#/$defs/text" },
-        "abbreviation": { "type": "string" },
-        "ids": { "$ref": "#/$defs/ids" },
+        "abbreviation": { "$ref": "#/$defs/text" },
+        "ids": { "description": "The institution's ID in Indico (the Indico affiliation), where it has one.", "$ref": "#/$defs/ids" },
         "ror": { "description": "The ROR ID as a URL.", "type": "string", "pattern": "^https://ror\\.org/0[a-z0-9]{6}[0-9]{2}$" },
         "city": { "$ref": "#/$defs/text" },
         "country": { "description": "ISO 3166-1 alpha-2.", "type": "string", "pattern": "^[A-Z]{2}$" }
@@ -257,22 +258,22 @@
     },
     "change": {
       "type": "object",
-      "required": ["version", "date", "summary"],
+      "required": ["version", "date", "summary", "fields"],
       "additionalProperties": false,
       "properties": {
         "version": { "type": "integer", "minimum": 2 },
         "date": { "$ref": "#/$defs/full_date" },
-        "summary": { "type": "string" },
-        "fields": { "description": "JSON Pointers to the changed fields.", "type": "array", "items": { "type": "string", "pattern": "^/" } }
+        "summary": { "$ref": "#/$defs/text" },
+        "fields": { "description": "JSON Pointers to the changed fields.", "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^/" } }
       }
     },
     "conference_id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z-]*[0-9]{4}$" },
     "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
-    "orcid": { "description": "The ORCID iD as a URL.", "type": "string", "pattern": "^https://orcid\\.org/\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$" },
+    "orcid": { "description": "The ORCID iD as a URL.", "type": "string", "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" },
     "full_date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
     "date": { "description": "An ISO 8601 date: a full date, or only year and month or the year where the source has no more (records from SPMS).", "type": "string", "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" },
     "ids": {
-      "description": "JACoW's own identifiers: spms (SPMS person ID, sent to DataCite as JACoW-ID) and indico (indico.jacow.org user or affiliation).",
+      "description": "JACoW's own identifiers: spms (SPMS person ID, conferences until 2022, sent to DataCite as JACoW-ID) and indico (indico.jacow.org user or affiliation).",
       "type": "object",
       "minProperties": 1,
       "additionalProperties": false,

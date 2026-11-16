@@ -154,13 +154,13 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["version", "date", "summary"],
+        "required": ["version", "date", "summary", "fields"],
         "additionalProperties": false,
         "properties": {
           "version": { "type": "integer", "minimum": 2 },
           "date": { "type": "string", "format": "date" },
           "summary": { "$ref": "#/$defs/text" },
-          "fields": { "description": "JSON Pointers to the changed fields.", "type": "array", "items": { "type": "string" } }
+          "fields": { "description": "JSON Pointers to the changed fields.", "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^/" } }
         }
       }
     },
@@ -169,13 +169,15 @@
       "type": "object"
     }
   },
+  "if": { "properties": { "publication": { "properties": { "status": { "enum": ["published", "withdrawn"] } } } } },
+  "then": { "properties": { "authors": { "items": { "properties": { "affiliations": { "minItems": 1 } } } } } },
   "$defs": {
-    "text": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
     "conference_id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z-]*[0-9]{4}$" },
     "doi": { "description": "A DOI name without resolver, e.g. 10.18429/JACoW-IPAC2025-THPM024.", "type": "string", "pattern": "^10\\.[0-9]{4,9}/\\S+$" },
     "date": { "description": "An ISO 8601 date: a full date, or only year and month or the year where the source has no more (records from SPMS).", "type": "string", "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$" },
     "ids": {
-      "description": "JACoW's own identifiers from the systems the data came from, as strings: spms (SPMS, until about 2021; sent to DataCite as JACoW-ID, http://jacow.org/JACoW-<8 digits>) and indico (indico.jacow.org).",
+      "description": "JACoW's own identifiers from the systems the data came from, as strings: spms (SPMS, conferences until 2022; sent to DataCite as JACoW-ID, http://jacow.org/JACoW-<8 digits>) and indico (indico.jacow.org).",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -195,7 +197,7 @@
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z-]*[0-9]{4}-[A-Z0-9]+$"
         },
-        "version": { "description": "1 for the first published record, increased by one on every change.", "type": "integer", "minimum": 1 },
+        "version": { "description": "1 for the first record, increased by one on every change.", "type": "integer", "minimum": 1 },
         "created": { "type": "string", "format": "date-time" },
         "updated": { "type": "string", "format": "date-time" },
         "source": {
@@ -206,8 +208,8 @@
           "properties": {
             "system": { "enum": ["indico", "spms"] },
             "url": { "description": "The contribution's page in the source system.", "type": "string", "format": "uri" },
-            "event_id": { "type": "string" },
-            "contribution_id": { "type": "string" }
+            "event_id": { "description": "The event in Indico (a number), or the SPMS instance (e.g. ipac19).", "type": "string" },
+            "contribution_id": { "description": "The contribution in Indico, or the paper's ID in SPMS.", "type": "string" }
           }
         },
         "generator": {
@@ -230,7 +232,7 @@
         "id": { "description": "Local to this record: a1, a2, ...", "type": "string", "pattern": "^a[0-9]+$" },
         "name": { "description": "The institution's full name.", "$ref": "#/$defs/text" },
         "abbreviation": { "description": "The institution's usual abbreviation, e.g. KEK.", "$ref": "#/$defs/text" },
-        "ids": { "description": "The institution's ID in SPMS or Indico (the Indico affiliation), where it has one.", "$ref": "#/$defs/ids" },
+        "ids": { "description": "The institution's ID in Indico (the Indico affiliation), where it has one. SPMS exports have no institution IDs.", "$ref": "#/$defs/ids" },
         "ror": { "description": "The ROR ID as a URL.", "type": "string", "pattern": "^https://ror\\.org/0[a-z0-9]{6}[0-9]{2}$" },
         "city": { "$ref": "#/$defs/text" },
         "country": { "description": "ISO 3166-1 alpha-2 code.", "type": "string", "pattern": "^[A-Z]{2}$" }
@@ -259,7 +261,7 @@
               "default": "spaced"
             },
             "custom_initials": {
-              "description": "With given = initials: the initials the author set in their JACoW profile (Y.B., C.W.), used instead of the rule for initials that can't be derived from the given names.",
+              "description": "The initials the author set in their JACoW profile (Y.B., C.W.), for initials that can't be derived from the given names. Used in the reference text whatever the author chose for display, and in as_printed when given = initials.",
               "type": "string",
               "pattern": "^[^\\s.]{1,3}\\.([ -]?[^\\s.]{1,3}\\.)*$"
             },
@@ -274,7 +276,7 @@
         "role": { "description": "primary: primary author in Indico; coauthor: co-author.", "enum": ["primary", "coauthor"] },
         "presenter": { "type": "boolean", "default": false },
         "affiliations": {
-          "description": "The ids of the author's affiliations, in the order printed.",
+          "description": "The ids of the author's affiliations, in the order printed. At least one for a published or withdrawn paper.",
           "type": "array",
           "items": { "type": "string", "pattern": "^a[0-9]+$" }
         }
@@ -299,7 +301,7 @@
       "additionalProperties": false,
       "properties": {
         "status": {
-          "description": "published: the paper is in the proceedings; unpublished: listed without a paper; withdrawn: removed after publication.",
+          "description": "in_preparation: before Final Proceedings (also while it is on the pre-press site); published: the paper is in the proceedings; unpublished: listed without a paper; withdrawn: removed after publication, keeping everything it had when published.",
           "enum": ["in_preparation", "published", "unpublished", "withdrawn"]
         },
         "doi": { "$ref": "#/$defs/doi" },
@@ -332,11 +334,26 @@
             "url": { "type": "string", "format": "uri" }
           }
         },
-        "files": { "type": "array", "items": { "$ref": "#/$defs/file" } }
+        "files": { "type": "array", "items": { "$ref": "#/$defs/file" } },
+        "withdrawal": {
+          "description": "For a withdrawn paper: when and why it was withdrawn.",
+          "type": "object",
+          "required": ["date", "reason"],
+          "additionalProperties": false,
+          "properties": {
+            "date": { "type": "string", "format": "date" },
+            "reason": { "$ref": "#/$defs/text" }
+          }
+        }
       },
-      "if": { "properties": { "status": { "const": "published" } } },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "withdrawn" } } }, "then": { "required": ["withdrawal"] },
+          "else": { "not": { "required": ["withdrawal"] } } }
+      ],
+      "if": { "properties": { "status": { "enum": ["published", "withdrawn"] } } },
       "then": { "required": ["status", "doi", "landing_page", "pages", "dates", "license", "files"],
-                "properties": { "dates": { "required": ["issued"] } } }
+                "properties": { "dates": { "required": ["issued"] },
+                                "files": { "contains": { "properties": { "role": { "const": "paper" } } } } } }
     }
   }
 }

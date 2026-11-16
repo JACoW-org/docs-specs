@@ -6,7 +6,7 @@
     "created": "2027-01-15T10:00:00+01:00",
     "source": {
       "system": "spms",
-      "event_id": "IPAC2019",
+      "event_id": "ipac19",
       "contribution_id": "3215"
     },
     "generator": { "name": "SPMS converter", "version": "0.0.0-example" }

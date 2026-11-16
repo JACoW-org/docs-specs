@@ -1,0 +1,143 @@
+{
+  "$schema": "https://specs.jacow.org/schema/paper/0.1.json",
+  "record": {
+    "id": "TAC2027-MOXD04",
+    "version": 2,
+    "created": "2027-08-16T10:12:00+02:00",
+    "source": {
+      "system": "indico",
+      "url": "https://indico.jacow.org/event/5/contributions/4/",
+      "event_id": "5",
+      "contribution_id": "4"
+    },
+    "generator": {
+      "name": "MEOW",
+      "version": "0.0.0-example"
+    }
+  },
+  "conference": {
+    "id": "TAC2027"
+  },
+  "code": "MOXD04",
+  "title": "A One-Page Note on Beam Diagnostics, Withdrawn",
+  "abstract": "The European Spallation Source linac accelerates protons to 2 GeV for a 5 MW spallation source. This talk summarises the beam commissioning of the normal-conducting front end and the first superconducting sections, including RF conditioning, beam loss studies and the progress towards beam on target. Lessons learned for the remaining high-beta cryomodules are discussed.",
+  "language": "en",
+  "keywords": [
+    "linac",
+    "commissioning",
+    "spallation"
+  ],
+  "classification": {
+    "track": "Linear Accelerators",
+    "session": {
+      "code": "MOXD",
+      "title": "Opening and Invited Plenary"
+    },
+    "contribution_type": "Invited Oral Presentation"
+  },
+  "funding": "Work supported by the Swedish Research Council.",
+  "funders": [
+    {
+      "name": "Swedish Research Council",
+      "ror": "https://ror.org/03zttf063",
+      "award_number": "2027-00000"
+    }
+  ],
+  "affiliations": [
+    {
+      "id": "a1",
+      "name": "European Spallation Source",
+      "abbreviation": "ESS",
+      "ids": {
+        "indico": "2"
+      },
+      "ror": "https://ror.org/01wv9cn34",
+      "city": "Lund",
+      "country": "SE"
+    },
+    {
+      "id": "a2",
+      "name": "Istituto Nazionale di Fisica Nucleare",
+      "abbreviation": "INFN",
+      "ids": {
+        "indico": "14"
+      },
+      "ror": "https://ror.org/005ta0471",
+      "city": "Rome",
+      "country": "IT"
+    }
+  ],
+  "authors": [
+    {
+      "given_name": "Ioana",
+      "family_name": "Ştefănescu",
+      "published_name": {
+        "given": "initials",
+        "as_printed": "I. Ştefănescu"
+      },
+      "role": "primary",
+      "affiliations": [
+        "a1"
+      ]
+    },
+    {
+      "given_name": "Yongbin",
+      "family_name": "Leng",
+      "published_name": {
+        "given": "full",
+        "custom_initials": "Y.B.",
+        "as_printed": "Yongbin Leng"
+      },
+      "role": "coauthor",
+      "affiliations": [
+        "a2"
+      ]
+    }
+  ],
+  "presentation": {
+    "status": "presented",
+    "start": "2027-05-03T09:00:00+02:00"
+  },
+  "publication": {
+    "status": "withdrawn",
+    "doi": "10.18429/JACoW-TAC2027-MOXD04",
+    "landing_page": "https://jacow.org/tac2027/doi/jacow-tac2027-moxd04/",
+    "pages": {
+      "first": 6,
+      "last": 6
+    },
+    "dates": {
+      "received": "2027-04-19",
+      "revised": "2027-05-04",
+      "accepted": "2027-05-06",
+      "issued": "2027-08-16"
+    },
+    "license": {
+      "id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "files": [
+      {
+        "role": "paper",
+        "media_type": "application/pdf",
+        "url": "https://jacow.org/tac2027/pdf/MOXD04.pdf",
+        "size": 1843211
+      }
+    ],
+    "withdrawal": {
+      "date": "2027-09-20",
+      "reason": "Withdrawn at the authors’ request: an error in the analysis."
+    }
+  },
+  "changes": [
+    {
+      "version": 2,
+      "date": "2027-09-20",
+      "summary": "Withdrawn at the authors’ request.",
+      "fields": [
+        "/publication/status",
+        "/publication/withdrawal"
+      ]
+    }
+  ]
+}

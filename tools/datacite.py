@@ -17,16 +17,18 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validate import kind, validate  # noqa: E402
+from validate import load  # noqa: E402
 
 SCHEMA_VERSION = 'http://datacite.org/schema/kernel-4'
 ORCID = {'nameIdentifierScheme': 'ORCID', 'schemeUri': 'https://orcid.org'}
 JACOW_ID = {'nameIdentifierScheme': 'JACoW-ID', 'schemeUri': 'http://jacow.org/'}
 ROR = {'affiliationIdentifierScheme': 'ROR', 'schemeUri': 'https://ror.org'}
+# The rights statement of each license JACoW uses: the table in docs/specs/datacite.md (Rights)
 LICENSES = {
     'CC-BY-3.0': 'Creative Commons Attribution 3.0 Unported',
     'CC-BY-4.0': 'Creative Commons Attribution 4.0 International',
 }
+PUBLISHED = ('published', 'withdrawn')  # a withdrawn paper keeps its DOI and its metadata
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
           'October', 'November', 'December']
 
@@ -61,7 +63,9 @@ def date_range(start, end):
 
 
 def rights(license):
-    return [{'rights': LICENSES.get(license['id'], license['id']), 'rightsUri': license['url'],
+    if license['id'] not in LICENSES:
+        raise SystemExit(f'license {license["id"]} is not in the table of the DataCite mapping (Rights)')
+    return [{'rights': LICENSES[license['id']], 'rightsUri': license['url'],
              'rightsIdentifier': license['id'].lower(), 'rightsIdentifierScheme': 'SPDX',
              'schemeUri': 'https://spdx.org/licenses/'}]
 
@@ -98,7 +102,7 @@ def conference_doi(conference_record, paper_records=()):
     related = [{'relatedIdentifier': p['issn'], 'relatedIdentifierType': 'ISSN', 'relationType': 'IsPartOf'}] \
         if 'issn' in p else []
     related += [{'relatedIdentifier': r['publication']['doi'], 'relatedIdentifierType': 'DOI', 'relationType': 'HasPart'}
-                for r in paper_records if r['publication']['status'] == 'published' and 'doi' in r['publication']]
+                for r in paper_records if r['publication']['status'] in PUBLISHED and 'doi' in r['publication']]
     attributes = {
         'doi': p['doi'],
         'url': p['landing_page'],
@@ -133,6 +137,9 @@ def paper_doi(record, conference_record):
     dates = [{'date': pub['dates']['issued'], 'dateType': 'Issued'}]
     dates += [{'date': pub['dates'][k], 'dateType': t} for k, t in
               (('received', 'Submitted'), ('accepted', 'Accepted'), ('revised', 'Updated')) if k in pub['dates']]
+    if 'withdrawal' in pub:
+        dates.append({'date': pub['withdrawal']['date'], 'dateType': 'Withdrawn',
+                      'dateInformation': pub['withdrawal']['reason']})
     dates.append(s['conference_dates'])
     related = []
     if 'doi' in p:
@@ -223,6 +230,8 @@ def lint(attributes):
     for name in ('doi', 'creators', 'titles', 'publisher', 'publicationYear', 'url'):
         if not a.get(name):
             yield f'{name} is missing'
+    if a.get('url') and not str(a['url']).startswith('https://'):
+        yield f'url {a["url"]!r} is not https'
     if general not in ('ConferencePaper', 'ConferenceProceeding'):
         yield f'types.resourceTypeGeneral is {general!r}, not ConferencePaper or ConferenceProceeding'
     if (a.get('types') or {}).get('resourceType') in ('Text', 'ConferencePaper', 'ConferenceProceeding', None):
@@ -291,24 +300,14 @@ def lint(attributes):
 # ---------------------------------------------------------------------------------------------
 
 def generate(paths):
-    records = [json.loads(Path(p).read_text()) for p in paths]
-    for path, record in zip(paths, records):
-        if errors := validate(record):
-            raise SystemExit(f'{path}: not a valid record:\n  ' + '\n  '.join(errors))
-    conferences = [r for r in records if kind(r) == 'conference']
-    papers = [r for r in records if kind(r) == 'paper']
-    if len(conferences) != 1:
-        raise SystemExit('give exactly one conference record')
-    conference = conferences[0]
+    conference, papers = load(paths)
     if not conference['proceedings'].get('dates', {}).get('issued'):
         raise SystemExit('the proceedings have no issue date: DOIs are generated for published proceedings')
     out = []
     if 'doi' in conference['proceedings']:
         out.append(conference_doi(conference, papers))
     for paper in papers:
-        if paper['conference']['id'] != conference['record']['id']:
-            raise SystemExit(f'{paper["record"]["id"]} is not a paper of {conference["record"]["id"]}')
-        if paper['publication']['status'] == 'published' and 'doi' in paper['publication']:
+        if paper['publication']['status'] in PUBLISHED and 'doi' in paper['publication']:
             out.append(paper_doi(paper, conference))
     for p in out:
         for problem in lint(p['data']['attributes']):

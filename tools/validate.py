@@ -7,12 +7,18 @@ Without arguments, every example under docs/schema/*/examples/ is checked. A rec
 URL (https://specs.jacow.org/schema/...) is resolved to the file in this repository, so records
 can be checked against a schema before it is published. Paper records are also checked against
 the conference record of their conference, if it is among the records checked or stored next to
-them as conference.json. Needs the jsonschema package.
+them as conference.json. Needs the jsonschema package with its format checkers
+(pip install -r tools/requirements.txt).
+
+Files that aren't records (meta/site.json) and archived versions (<name>.v<N>.json) are skipped,
+so a site's whole meta/ directory can be given: tools/validate.py meta/*.json. The other tools
+read their records the same way (read_records).
 """
 
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -20,8 +26,17 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = ROOT / 'docs' / 'schema'
 SCHEMA_URL = 'https://specs.jacow.org/schema/'
-# a given name written as an initial: "J.", "J", "J.-P."
-INITIAL = re.compile(r'(^|[\s-])\w\.?(?=$|[\s-])')
+# a given name written as an initial: "J.", "J", "J.-P.", or as initials run together: "RW"
+INITIAL = re.compile(r'(^|[\s-])(\w\.?|[A-Z]{2,3})(?=$|[\s-])')
+EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')
+ARCHIVED = re.compile(r'\.v[0-9]+\.json$')
+FULL_DATE = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+
+# The format checks need jsonschema's optional packages; without them "date-time" and "uri"
+# would silently pass anything.
+for _format in ('date', 'date-time', 'uri'):
+    if _format not in Draft202012Validator.FORMAT_CHECKER.checkers:
+        raise SystemExit(f'jsonschema can\'t check the format "{_format}": pip install -r tools/requirements.txt')
 
 
 def load_schema(url):
@@ -79,6 +94,62 @@ def affiliation_rules(record, refs):
         yield f'affiliation {unused} is not used'
 
 
+def orcid_ok(url):
+    """ISO 7064 11,2 check digit of an ORCID iD."""
+    digits = url.rsplit('/', 1)[-1].replace('-', '')
+    total = 0
+    for d in digits[:-1]:
+        total = (total + int(d)) * 2
+    check = (12 - total % 11) % 11
+    return digits[-1] == ('X' if check == 10 else str(check))
+
+
+def ror_ok(url):
+    """The two check digits of a ROR ID (ISO 7064 Mod 97-10 of its Crockford Base32 number)."""
+    ror = url.rsplit('/', 1)[-1]
+    n = 0
+    for c in ror[:7]:
+        n = n * 32 + '0123456789abcdefghjkmnpqrstvwxyz'.index(c)
+    return int(ror[7:]) == 98 - (n * 100) % 97
+
+
+def strings(value, where=''):
+    """Every string in a record, with its JSON Pointer."""
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings(v, f'{where}/{k}')
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from strings(v, f'{where}/{i}')
+
+
+def common_rules(record):
+    """Rules for every record: no email addresses, text in NFC, https links."""
+    for where, value in strings(record):
+        if EMAIL.search(value):
+            yield f'{where}: contains an email address'
+        if unicodedata.normalize('NFC', value) != value:
+            yield f'{where}: not in Unicode NFC'
+        if where.endswith('/orcid') and not orcid_ok(value):
+            yield f'{where}: {value} has a wrong check digit'
+        if where.endswith('/ror') and not ror_ok(value):
+            yield f'{where}: {value} has wrong check digits'
+    for where, value in strings(record):
+        if re.search(r'/(landing_page|url)$', where) and where != '/record/source/url' \
+                and value.startswith('http://'):
+            yield f'{where}: must be https'
+
+
+def full_dates(record, dates, where):
+    """Records from Indico have full dates."""
+    if record['record']['source']['system'] == 'indico':
+        for name, value in dates.items():
+            if not FULL_DATE.match(value):
+                yield f'{where}/{name}: records from Indico have full dates (YYYY-MM-DD)'
+
+
 def change_rules(record):
     version, changes = record['record']['version'], record.get('changes', [])
     if [c['version'] for c in changes] != list(range(2, version + 1)):
@@ -102,7 +173,7 @@ def paper_rules(record):
         if record['record']['source']['system'] == 'indico':
             if INITIAL.search(author['given_name']):
                 yield f'authors/{i}/given_name must be the full given names, not initials'
-            if choice['given'] == 'initials' and 'custom_initials' in choice:
+            if choice['given'] == 'initials' and 'custom_initials' in choice:  # else only for references
                 expected = f'{choice["custom_initials"]} {" ".join(author["family_name"].split())}'
             else:
                 expected = published_name(author['given_name'], author['family_name'], choice['given'],
@@ -122,6 +193,7 @@ def paper_rules(record):
     if (pages := publication.get('pages')) and pages['last'] < pages['first']:
         yield 'pages.last must not be before pages.first'
     dates = publication.get('dates', {})
+    yield from full_dates(record, dates, 'publication/dates')
     order = [d for d in ('received', 'revised', 'accepted', 'issued') if d in dates]
     for earlier, later in zip(order, order[1:]):
         if before(dates[later], dates[earlier]):
@@ -148,9 +220,12 @@ def conference_rules(record):
         yield f'proceedings.doi must be 10.18429/JACoW-{cid}'
     if (isbn := proceedings.get('isbn')) and not isbn_ok(isbn):
         yield f'proceedings.isbn {isbn} has a wrong check digit'
-    if (issn := proceedings.get('issn')) and not issn_ok(issn):
+    if proceedings.get('issn') == '0000-0000':
+        yield 'proceedings.issn 0000-0000 is a placeholder: leave issn out where there is none'
+    elif (issn := proceedings.get('issn')) and not issn_ok(issn):
         yield f'proceedings.issn {issn} has a wrong check digit'
     pdates = proceedings.get('dates', {})
+    yield from full_dates(record, pdates, 'proceedings/dates')
     for name in ('pre_press', 'issued'):
         if name in pdates and before(pdates[name], dates['start']):
             yield f'proceedings.dates.{name} is before the conference starts'
@@ -173,8 +248,8 @@ def paper_in_conference(paper, conference):
     """A paper record against its conference record."""
     status = conference['proceedings']['status']
     publication = paper['publication']
-    if publication['status'] == 'published' and status == 'in_preparation':
-        yield 'published, but the proceedings are in preparation'
+    if publication['status'] in ('published', 'withdrawn') and status != 'published':
+        yield f'{publication["status"]}, but the proceedings are not published ({status})'
     issued = publication.get('dates', {}).get('issued')
     conference_issued = conference['proceedings'].get('dates', {}).get('issued')
     if issued and conference_issued and before(issued, conference_issued):
@@ -196,13 +271,43 @@ def validate(record):
     errors = [f'{"/".join(map(str, e.absolute_path)) or "(record)"}: {e.message}'
               for e in validator.iter_errors(record)]
     if not errors:
-        errors = list(RULES.get(kind(record), lambda r: [])(record))
+        errors = list(common_rules(record)) + list(RULES.get(kind(record), lambda r: [])(record))
     return errors
 
 
+def read_records(paths):
+    """The records among paths, each once, as (path, record): files that aren't JACoW records
+    (meta/site.json) and archived versions (<name>.v<N>.json) are left out."""
+    seen, out = set(), []
+    for path in map(Path, paths):
+        if path.resolve() in seen or ARCHIVED.search(path.name):
+            continue
+        seen.add(path.resolve())
+        record = json.loads(path.read_text())
+        if isinstance(record, dict) and kind(record) in RULES:
+            out.append((path, record))
+    return out
+
+
+def load(paths):
+    """One conference record and its paper records, all valid, for the generators."""
+    records = read_records(paths)
+    for path, record in records:
+        if errors := validate(record):
+            raise SystemExit(f'{path}: not a valid record:\n  ' + '\n  '.join(errors))
+    conferences = [r for _, r in records if kind(r) == 'conference']
+    if len(conferences) != 1:
+        raise SystemExit('give exactly one conference record')
+    papers = [r for _, r in records if kind(r) == 'paper']
+    for paper in papers:
+        if paper['conference']['id'] != conferences[0]['record']['id']:
+            raise SystemExit(f'{paper["record"]["id"]} is not a paper of {conferences[0]["record"]["id"]}')
+    return conferences[0], papers
+
+
 def main(paths):
-    paths = [Path(p) for p in paths] or sorted(SCHEMA_DIR.glob('*/examples/*.json'))
-    records = {path: json.loads(path.read_text()) for path in paths}
+    records = dict(read_records(paths or sorted(SCHEMA_DIR.glob('*/examples/*.json'))))
+    paths = list(records)
     results = {path: validate(record) for path, record in records.items()}
     # the conference records among those checked, and conference.json next to the paper records
     conferences = {r['record']['id']: r for p, r in records.items()

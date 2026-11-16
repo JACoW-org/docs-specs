@@ -12,7 +12,6 @@ exactly the tags the records give, in order.
 """
 
 import html
-import json
 import re
 import sys
 import urllib.request
@@ -20,7 +19,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from validate import kind, validate  # noqa: E402
+from validate import load as load_records  # noqa: E402
 
 
 # ---------------------------------------------------------------------------------------------
@@ -63,10 +62,9 @@ def tags(paper, conference):
     # Dublin Core
     out.append(('DC.title', ' '.join(paper['title'].split())))
     out += [('DC.creator', f'{a["family_name"]}, {a["given_name"]}') for a in paper['authors']]
-    out.append(('DC.issued', issued))
+    out.append(('DCTERMS.issued', issued))
     out += [('DC.publisher', x['name']) for x in p['publishers']]
     out.append(('DC.identifier', f'https://doi.org/{pub["doi"]}'))
-    out.append(('DC.relation.ispartof', p['title']))
     if 'isbn' in p:
         out.append(('DCTERMS.isPartOf', f'urn:ISBN:{p["isbn"]}'))
     out += [('DC.subject', k) for k in paper.get('keywords', [])]
@@ -87,16 +85,26 @@ def render(pairs):
 class Metas(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.metas, self.title, self._in_title = [], '', False
+        self.metas, self.title, self._in_title, self.comments = [], '', False, []
+        self._in_head, self.has_title = True, False
+
+    def handle_comment(self, data):
+        if self._in_head:
+            self.comments.append(data)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == 'meta' and 'name' in a:
             self.metas.append((a['name'], a.get('content') or ''))
         self._in_title = tag == 'title'
+        self.has_title |= tag == 'title'
+        if tag == 'body':
+            self._in_head = False
 
     def handle_endtag(self, tag):
         self._in_title = False
+        if tag == 'head':
+            self._in_head = False
 
     def handle_data(self, data):
         if self._in_title:
@@ -120,7 +128,7 @@ def lint(page, records=None):
     values = lambda name: [v for n, v in metas if n == name]  # noqa: E731
     problems = []
     for required in ('citation_title', 'citation_author', 'citation_publication_date', 'citation_conference_title',
-                     'citation_doi', 'citation_pdf_url', 'DC.title', 'DC.creator', 'DC.issued', 'DC.identifier'):
+                     'citation_doi', 'citation_pdf_url', 'DC.title', 'DC.creator', 'DCTERMS.issued', 'DC.identifier'):
         if required not in names:
             problems.append(f'no {required}')
     if 'citation_journal_title' in names:
@@ -133,12 +141,19 @@ def lint(page, records=None):
             problems.append(f'{n}: unfilled placeholder {v!r}')
         if EMAIL.search(v) and n != 'citation_abstract':
             problems.append(f'{n}: looks like an email address ({v!r})')
+    for comment in parser.comments:
+        if EMAIL.search(comment):
+            problems.append(f'a comment in the head looks like it has an email address ({comment.strip()[:60]!r})')
     for v in values('citation_publication_date') + values('citation_date'):
         if not SCHOLAR_DATE.match(v):
             problems.append(f'citation_publication_date {v!r} is not YYYY/MM/DD')
-    for v in values('DC.issued'):
+    for v in values('DCTERMS.issued') + values('DC.issued'):
         if not ISO_DATE.match(v):
-            problems.append(f'DC.issued {v!r} is not an ISO 8601 date')
+            problems.append(f'DCTERMS.issued {v!r} is not an ISO 8601 date')
+    if 'DC.issued' in names:
+        problems.append('DC.issued: issued is a DCMI term, DCTERMS.issued, not a DC 1.1 element')
+    if 'DC.relation.ispartof' in names:
+        problems.append('DC.relation.ispartof: not a DC-HTML name; the volume is DCTERMS.isPartOf')
     for v in values('citation_pdf_url'):
         if not v.startswith('https://'):
             problems.append(f'citation_pdf_url {v!r} is not https')
@@ -157,7 +172,9 @@ def lint(page, records=None):
             extra = [f'{n}={v!r}' for n, v in metas if (n, v) not in expected]
             problems.append('the tags differ from the records' + (f'; missing {missing[:4]}' if missing else '')
                             + (f'; unexpected {extra[:4]}' if extra else '') + ('' if missing or extra else '; order'))
-        if parser.title.strip() and ' '.join(parser.title.split()) != ' '.join(records[0]['title'].split()):
+        if not parser.has_title:
+            problems.append('no <title>')
+        elif ' '.join(parser.title.split()) != ' '.join(records[0]['title'].split()):
             problems.append(f'<title> {parser.title.strip()!r} is not the paper title')
     return problems
 
@@ -172,24 +189,13 @@ def fetch(source):
 
 # ---------------------------------------------------------------------------------------------
 
-def load(paths):
-    records = [json.loads(Path(p).read_text()) for p in paths]
-    for path, record in zip(paths, records):
-        if errors := validate(record):
-            raise SystemExit(f'{path}: not a valid record:\n  ' + '\n  '.join(errors))
-    conferences = [r for r in records if kind(r) == 'conference']
-    if len(conferences) != 1:
-        raise SystemExit('give exactly one conference record')
-    return conferences[0], [r for r in records if kind(r) == 'paper']
-
-
 def main(argv):
     if argv[:1] == ['--lint']:
         argv = argv[1:]
         records = None
         if '--records' in argv:
             i = argv.index('--records')
-            conference, papers = load(argv[i + 1:])
+            conference, papers = load_records(argv[i + 1:])
             if len(papers) != 1:
                 raise SystemExit('--records takes the conference record and one paper record')
             records, argv = (papers[0], conference), argv[:i]
@@ -201,9 +207,9 @@ def main(argv):
                 print(f'     {problem}')
             failed += bool(problems)
         return 1 if failed else 0
-    conference, papers = load(argv)
+    conference, papers = load_records(argv)
     for paper in papers:
-        if paper['publication']['status'] != 'published':
+        if paper['publication']['status'] not in ('published', 'withdrawn'):
             print(f'<!-- {paper["record"]["id"]}: not published, no landing page metadata -->')
             continue
         print(f'<title>{html.escape(" ".join(paper["title"].split()))}</title>')
