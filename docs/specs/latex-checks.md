@@ -49,8 +49,12 @@ This plan covers three things:
   (`\MakeSentenceCase*`), so a capital that must stay (an acronym, a name) needs braces, `{LHC}`;
   and it prints the journal name as given, so the abbreviation is the author's.
 - **Submission.** The guide asks for "the PDF file and all source files (text, figures,
-  bibliographic references)". Staging's file types take `.tex`, `.doc`, `.docx` and now `.bib`;
-  which types production's Indico takes for figures is not known here (Open questions).
+  bibliographic references)". Production's Indico has three paper file types
+  ([configuring the file types](https://ipac-docs.jacow.org/PaperEditing/EIC/config/#configuring-the-file-types)):
+  PDF and Source Files (`tex`, `doc`, `docx`, `odt`), both named `{code}`, and "Supporting files"
+  (any extension, several, named `{code}_*`), which take the `.bib` files and figures (mostly SVG,
+  PNG, PDF and JPG). So a figure uploaded as `MOPA001_fig1.png` must be used under that name in the
+  `.tex`. Staging has the same file types since 2026-11-17.
 
 ## 1. BibTeX references
 
@@ -170,7 +174,25 @@ way round. Overleaf has no API for this.
 Each phase is measured first against real papers (as `catscan-latex`'s `stats` does, and as the
 Word changes were with the IPAC'26 papers), so false positives are found before authors see them.
 
-## Decisions needed
+## Decisions
+
+Taken 2026-11-17:
+
+- **D1:** extend `catscan-latex`, with findings in the Word checker's form.
+- **D2:** the web page takes several files for a LaTeX paper (a Word paper stays one `.docx`).
+- **D3:** on hold.
+- **D4:** wait until the lint (layer 0) has been tried.
+
+Phase A is *implemented on the local branches* (`catscan-latex` `latex-checks`, the worker and
+the web page): the request can carry all the files of an upload (text files with their text,
+figures by name only, never downloaded), the lint of layer 0 except the UTF-8 check (made by the
+worker, which reads the files), and the `.bib` checks of part 1. The TeX Live package list is
+generated from TeX Live's package database (`tools/texlive_packages.py`). A `.tex` checked alone
+on the web page gets no file checks, as its figures can't be there. The uploaded name rule adds a
+lint finding: a file the source uses that was uploaded with the paper code in front ("uploaded as
+`MOXD01_fig1.png`; the source should use the uploaded name").
+
+As they were put:
 
 - **D1. Where the LaTeX checks live.** Extending `catscan-latex` (Go) keeps one LaTeX checker that
   the web page and the worker already call, but the Word checks it should mirror are in Python
@@ -188,9 +210,6 @@ Word changes were with the IPAC'26 papers), so false positives are found before 
 
 ## Open questions
 
-- **Production's file types.** Which file types the production Indico takes for a paper (figures?
-  a `.zip`?). If figures can't be uploaded, no compile check can work, and the guide's "all source
-  files" can't be followed.
 - **Which engine.** The template asks for LuaLaTeX; the class supports all three. Does the
   compile check use the engine the PDF's producer shows, or always one?
 - **Severity of a failed compile.** Is a paper that doesn't compile from its upload held back from
@@ -202,4 +221,5 @@ Word changes were with the IPAC'26 papers), so false positives are found before 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | Decisions D1 to D4; production's file types; phase A on the local branches |
 | 0.1 | 2026-11-17 | First draft: BibTeX checks, the Word checks for LaTeX, compile checks in layers |
