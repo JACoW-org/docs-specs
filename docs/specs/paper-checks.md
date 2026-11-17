@@ -250,8 +250,8 @@ the staging server; none is in Cat Scan's own repositories yet.
     kept.
 11. **Hyperlinks are invisible** to the Word checker (`ref-url-font`), and run fonts are resolved in
     the wrong order. Fixed on the branch: hyperlinks are read; DOIs and URLs are checked for
-    Liberation Mono 8 pt, DOIs for a link to `https://doi.org/` (a warning when it goes elsewhere,
-    an error when there is none), and other URLs for having no link (a warning, see Open
+    Liberation Mono 8 pt, DOIs for a link to `https://doi.org/` (an error when there is none or it
+    goes elsewhere), and other URLs for having no link (a warning, see Open
     questions); a run's own formatting comes first.
 12. **Captions of 40 to 80 characters** always got a warning, with internal text ("'X' checking
     against type 'Y'"), because their number of lines can't be read from the document. Fixed: either
@@ -277,7 +277,7 @@ Two IPAC'26 papers, as production Cat Scan and the branch report them:
 
 | Paper | Production | Branch |
 |---|---|---|
-| TUI3T01 | 16 warnings, all on the template's caption style | 2 to check: two DOIs linked elsewhere than doi.org (one to the text `doi:…`, which doesn't open) |
+| TUI3T01 | 16 warnings, all on the template's caption style | 2 to fix: two DOIs linked elsewhere than doi.org (one to the text `doi:…`, which doesn't open, one to arxiv.org) |
 | MOI1T02 | 44 warnings, 3 errors | 4 to fix: a caption "Figure 4a and 4b:" for a cited Fig. 4; three web URLs in Times New Roman 9 pt; and 3 to check: the same URLs are hyperlinks |
 
 Run on the Word style guide (the `.docx` in Cat Scan's repository), the fixed checker passes every
