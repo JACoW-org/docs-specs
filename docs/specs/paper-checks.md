@@ -185,7 +185,7 @@ paper only links to the report; on a LaTeX paper it lists the issues. Values are
 | `ref-citation` | Citations "[1]", "[2, 3]", "[1-3, 10]" | only a hyphen in ranges; an en dash range isn't seen as a citation | Guide: "[1-3, 10]"; Cat Scan's help: "[n – n3]" | **≠** (help text and code) |
 | `ref-format` | 9 pt, justified, 0 pt before, 3 pt after; hanging 0.52 cm (≤ 9 references, and 1 to 9 of more), 0.68 cm (10 onwards) | the first-line indent only | Guide Annex B Table 1; template | ✓, but the left indent (0.16 cm for 1 to 9 of more) and the line spacing (exactly 10.4 pt) are **not checked** |
 | `ref-style-name` | The three reference styles by count | never checked (a switch that is never on); one name is wrong (`JACoW_References when ≤ 9`) | Template: `JACoW_Reference when <= 9 Refs` | **not checked**; **≠** name |
-| `ref-url-font` | DOIs and URLs in Liberation Mono 8 pt | Error | Guide | ✓ |
+| `ref-url-font` | DOIs and URLs in Liberation Mono 8 pt | Error | Guide | **≠**: the text inside hyperlinks isn't read (python-docx 0.8.11 leaves it out), so a DOI linked as the guide asks is never checked; and a run's font is taken from its character style before its own formatting, the other way round from Word |
 | `ref-doi-link` | DOIs hyperlinked, URLs not | — | Guide | **not checked** |
 | `ref-empty` | A paper with no reference list | the References section disappears from the report | — | **bug** |
 
@@ -248,10 +248,37 @@ the staging server; none is in Cat Scan's own repositories yet.
 10. **Authors who show their first name in full** are dropped from the author list Cat Scan reads
     from the paper (`authors-parse`); with the Indico comparison, the names Indico expects are
     kept.
-11. **The template's own styles** that Cat Scan doesn't know: the caption styles (`JACoW_Fig_Caption`,
+11. **Hyperlinks are invisible** to the Word checker (`ref-url-font`), and run fonts are resolved in
+    the wrong order. Fixed on the branch: hyperlinks are read; DOIs and URLs are checked for
+    Liberation Mono 8 pt, DOIs for a link to `https://doi.org/` (a warning when it goes elsewhere,
+    an error when there is none), and other URLs for having no link (a warning, see Open
+    questions); a run's own formatting comes first.
+12. **Captions of 40 to 80 characters** always got a warning, with internal text ("'X' checking
+    against type 'Y'"), because their number of lines can't be read from the document. Fixed: either
+    form is accepted, and the caption is checked against the one it follows.
+13. **Every help link of the report** went to a page that no longer exists on jacow.org
+    (`/Authors/<topic>`, `/Authors/CSEHelp`, `/Authors/FormattingCitations`). Fixed: they go to the
+    Templates page (the style guides) and the authors' home page.
+14. **The template's own styles** that Cat Scan doesn't know: the caption styles (`JACoW_Fig_Caption`,
     `JACoW_Table_Caption` and their Multi Line forms) and the other paragraph styles of the template
     get warnings, and third-level headings, once recognised, fail on alignment and bold (see
     `h-third`).
+
+### The report
+
+Cat Scan's report was a set of tables of its checks, by section, with a score that has no pass
+mark; the Indico comment only linked to it. On the branch, the checker also makes a **What to
+fix** list (`word/fixes.py`): one plain sentence per finding, saying where it is, what is wrong and
+what to do, as *fix* (an error) or *check* (a warning), with the section of the style guide. The
+report page opens with it; the sections follow, folded, those with findings first; and the Indico
+comment carries the list itself.
+
+Two IPAC'26 papers, as production Cat Scan and the branch report them:
+
+| Paper | Production | Branch |
+|---|---|---|
+| TUI3T01 | 16 warnings, all on the template's caption style | 2 to check: two DOIs linked elsewhere than doi.org (one to the text `doi:…`, which doesn't open) |
+| MOI1T02 | 44 warnings, 3 errors | 4 to fix: a caption "Figure 4a and 4b:" for a cited Fig. 4; three web URLs in Times New Roman 9 pt; and 3 to check: the same URLs are hyperlinks |
 
 Run on the Word style guide (the `.docx` in Cat Scan's repository), the fixed checker passes every
 section except Tables and References, where the guide's annexes start their numbering again, and
@@ -301,6 +328,10 @@ From the records, which Cat Scan doesn't use yet:
 - **The rule set's format.** This inventory is its first draft. Is the rule set a file in this
   repository (YAML or JSON, versioned like the reference templates), from which Cat Scan, the
   template documentation and the guides' tables are generated?
+- **Links on URLs.** The Word guide says hyperlinks to URLs other than DOIs are not allowed, but
+  the JACoW Word template and the guide link such URLs themselves (and the guide's reference [8]
+  links a DOI to a file on an editor's computer). Is the rule kept, and the template and guide
+  corrected, or dropped? Until then Cat Scan reports a linked URL as a warning.
 - **For the JUStG.** The Word guide's gap between the columns (5.3 mm, against 5.08 mm in the
   template and 5 mm in the LaTeX class); the minimum font size in figures (6 pt in the LaTeX
   guide, none in the Word guide).
@@ -311,6 +342,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
 | 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
 | 0.1 | 2026-11-16 | The fixes on the local branch; four defects found by running the checker on the template and the style guide |
 | 0.1 | 2026-11-16 | First draft: the inventory of Cat Scan's checks, their sources and the conflicts |
