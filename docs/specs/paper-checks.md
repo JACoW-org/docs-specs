@@ -312,6 +312,19 @@ what to do, as *fix* (an error) or *check* (a warning), with the section of the 
 report page opens with it; the sections follow, folded, those with findings first; and the Indico
 comment carries the list itself.
 
+Each finding has a **message**, the same wherever the same problem is, and a **detail**, what it
+is about (the URL, the start of a caption); the report and the Indico comment give a message once,
+with every place it applies to. Messages are worded the same way throughout:
+
+- a *fix* says what the paper currently has and what it should have: "The URL is currently in
+  Times New Roman 9 pt; it should be in Liberation Mono 8 pt.";
+- a *check* is softer, as Cat Scan isn't sure: what the paper seems to have, what the style guide
+  asks for, and "Please check": "The URL seems to be a hyperlink. The style guide asks for
+  hyperlinks on DOIs only, so the link can probably be removed."
+
+Each part of the report also shows the style guide's rules for it, in plain sentences written
+from the guide of February 2026, with the formatting of each JACoW style.
+
 Two IPAC'26 papers, as production Cat Scan and the branch report them:
 
 | Paper | Production | Branch |
@@ -381,6 +394,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | The wording of findings and of the style guide texts; one message for the same problem |
 | 0.1 | 2026-11-17 | Checked against the style guide of February 2026: eight false positives and two defects fixed, nine checks added |
 | 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
 | 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
