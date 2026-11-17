@@ -353,13 +353,32 @@ From the records, which Cat Scan doesn't use yet:
    first author as published, and the conference, year and pages are those of the published
    paper; the number of authors before *et al.* isn't checked.
 3. **DOIs in Word references** resolve, as the LaTeX checker already does.
+4. **The paper in Indico**, from the metadata of the Word files the JACoW plugin generates (custom
+   properties: `JACoW paper code`, `JACoW contribution`, `JACoW template`, `JACoW authors`).
+   The file's metadata is a snapshot from when it was downloaded, so it only says which
+   contribution and which templates the file came from; ORCID and ROR come from Indico as it
+   is when the paper is checked. *Implemented on the local branches* (November 2026), for
+   papers checked from Indico, in the report section "Paper in Indico":
+
+   | ID | Check | Result | Needs |
+   |---|---|---|---|
+   | `indico-code` | The file was generated for the contribution it is uploaded to | fix; check when the paper's title is this contribution's (the paper may only have started from another one's file) | the file's metadata |
+   | `indico-template` | The file comes from the templates the event serves now | check | the file's metadata |
+   | `indico-orcid` | Each author has an ORCID iD in Indico | check: not required to publish, but it reaches DataCite and INSPIRE | Indico |
+   | `indico-ror` | Each affiliation is linked to ROR (chosen from Indico's list, not typed in) | check, once per affiliation | Indico |
+
+   The plugin's paper data gives, for this, whether each author has an ORCID iD (never the iD),
+   the ROR IDs of the affiliations, and the templates the event serves. A file without the
+   metadata gets the ORCID and ROR checks only. A paper generated from the current template
+   gets one finding from the template itself until its sample references are replaced: the
+   template's reference [2] links its example DOI to a shorter one (see item 17).
 
 ## External services and personal data
 
 | Service | Used for | Note |
 |---|---|---|
 | refdb's MySQL database | The title and author comparison; the list of conferences; Cat Scan's queue tables | Replaced by Indico in proposed check 1; refdb is parked |
-| Indico | Fetching paper revisions, posting the report comment | |
+| Indico | Fetching paper revisions, posting the report comment; the paper data (title, authors as printed, affiliations with ROR IDs, whether each author has an ORCID iD, the event's templates) | No email addresses or ORCID iDs |
 | doi.org | Whether DOIs resolve (LaTeX) | One request per DOI |
 | Google Gemini | A summary of the issues found in a LaTeX paper's references, when there are more than three | Sends the list of issues (reference keys and fixed descriptions), not the paper's text; off in staging until the AI policy is decided (general rule 5) |
 | DigitalOcean Spaces | The uploaded paper and the stored report | |
@@ -394,6 +413,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | The paper in Indico: the file's contribution and template, ORCID and ROR (proposed check 4) |
 | 0.1 | 2026-11-17 | The wording of findings and of the style guide texts; one message for the same problem |
 | 0.1 | 2026-11-17 | Checked against the style guide of February 2026: eight false positives and two defects fixed, nine checks added |
 | 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
