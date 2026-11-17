@@ -118,6 +118,81 @@ citation order from the source).
 | Document | Page numbers, footnotes, fonts embedded, figures in line, abstract citations | No `\pagestyle` that adds page numbers. Footnotes: allowed in LaTeX (bottom of the column), so no check. Fonts embedded: from the PDF. Floating figures: not applicable | source; PDF |
 | Paper in Indico | Code, template, ORCID, ROR | Done (November 2026) | `%%` header and Indico |
 
+### The source checks from the LaTeX style guide
+
+From a reading of the JACoW LaTeX style guide (v2026-02-23), 2026-11-17. Only what the guide
+states as a rule, and only what the source shows reliably. Results follow the Word checker: fix
+when the paper is wrong, check when Cat Scan can't be sure.
+
+**1. What the class would print wrong**
+
+| Guide | Check | Result |
+|---|---|---|
+| Title and section headings are uppercased; mixed-case units and acronyms go in `\NoCaseChange{…}` | `\title` and `\section` hold a unit (keV, GHz, µs) or a mixed-case word (SwissFEL) outside `\NoCaseChange` | fix for units, check for other words |
+| "`\NoCaseChange{mW}` instead of `\NoCaseChange{m}W`" | `\NoCaseChange` wraps part of a word | check |
+| Plurals of acronyms and numbers have no apostrophe (LINACs, 1980s) | `LINAC's`, `1980's` | check |
+| `\mu` is an italic µ, not the upright one of units | `$\mu$m`, `\mu` before a unit, outside siunitx | fix |
+| `\SI`, `\si`, `\SIrange`, `\SIlist` are deprecated | the old siunitx commands | check |
+| `~` is used by mistake for `\sim` | a space, `~` and a digit (`distance ~5 m`), outside siunitx | check |
+
+**2. Structure**
+
+| Guide | Check | Result |
+|---|---|---|
+| The abstract has no citations, references to pictures or footnotes | `\cite`, `\ref`, `\eqref`, `\footnote` in `abstract` | fix |
+| No `\subsubsection` without a `\subsection` before it, no `\paragraph` without a `\subsubsection` | the levels of the headings in order | fix |
+| Subsections in Title Case | the Word checker's Title Case test | check |
+| Conclusion before Acknowledgements, Appendix, References, in that order | the order of the `\section` titles | check |
+| Hyperlinks only in the references (and the author's email) | `\url`, `\href` in the body, outside `\thanks` and the bibliography | fix (as for Word) |
+| A source or URL belongs in the references with a `\cite`, not in a footnote | `\url` in a `\footnote` | check |
+| The class sets the layout | the overrides of the table above | fix |
+
+**3. Figures, tables and equations**
+
+| Guide | Check | Result |
+|---|---|---|
+| Figure captions below, table captions above | `\caption` after `\includegraphics` in a `figure`, before the `tabular` in a `table` | fix |
+| Numbered in order and referred to | each float has a `\label` that is `\ref`'d; first references in order | check |
+| "Fig." in the text, "Figure" at the start of a sentence; "Table" never abbreviated | `Figure~\ref` mid-sentence, `Fig.` after a period, `Tab.` | check (`Tab.`: fix) |
+| `Eq.~\eqref`, "Equation" at the start of a sentence | `Eq.~\ref` (no parentheses), `Eq.` at a sentence start | check |
+| "in Fig. 2 of Ref. [1]" becomes "[1, Fig. 2]" | `of Ref.~\cite` | check |
+| Vertical lines in tables "strongly discouraged" | `\|` in a `tabular` column specification | check |
+| Table captions in Title Case, no period unless a sentence | the Word caption check | check |
+
+**4. Citations and `thebibliography`**
+
+| Guide | Check | Result |
+|---|---|---|
+| `~\cite`, inside the sentence | a space before `\cite`; `\cite` after the sentence's period | check |
+| Several citations in one bracket | `\cite{a}\cite{b}` side by side | check |
+| With `thebibliography` the numbering is the author's | `\bibitem` order is first-citation order; each `\bibitem` cited | fix |
+| One reference per number (no compound references) | two DOIs in one `\bibitem` | check |
+| The `{9}`/`{99}` argument fits the number of items | fewer digits than the item count needs | fix |
+| JACoW DOIs are `10.18429/JACoW-<CONF><YEAR>-<ID>` | the pattern, in `.bib` and `\bibitem` | fix |
+
+**Not checked**, though the guide mentions them: the page size option (no effect, says the
+guide), `\,` against siunitx (both allowed), `mhchem`, dashes in running text, acronyms defined at
+first use, sentences starting with a number, booktabs rules. Fonts of 6 pt and embedded fonts in
+figures need the PDF (D3).
+
+**Order.** (1) Part 1 and the abstract, heading level and hyperlink checks of part 2: patterns
+with few false alarms. (2) The `thebibliography` checks of part 4, which replace the weakest part
+of the old `\bibitem` checker. (3) Part 3 and the rest, as checks first, measured on a past
+conference's papers before any becomes a fix.
+
+**In the guide itself** (for the JACoW_Templates issues):
+
+- "Equations with number must not be referenced" contradicts the sentence before it; probably
+  "must be referenced". Not checked until it is settled.
+- Appendix B's examples: page ranges with a hyphen where the guide asks for an en dash;
+  `Aug.-Sep`, `Aug 2024` (no period), `May. 1998` (period), `Beijing, China Dec.` (no comma);
+  [12] "Optics Express", which Appendix C abbreviates as "Opt. Express".
+- Appendix C has entries that aren't ISO 4: `App. Phys. Lett.` (`Appl. Phys. Lett.`), `Phys.
+  Plasma` (`Phys. Plasmas`), `Opt. Communic.` (`Opt. Commun.`), and stray punctuation in `Comp.
+  Sci. Rev..` and `Quantum Opt,`. Cat Scan follows ISO 4 there, and the guide where they agree
+  (NIM A/B, `J. Phys.: Conf. Ser.`).
+- Reference [9] links to `jacow.org/Authors/LaTeX`, not the Templates page.
+
 The checks that read the source use the same parsing as `catscan-latex` (comments removed,
 positions kept for the report). They report on the files as uploaded, before any compile.
 
@@ -167,7 +242,7 @@ way round. Overleaf has no API for this.
 | Phase | What | Needs |
 |---|---|---|
 | A | Layer 0 lint and the `.bib` checks (part 1): the worker sends all of a revision's files, the checker reads them | D1, D2 |
-| B | The source checks of part 2 (overrides, abstract, headings, figures, tables, citation order, title and authors against Indico) | A |
+| B | The source checks of part 2 (overrides, abstract, headings, figures, tables, citation order, title and authors against Indico), in the order of the style guide section | A |
 | C | Checks on the author's PDF (layer 1), for LaTeX and Word | D3 |
 | D | A compile pilot (layer 2) on staging, on the latest revision only, measured on a past conference's papers before it is turned on | D4 |
 
@@ -210,6 +285,10 @@ As they were put:
 
 ## Open questions
 
+- **One paper spec.** This plan and [Paper checks](paper-checks.md) are to be consolidated into
+  one spec for papers, with the checks per rule and how each is made in Word and in LaTeX, rather
+  than one spec per format.
+
 - **Which engine.** The template asks for LuaLaTeX; the class supports all three. Does the
   compile check use the engine the PDF's producer shows, or always one?
 - **Severity of a failed compile.** Is a paper that doesn't compile from its upload held back from
@@ -221,5 +300,6 @@ As they were put:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | The source checks from the LaTeX style guide (v2026-02-23), their order, the guide's own problems; one paper spec to come |
 | 0.1 | 2026-11-17 | Decisions D1 to D4; production's file types; phase A on the local branches |
 | 0.1 | 2026-11-17 | First draft: BibTeX checks, the Word checks for LaTeX, compile checks in layers |
