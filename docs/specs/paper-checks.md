@@ -187,7 +187,7 @@ and the font family is never compared.
 | `ref-format` | 9 pt, justified, 0 pt before, 3 pt after; hanging 0.52 cm (≤ 9 references, and 1 to 9 of more), 0.68 cm (10 onwards) | the first-line indent only | Guide Annex B Table 1; template | ✓, but the left indent (0.16 cm for 1 to 9 of more) and the line spacing (exactly 10.4 pt) are **not checked** |
 | `ref-style-name` | The three reference styles by count | never checked (a switch that is never on); one name is wrong (`JACoW_References when ≤ 9`) | Template: `JACoW_Reference when <= 9 Refs` | **not checked**; **≠** name |
 | `ref-url-font` | DOIs and URLs in Liberation Mono 8 pt | Error | Guide | **≠**: the text inside hyperlinks isn't read (python-docx 0.8.11 leaves it out), so a DOI linked as the guide asks is never checked; and a run's font is taken from its character style before its own formatting, the other way round from Word |
-| `ref-doi-link` | DOIs hyperlinked, URLs not | — | Guide | **not checked** |
+| `ref-doi-link` | DOIs hyperlinked, URLs not | — | Guide | **not checked**; on the branch, an error both ways (item 11) |
 | `ref-empty` | A paper with no reference list | the References section disappears from the report | — | **bug** |
 
 #### References (LaTeX)
@@ -258,8 +258,9 @@ the staging server; none is in Cat Scan's own repositories yet.
 11. **Hyperlinks are invisible** to the Word checker (`ref-url-font`), and run fonts are resolved in
     the wrong order. Fixed on the branch: hyperlinks are read; DOIs and URLs are checked for
     Liberation Mono 8 pt, DOIs for a link to `https://doi.org/` (an error when there is none or it
-    goes elsewhere), and other URLs for having no link (a warning, see Open
-    questions); a run's own formatting comes first.
+    goes elsewhere), and other URLs and text for having no link (an error since 2026-11-17: the
+    guide says three times that only DOIs are linked; it was a warning before); a run's own
+    formatting comes first.
 12. **Captions of 40 to 80 characters** always got a warning, with internal text ("'X' checking
     against type 'Y'"), because their number of lines can't be read from the document. Fixed: either
     form is accepted, and the caption is checked against the one it follows.
@@ -319,8 +320,8 @@ with every place it applies to. Messages are worded the same way throughout:
 - a *fix* says what the paper currently has and what it should have: "The URL is currently in
   Times New Roman 9 pt; it should be in Liberation Mono 8 pt.";
 - a *check* is softer, as Cat Scan isn't sure: what the paper seems to have, what the style guide
-  asks for, and "Please check": "The URL seems to be a hyperlink. The style guide asks for
-  hyperlinks on DOIs only, so the link can probably be removed."
+  asks for, and "Please check": "Seems to have no space before. The style guide asks for 9 pt
+  before, except at the top of a column, where none is needed. Please check."
 
 Each part of the report also shows the style guide's rules for it, in plain sentences written
 from the guide of February 2026, with the formatting of each JACoW style.
@@ -330,7 +331,7 @@ Two IPAC'26 papers, as production Cat Scan and the branch report them:
 | Paper | Production | Branch |
 |---|---|---|
 | TUI3T01 | 16 warnings, all on the template's caption style | 2 to fix: two DOIs linked elsewhere than doi.org (one to the text `doi:…`, which doesn't open, one to arxiv.org) |
-| MOI1T02 | 44 warnings, 3 errors | 3 to fix: three web URLs in Times New Roman 9 pt; and 3 to check: the same URLs are hyperlinks. (The caption "Figure 4a and 4b:" was first reported as Figure 4 without a caption; one caption for the parts of a figure is that figure's caption.) |
+| MOI1T02 | 44 warnings, 3 errors | 6 to fix: three web URLs in Times New Roman 9 pt, and the same URLs are hyperlinks (3 to check until links became errors). (The caption "Figure 4a and 4b:" was first reported as Figure 4 without a caption; one caption for the parts of a figure is that figure's caption.) |
 
 Run on the Word style guide (the `.docx` in Cat Scan's repository), the fixed checker passes every
 section except Tables and References, where the guide's annexes start their numbering again, and
@@ -417,10 +418,14 @@ From the records, which Cat Scan doesn't use yet:
 - **The rule set's format.** This inventory is its first draft. Is the rule set a file in this
   repository (YAML or JSON, versioned like the reference templates), from which Cat Scan, the
   template documentation and the guides' tables are generated?
-- **Links on URLs.** The Word guide says hyperlinks to URLs other than DOIs are not allowed, but
-  the JACoW Word template and the guide link such URLs themselves (and the guide's reference [8]
-  links a DOI to a file on an editor's computer). Is the rule kept, and the template and guide
-  corrected, or dropped? Until then Cat Scan reports a linked URL as a warning.
+- **Links on URLs.** Decided (2026-11-17): the rule is kept, as the Word guide states it three
+  times ("its hyperlink should NOT be added", "Hyperlinks are permitted for DOIs only",
+  "hyperlinks to non-DOI URLs are prohibited"), and Cat Scan reports a link on anything but a DOI
+  as an error. The template and the guide still break it: the template's reference [1] links
+  "JACoW.org/Authors/Templates" and its [2] links its DOI to a shorter one, so a paper generated
+  from it has two errors until its sample references are replaced; the guide's [13], [14] and
+  [25] link URLs and its [8] links a DOI to a file on an editor's computer (JACoW_Templates
+  issues #15, #17, #18 and #21).
 - **For the JUStG.** The Word guide's gap between the columns (5.3 mm, against 5.08 mm in the
   template and 5 mm in the LaTeX class); the minimum font size in figures (6 pt in the LaTeX
   guide, none in the Word guide).
@@ -435,6 +440,7 @@ From the records, which Cat Scan doesn't use yet:
 | 0.1 | 2026-11-17 | The paper in Indico: the file's contribution and template, ORCID and ROR (proposed check 4) |
 | 0.1 | 2026-11-17 | The wording of findings and of the style guide texts; one message for the same problem |
 | 0.1 | 2026-11-17 | Checked against the style guide of February 2026: eight false positives and two defects fixed, nine checks added |
+| 0.1 | 2026-11-17 | Links on anything but a DOI are errors, as the Word guide says |
 | 0.1 | 2026-11-17 | The Paper in Indico checks for LaTeX papers uploaded to Indico; the LaTeX comment's links |
 | 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
 | 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
