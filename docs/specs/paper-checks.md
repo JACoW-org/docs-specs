@@ -367,6 +367,14 @@ From the records, which Cat Scan doesn't use yet:
    | `indico-orcid` | Each author has an ORCID iD in Indico | check: not required to publish, but it reaches DataCite and INSPIRE | Indico |
    | `indico-ror` | Each affiliation is linked to ROR (chosen from Indico's list, not typed in) | check, once per affiliation | Indico |
 
+   A paper checked on the **web page** is compared too, when its file names a contribution on the
+   Indico Cat Scan is configured for (never another address taken from a file): the title and
+   authors, the template, ORCID and ROR, but not `indico-code`, as nothing was uploaded to a
+   contribution. The report names the contribution it compared with, and Indico comes before
+   refdb. Anyone who edits a file's metadata can so see a contribution's title, authors,
+   affiliations and whether each author has an ORCID iD; all but the last are public in the
+   timetable.
+
    The plugin's paper data gives, for this, whether each author has an ORCID iD (never the iD),
    the ROR IDs of the affiliations, and the templates the event serves. A file without the
    metadata gets the ORCID and ROR checks only. A paper generated from the current template
@@ -413,6 +421,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | Papers checked on the web page compared with the contribution their file names |
 | 0.1 | 2026-11-17 | The paper in Indico: the file's contribution and template, ORCID and ROR (proposed check 4) |
 | 0.1 | 2026-11-17 | The wording of findings and of the style guide texts; one message for the same problem |
 | 0.1 | 2026-11-17 | Checked against the style guide of February 2026: eight false positives and two defects fixed, nine checks added |
