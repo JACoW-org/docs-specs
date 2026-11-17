@@ -285,6 +285,8 @@ the staging server; none is in Cat Scan's own repositories yet.
     - an empty line between a table caption and its table was taken as the caption. Fixed;
     - "Figs. 1 and 2", "Figures 2–4", "Tables 1–3" (the guide's own forms) cited only the first
       number, or none. Fixed;
+    - a caption for the parts of one figure ("Figure 4a and 4b:", MOI1T02) wasn't taken for the
+      figure's caption, and the caption counted as a citation of its figure. Fixed;
     - a column gap of 5.3 mm, as the guide's text gives it, failed; the template has 5.08 mm.
       Fixed: 0.50 to 0.53 cm. The guide should give one value (and 170 − 2 × 82.5 is 5 mm).
 16. **Defects**: "[1 0]" in the text (a matrix row) was taken for a citation and stopped the
@@ -315,7 +317,7 @@ Two IPAC'26 papers, as production Cat Scan and the branch report them:
 | Paper | Production | Branch |
 |---|---|---|
 | TUI3T01 | 16 warnings, all on the template's caption style | 2 to fix: two DOIs linked elsewhere than doi.org (one to the text `doi:…`, which doesn't open, one to arxiv.org) |
-| MOI1T02 | 44 warnings, 3 errors | 4 to fix: a caption "Figure 4a and 4b:" for a cited Fig. 4; three web URLs in Times New Roman 9 pt; and 3 to check: the same URLs are hyperlinks |
+| MOI1T02 | 44 warnings, 3 errors | 3 to fix: three web URLs in Times New Roman 9 pt; and 3 to check: the same URLs are hyperlinks. (The caption "Figure 4a and 4b:" was first reported as Figure 4 without a caption; one caption for the parts of a figure is that figure's caption.) |
 
 Run on the Word style guide (the `.docx` in Cat Scan's repository), the fixed checker passes every
 section except Tables and References, where the guide's annexes start their numbering again, and
@@ -379,7 +381,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
-| 0.1 | 2026-11-17 | Checked against the style guide of February 2026: seven false positives and two defects fixed, nine checks added |
+| 0.1 | 2026-11-17 | Checked against the style guide of February 2026: eight false positives and two defects fixed, nine checks added |
 | 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
 | 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
 | 0.1 | 2026-11-16 | The fixes on the local branch; four defects found by running the checker on the template and the style guide |
