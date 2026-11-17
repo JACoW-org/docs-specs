@@ -180,6 +180,10 @@ with few false alarms. (2) The `thebibliography` checks of part 4, which replace
 of the old `\bibitem` checker. (3) Part 3 and the rest, as checks first, measured on a past
 conference's papers before any becomes a fix.
 
+*Implemented on the local branches* (2026-11-17): step 1 (`catscan-latex` package `source`;
+measured on the templates and one real paper only) and step 2 (`bib/thebibliography.go`; the JACoW
+DOI form is also checked in `.bib` entries). Step 3 waits for a set of past papers to measure on.
+
 **In the guide itself** (for the JACoW_Templates issues):
 
 - "Equations with number must not be referenced" contradicts the sentence before it; probably
@@ -300,6 +304,7 @@ As they were put:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | Steps 1 and 2 of the source checks on the local branches |
 | 0.1 | 2026-11-17 | The source checks from the LaTeX style guide (v2026-02-23), their order, the guide's own problems; one paper spec to come |
 | 0.1 | 2026-11-17 | Decisions D1 to D4; production's file types; phase A on the local branches |
 | 0.1 | 2026-11-17 | First draft: BibTeX checks, the Word checks for LaTeX, compile checks in layers |
