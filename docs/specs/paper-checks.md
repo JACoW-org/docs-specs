@@ -381,7 +381,8 @@ From the records, which Cat Scan doesn't use yet:
    checks there, as the LaTeX checker doesn't read the title to tell a paper started from another
    contribution's file from one uploaded to the wrong contribution. The comment's links now go to
    the Cat Scan and Reference Search it is configured for, and to the Templates page instead of the
-   removed Formatting Citations page. A LaTeX paper checked on the web page isn't compared.
+   removed Formatting Citations page. A LaTeX paper checked on the web page isn't compared. A paper with a
+   `.bib` file, which was skipped, gets these checks too.
 
    The plugin's paper data gives, for this, whether each author has an ORCID iD (never the iD),
    the ROR IDs of the affiliations, and the templates the event serves. A file without the
@@ -409,8 +410,9 @@ From the records, which Cat Scan doesn't use yet:
 - **Errors and warnings.** Which checks are errors and which warnings is set in Cat Scan's code,
   check by check, and the score has no pass mark. Should a rule's severity be part of the rule
   set, and should a paper with errors be held back from editing?
-- **LaTeX beyond the references.** The LaTeX checker checks only `\bibitem` entries, and skips papers
-  with a `.bib` file. Which checks should it get next: the title and authors against Indico,
+- **LaTeX beyond the references.** The LaTeX checker checks only `\bibitem` entries; a paper with a
+  `.bib` file gets the Paper in Indico checks only, and its comment says the references weren't
+  checked (the web page takes no `.bib` file). Which checks should it get next: the title and authors against Indico,
   figure and table captions, BibLaTeX entries?
 - **The rule set's format.** This inventory is its first draft. Is the rule set a file in this
   repository (YAML or JSON, versioned like the reference templates), from which Cat Scan, the
