@@ -62,7 +62,7 @@ appear in capitals.
 |---|---|---|
 | JACoW Word template (`JACoW_MSWord.dotx`) | As bundled in the Indico JACoW plugin (November 2026) | `indico_jacow/paper_templates/bundled/MSWord/` |
 | JACoW LaTeX class (`jacow.cls`) | v3.00, 2026-02-02, as bundled in the Indico JACoW plugin | `indico_jacow/paper_templates/bundled/LaTeX/` |
-| Style guide for JACoW conference papers (Word) | February 2026 | JACoW website |
+| Style guide for JACoW conference papers (Word) | February 2026 | JACoW website ([Templates](https://www.jacow.org/Authors/Templates)); versioned in Git |
 | JACoW LaTeX style guide | February 2026 | JACoW website |
 | [Reference exports](reference-exports.md) | 0.1 | this site |
 
@@ -116,8 +116,9 @@ but doesn't check it.
 
 How Cat Scan reports: each section of the Word report is Ok, a Warning or an Error, from its
 checks; every check also counts in a score, which has no pass mark. The Indico comment on a Word
-paper only links to the report; on a LaTeX paper it lists the issues. Values are compared exactly
-(a first-line indent of 9.35 pt, not 9.36), and the font family is never compared.
+paper only links to the report; on a LaTeX paper it lists the issues. Values were compared exactly
+(a first-line indent of 9.35 pt, not 9.36; on the branch, indents within 0.6 pt pass, see item 15),
+and the font family is never compared.
 
 #### Page and file (Word)
 
@@ -213,11 +214,17 @@ and title, authors, layout and the rest of the paper aren't checked.
 
 ### Rules the sources give that Cat Scan doesn't check
 
-From the Word guide: fonts (Times, Times New Roman, Symbol); no page numbers; the line spacing of
-references; the DOI hyperlink and no link on URLs; footnotes in a text box, 8 pt; uppercase
-section headings; Title Case subsection headings; "Fig." and "Figure" in the text; figure captions
-below figures and table captions above tables; figures and tables numbered in the order cited;
-the JACoW Word template's current version. From the LaTeX guide: everything but the references.
+From the Word guide: fonts (Times, Times New Roman, Symbol); the line spacing of references
+(exactly 10.4 pt) and the left indent of references 1 to 9 when there are 10 or more (0.16 cm);
+list indents (0.33 cm left, 0.36 cm hanging; the guide's text says 0.3 cm); equations (at least
+6 pt before and after, number flush right); footnotes in a text box, 8 pt; third-level headings in
+Initial Caps; figure captions below figures and table captions above tables; a DOI on a single
+line; reference titles in sentence case and ISO 4 journal abbreviations; the JACoW Word
+template's current version. From the LaTeX guide: everything but the references.
+
+Checked on the local branch since November 2026 (item 17 below): page numbers, Word footnotes,
+fonts embedded, figures in line with the text, citations in the abstract, "Tab. n", uppercase
+section headings, Title Case subsection headings, and a DOI linked to the DOI it shows.
 
 ### Cat Scan against itself
 
@@ -263,6 +270,36 @@ the staging server; none is in Cat Scan's own repositories yet.
     `JACoW_Table_Caption` and their Multi Line forms) and the other paragraph styles of the template
     get warnings, and third-level headings, once recognised, fail on alignment and bold (see
     `h-third`).
+
+15. **False positives** against the style guide of February 2026, each reproduced on the
+    template:
+    - indents were compared exactly, so the guide's own inch values failed (a reference hanging
+      indent of 0.2 in, "should be 0.52 cm"). Fixed: within 0.6 pt of the rule;
+    - 0 pt before a heading or a table caption was an error, though the guide allows it at the
+      top of a column (footnote 1 of Table 2), which Cat Scan can't see. Fixed: a warning;
+    - one run decided a whole paragraph's font: the last with formatting of its own, so a title's
+      "*" in 12 pt or a reference's final "." in Liberation Mono failed the paragraph. Fixed: the
+      value most of the text has, without punctuation, footnote marks, superscripts and
+      subscripts;
+    - unit symbols failed Title Case ("Beam Size in mm"). Fixed: they keep their case;
+    - an empty line between a table caption and its table was taken as the caption. Fixed;
+    - "Figs. 1 and 2", "Figures 2–4", "Tables 1–3" (the guide's own forms) cited only the first
+      number, or none. Fixed;
+    - a column gap of 5.3 mm, as the guide's text gives it, failed; the template has 5.08 mm.
+      Fixed: 0.50 to 0.53 cm. The guide should give one value (and 170 − 2 × 82.5 is 5 mm).
+16. **Defects**: "[1 0]" in the text (a matrix row) was taken for a citation and stopped the
+    check; and the heading and paragraph checks ended at any paragraph reading "References",
+    such as the template's subsection, leaving the rest of the paper unchecked. Fixed.
+17. **New checks** from the guide, in the report's new section "Document" and in Headings,
+    Tables and References: no page numbers; no Word footnotes; fonts embedded; figures in line
+    with the text (to check: the guide's procedure rather than a rule); no citations in the
+    abstract; "Table n", never "Tab. n"; section headings in uppercase; subsection headings in
+    Title Case (to check: principal words vary); a DOI linked to the DOI it shows.
+
+Run on the style guide's own `.docx`, the checks now reach the sections after its "References"
+subsection and find the guide itself off in places: two section headings with 6 pt before, the
+example DOIs (`…-PAPERID`) linked to shorter DOIs, and reference [8] linked to a file on an
+editor's computer (`file:///C:\Users\…`). The template's reference [2] has the same short link.
 
 ### The report
 
@@ -342,6 +379,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | Checked against the style guide of February 2026: seven false positives and two defects fixed, nine checks added |
 | 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
 | 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
 | 0.1 | 2026-11-16 | The fixes on the local branch; four defects found by running the checker on the template and the style guide |
