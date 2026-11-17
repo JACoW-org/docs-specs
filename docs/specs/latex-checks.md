@@ -184,6 +184,29 @@ conference's papers before any becomes a fix.
 measured on the templates and one real paper only) and step 2 (`bib/thebibliography.go`; the JACoW
 DOI form is also checked in `.bib` entries). Step 3 waits for a set of past papers to measure on.
 
+**Measured on IPAC'26 papers** (2026-11-17): 11 papers, 20 revisions, 7 papers with both the
+author's first revision and the editors' revision after editing, so a finding that goes away
+was fixed by the editors and one that stays is likely noise. Indico's download has a folder per
+file type, flattened as the editors do; IPAC'26 had a "BibTeX file only for LaTeX papers" type.
+
+- *Confirmed by the editors' edits:* `doi: 10.…` with a space (28 in one paper), figures named
+  `Fig1` but uploaded as `MOYD2_f1.png` (now reported as such), a `\cite` in the abstract,
+  "et al." typed into `author`, a JACoW DOI for a conference before DOIs (DIPAC2011), a DOI
+  with soft hyphens copied from a PDF, \bibitem "et al." upright.
+- *Confirmed in the edited PDF but missed by the editors:* a title capital lost to sentence case
+  ("snakes for rhic").
+- *Removed as noise:* a `url` next to the `doi` (the style prints the DOI only:
+  `\printfirst{doi,url}`), deprecated `\SI` (the editors write it themselves), hyphenated
+  title-case words in `.bib` titles (sentence case lowercases them correctly).
+- *Fixed false alarms:* the template's `\ifboolexpr{bool{jacowbiblatex}}{…}{…}` (used by 9 of
+  11 revisions) is resolved by the class option; `\jobname`; a `.bib` uploaded twice under two
+  names; a year in `venue` counts as the date; JACoW DOIs in capitals resolve; a Typst paper is
+  named as such.
+- *Kept by the editors, open:* `$\mu$A` (italic µ) and `{9}` with 10 or 11 references stayed in
+  the edited revisions. The guide is explicit about both; are they fixes?
+- *A crash:* more than three \bibitem issues without a Gemini key stopped the LaTeX service
+  (`log.Fatal`); it now reports the full text.
+
 **In the guide itself** (for the JACoW_Templates issues):
 
 - "Equations with number must not be referenced" contradicts the sentence before it; probably
@@ -304,6 +327,7 @@ As they were put:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-17 | Measured on IPAC'26 papers: confirmed findings, noise removed, open questions |
 | 0.1 | 2026-11-17 | Steps 1 and 2 of the source checks on the local branches |
 | 0.1 | 2026-11-17 | The source checks from the LaTeX style guide (v2026-02-23), their order, the guide's own problems; one paper spec to come |
 | 0.1 | 2026-11-17 | Decisions D1 to D4; production's file types; phase A on the local branches |
