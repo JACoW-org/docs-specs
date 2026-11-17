@@ -375,6 +375,14 @@ From the records, which Cat Scan doesn't use yet:
    affiliations and whether each author has an ORCID iD; all but the last are public in the
    timetable.
 
+   A **LaTeX** paper uploaded to Indico gets the same four checks, from the `%%` header Indico
+   writes before `\documentclass` (`Paper code`, `Contribution`, `Template`) and the plugin's paper
+   data, in the comment Cat Scan leaves on the revision, under "Paper in Indico". All four are
+   checks there, as the LaTeX checker doesn't read the title to tell a paper started from another
+   contribution's file from one uploaded to the wrong contribution. The comment's links now go to
+   the Cat Scan and Reference Search it is configured for, and to the Templates page instead of the
+   removed Formatting Citations page. A LaTeX paper checked on the web page isn't compared.
+
    The plugin's paper data gives, for this, whether each author has an ORCID iD (never the iD),
    the ROR IDs of the affiliations, and the templates the event serves. A file without the
    metadata gets the ORCID and ROR checks only. A paper generated from the current template
@@ -425,6 +433,7 @@ From the records, which Cat Scan doesn't use yet:
 | 0.1 | 2026-11-17 | The paper in Indico: the file's contribution and template, ORCID and ROR (proposed check 4) |
 | 0.1 | 2026-11-17 | The wording of findings and of the style guide texts; one message for the same problem |
 | 0.1 | 2026-11-17 | Checked against the style guide of February 2026: eight false positives and two defects fixed, nine checks added |
+| 0.1 | 2026-11-17 | The Paper in Indico checks for LaTeX papers uploaded to Indico; the LaTeX comment's links |
 | 0.1 | 2026-11-17 | Hyperlinks in references, run fonts, captions of 40 to 80 characters, dead help links; the What to fix list and the report page; two IPAC'26 papers |
 | 0.1 | 2026-11-16 | Title and authors against Indico, on the local branches; full first names in author lists |
 | 0.1 | 2026-11-16 | The fixes on the local branch; four defects found by running the checker on the template and the style guide |
