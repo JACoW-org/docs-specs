@@ -202,8 +202,8 @@ file type, flattened as the editors do; IPAC'26 had a "BibTeX file only for LaTe
   11 revisions) is resolved by the class option; `\jobname`; a `.bib` uploaded twice under two
   names; a year in `venue` counts as the date; JACoW DOIs in capitals resolve; a Typst paper is
   named as such.
-- *Kept by the editors, open:* `$\mu$A` (italic µ) and `{9}` with 10 or 11 references stayed in
-  the edited revisions. The guide is explicit about both; are they fixes?
+- *Kept by the editors:* `$\mu$A` (italic µ) and `{9}` with 10 or 11 references stayed in the
+  edited revisions. Decided 2026-11-18: both stay fixes, as the guide is explicit about them.
 - *A crash:* more than three \bibitem issues without a Gemini key stopped the LaTeX service
   (`log.Fatal`); it now reports the full text.
 
@@ -327,6 +327,7 @@ As they were put:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-18 | The italic µ and a too-narrow `thebibliography` label stay fixes |
 | 0.1 | 2026-11-17 | Measured on IPAC'26 papers: confirmed findings, noise removed, open questions |
 | 0.1 | 2026-11-17 | Steps 1 and 2 of the source checks on the local branches |
 | 0.1 | 2026-11-17 | The source checks from the LaTeX style guide (v2026-02-23), their order, the guide's own problems; one paper spec to come |
