@@ -180,9 +180,9 @@ with few false alarms. (2) The `thebibliography` checks of part 4, which replace
 of the old `\bibitem` checker. (3) Part 3 and the rest, as checks first, measured on a past
 conference's papers before any becomes a fix.
 
-*Implemented on the local branches* (2026-11-17): step 1 (`catscan-latex` package `source`;
+*Implemented on the local branches*: steps 1 to 3 (2026-11-17/18). Step 1 (`catscan-latex` package `source`;
 measured on the templates and one real paper only) and step 2 (`bib/thebibliography.go`; the JACoW
-DOI form is also checked in `.bib` entries). Step 3 waits for a set of past papers to measure on.
+DOI form is also checked in `.bib` entries). Step 3 is measured below.
 
 **Measured on IPAC'26 papers** (2026-11-17): 11 papers, 20 revisions, 7 papers with both the
 author's first revision and the editors' revision after editing, so a finding that goes away
@@ -206,6 +206,32 @@ file type, flattened as the editors do; IPAC'26 had a "BibTeX file only for LaTe
   edited revisions. Decided 2026-11-18: both stay fixes, as the guide is explicit about them.
 - *A crash:* more than three \bibitem issues without a Gemini key stopped the LaTeX service
   (`log.Fatal`); it now reports the full text.
+
+**Step 3, measured on 300 IPAC'26 papers** (2026-11-18; downloaded with
+`catscan-latex/tools/fetch_papers.py`, checked with `samples_test.go`; 296 with an edited
+revision). "Fixed" is the share of findings in authors' revisions that are gone after editing.
+
+| Check | Papers | Fixed | Result |
+|---|---|---|---|
+| Subsection not in Title Case | 111 | 98% | check |
+| Table caption not in Title Case | 49 | 73% | check |
+| "Figure" mid-sentence / "Fig." at a sentence start | 45 / 42 | 77% / 69% | check |
+| Figure / table not referred to | 41 / 20 | 66% / 72% | check |
+| Eq. without parentheses | 30 | 60% | check |
+| "Tab." | 15 | 80% | fix |
+| Vertical lines in tables | 15 | 87% | check |
+| Table caption below the table | 13 | 88% | check |
+| Figures first referred to out of order | 12 | 25% | check |
+| \cite after the period | 11 | 55% | check |
+| Several \cite side by side | 8 | 100% | check |
+| geometry / many negative \vspace | 2 / 6 | 100% / 83% | fix / check |
+
+Changed by the measurement: no check on a space before `\cite` (152 papers; `cite.sty` and
+`jacow.cbx` already keep the number from starting a line); heading levels a check, not a fix
+(the editors left most); in Title Case, either case after a hyphen and for short prepositions
+the editors write in lowercase ("with", "into", "during", "all"), numbers and math count as words.
+**Differs from Word's check**, which follows the titlecase library strictly; the one paper spec
+should settle which.
 
 **In the guide itself** (for the JACoW_Templates issues):
 
@@ -327,6 +353,7 @@ As they were put:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-18 | Step 3 implemented and measured on 300 IPAC'26 papers |
 | 0.1 | 2026-11-18 | The italic µ and a too-narrow `thebibliography` label stay fixes |
 | 0.1 | 2026-11-17 | Measured on IPAC'26 papers: confirmed findings, noise removed, open questions |
 | 0.1 | 2026-11-17 | Steps 1 and 2 of the source checks on the local branches |
