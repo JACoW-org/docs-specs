@@ -230,8 +230,8 @@ Changed by the measurement: no check on a space before `\cite` (152 papers; `cit
 `jacow.cbx` already keep the number from starting a line); heading levels a check, not a fix
 (the editors left most); in Title Case, either case after a hyphen and for short prepositions
 the editors write in lowercase ("with", "into", "during", "all"), numbers and math count as words.
-**Differs from Word's check**, which follows the titlecase library strictly; the one paper spec
-should settle which.
+Decided 2026-11-18: Word's check follows the same rule (`word/page.py` `not_title_case`), so
+one rule covers both.
 
 **In the guide itself** (for the JACoW_Templates issues):
 
@@ -353,6 +353,7 @@ As they were put:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-18 | One Title Case rule for Word and LaTeX |
 | 0.1 | 2026-11-18 | Step 3 implemented and measured on 300 IPAC'26 papers |
 | 0.1 | 2026-11-18 | The italic µ and a too-narrow `thebibliography` label stay fixes |
 | 0.1 | 2026-11-17 | Measured on IPAC'26 papers: confirmed findings, noise removed, open questions |
