@@ -714,9 +714,17 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
 
 **The plan for phase D (proposed 2026-11-19).** Turn the compile on as a report, not a gate:
 
-1. **When.** On the latest revision only, after the lint, and only when the lint found no
-   missing files. With missing files, the report lists those and says the paper wasn't compiled.
-   A set of files already compiled isn't compiled again (a hash of the files).
+1. **When.** Only after the lint has found no missing files. With missing files, the report lists
+   those and says the paper wasn't compiled. A set of files already compiled isn't compiled again
+   (a hash of the files).
+   - **Revisions from Indico: always.** The worker compiles the new revision in the same job as
+     the other checks, and the compile's findings go into the one report comment. Nobody waits
+     for this report, so the compile's 10 to 40 s don't matter.
+   - **The web page: on demand.** The report shows the other checks as soon as they are done.
+     Below the things to fix and to check comes a "Does it compile" part with a button to compile.
+     It is enabled only when every file the `.tex` uses was chosen, figures included. The
+     compile's findings are shown in that part when the compile is done, and not counted in the
+     summary at the top.
 2. **How.** As in the pilot: the class from `JACoW_Templates` at the commit the Indico plugin
    bundles, the engine from the magic comment (LuaLaTeX by default), one run in draft mode
    without `-halt-on-error`, Biber when the paper uses `biblatex`, the local `jacow-events.bib`
@@ -734,8 +742,9 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
    be is decided after a conference's measurement (see [Open questions](#open-questions)).
 5. **Where.** A container next to `catscan-latex` with the pilot's image (3.7 GB), one or two
    compiles at a time. For a conference of 1 500 papers that is a few CPU-hours.
-6. **Figures.** Unlike the lint (D2: figures by name only), the compile needs the figures, so
-   the worker downloads all of a revision's files for it.
+6. **Figures.** Unlike the lint (D2: figures by name only), the compile needs the figures
+   themselves. For Indico, the worker downloads all of a revision's files. On the web page, the
+   figures the author chose are uploaded only when they press the button.
 
 **Before it is turned on:**
 
