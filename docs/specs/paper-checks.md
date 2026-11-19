@@ -620,7 +620,7 @@ milliseconds.
 |---|---|---|---|
 | 0. Lint | Read the source: the file checks of [Page, layout and files](#page-layout-and-files); figure formats the engine reads (no `.eps` with pdfLaTeX); the text is UTF-8 (checked by the worker, which reads the files) | The most common reasons an upload doesn't compile at the editor: a missing figure or `.bib`, a typo in a file name, a package that only exists on the author's machine | milliseconds, in the checker |
 | 1. The author's PDF | Is there one, does its first page carry the title, page count, page size, fonts; the PDF's producer tells which engine made it | Wrong PDF uploaded, layout problems | under a second, no TeX |
-| 2. Compile | In a sandbox: one engine run with `-halt-on-error -interaction=nonstopmode -draftmode` (no PDF written), Biber only when the paper uses `biblatex`, no shell escape, no network, read-only files, time and memory limits | Errors only a compile shows: undefined commands, package clashes, a `.bib` that Biber can't read | about 5 to 30 s per paper |
+| 2. Compile | In a sandbox: one engine run with `-interaction=nonstopmode -draftmode` (no PDF written, every error counted), Biber only when the paper uses `biblatex`, restricted shell escape (EPS figures), no network, time and memory limits | Errors only a compile shows: undefined commands, package clashes, a `.bib` that Biber can't read, characters the font lacks, damaged figures | 7 to 10 s per paper in the pilot, 43 s at most |
 
 **Keeping layer 2 lean:**
 
@@ -695,8 +695,55 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
   - **A damaged PDF figure (1).** It is the same file as in the author's revision.
   - **The pilot (2):** Greek fonts missing from the image, and a `.tikz` file the download
     missed.
-- **Next.** Decide whether to turn the check on (D4), and what a failed compile means (see
-  [Open questions](#open-questions)).
+- **What the editors did with the authors' errors.** Leaving out the missing files, which the lint
+  finds, these are the errors only a compile shows, in papers with an editor's revision:
+
+  | Error in the author's first revision | Fixed by the editors | Left |
+  |---|---|---|
+  | biblatex errors | 6 of 7 | 1 |
+  | Misplaced `&`, missing `$`, not allowed in LR mode | 5 of 5 | 0 |
+  | Option clashes | 4 of 5 | 1 |
+  | Font errors | 3 of 4 | 1 |
+  | Undefined commands | 3 of 5 | 2 |
+  | Characters the font lacks | 5 of 10 | 5 |
+  | A damaged PDF figure | 0 of 1 | 1 |
+
+  The editors fix most of them by hand, and each takes a compile, the log and the line. About one
+  LaTeX paper in ten has such an error. Characters the font lacks are the exception: the editors
+  leave half of them, so they may reach the proceedings.
+
+**The plan for phase D (proposed 2026-11-19).** Turn the compile on as a report, not a gate:
+
+1. **When.** On the latest revision only, after the lint, and only when the lint found no
+   missing files. With missing files, the report lists those and says the paper wasn't compiled.
+   A set of files already compiled isn't compiled again (a hash of the files).
+2. **How.** As in the pilot: the class from `JACoW_Templates` at the commit the Indico plugin
+   bundles, the engine from the magic comment (LuaLaTeX by default), one run in draft mode
+   without `-halt-on-error`, Biber when the paper uses `biblatex`, the local `jacow-events.bib`
+   for the web copy. No network, restricted shell escape, 2 GB, one CPU, 120 s.
+3. **What it reports.**
+   - **The compile stopped:** a fix, with the error, its file and its line, and that no PDF
+     could be made.
+   - **Errors it recovered from:** a fix for the first error, with its file and line ("Line 74:
+     Undefined control sequence"), and how many more errors there are. The PDF may differ from
+     what the author intended.
+   - **Characters the font lacks:** a finding of its own, listing the characters and their lines.
+   - **Our side:** the report says the paper "didn't compile with Cat Scan". It doesn't say the
+     paper is broken, since a missing package or a wrong engine can be ours.
+4. **Not a gate.** A paper with compile errors isn't held back from editing. Whether it should
+   be is decided after a conference's measurement (see [Open questions](#open-questions)).
+5. **Where.** A container next to `catscan-latex` with the pilot's image (3.7 GB), one or two
+   compiles at a time. For a conference of 1 500 papers that is a few CPU-hours.
+6. **Figures.** Unlike the lint (D2: figures by name only), the compile needs the figures, so
+   the worker downloads all of a revision's files for it.
+
+**Before it is turned on:**
+
+- Check the characters the font lacks against the published PDFs of a few editors' revisions, to
+  confirm the PDFs lack them.
+- Add the Greek fonts (`cbfonts`) to the image.
+- Measure on staging, as for the other checks: the share of reports with a compile finding, and
+  which of them the editors fix.
 
 #### Phases and decisions
 
@@ -705,7 +752,7 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
 | A | Layer 0 lint and the `.bib` checks: the worker sends all of a revision's files, the checker reads them | D1, D2 | on the local branches |
 | B | The LaTeX source checks (overrides, abstract, headings, figures, tables, citations, `thebibliography`), in three steps: patterns with few false alarms; the `thebibliography` checks; the rest as checks first | A | on the local branches, measured |
 | C | Checks on the author's PDF (layer 1), for LaTeX and Word | D3 | on hold |
-| D | A compile pilot (layer 2) on staging, on the latest revision only, measured on a past conference's papers before it is turned on | D4 | pilot run on IPAC'26, with figures; decision to come |
+| D | The compile (layer 2): a pilot measured on a past conference's papers, then a report on the latest revision (see [the plan](#does-it-compile)) | D4 | pilot run on IPAC'26; plan proposed |
 
 Taken 2026-11-17:
 
@@ -715,7 +762,8 @@ Taken 2026-11-17:
   text, figures by name only, never downloaded); the web page takes several files for a LaTeX
   paper (a Word paper stays one `.docx`).
 - **D3. Reading the author's PDF:** on hold.
-- **D4. Compiling at all:** wait until the lint (layer 0) has been tried.
+- **D4. Compiling at all:** wait until the lint (layer 0) has been tried. The pilot has run
+  (2026-11-19); turning the compile on as proposed in the plan is to be decided.
 
 ## External services and personal data
 
@@ -748,9 +796,12 @@ Taken 2026-11-17:
   formatted correctly in another style and fonts not embedded are report only; fonts embedded is
   a check on the PDF.
 - **Which engine.** The template asks for LuaLaTeX; the class supports all three. Does the
-  compile check use the engine the PDF's producer shows, or always one?
+  compile check use the engine the PDF's producer shows, or always one? Proposed: the engine the
+  magic comment names, LuaLaTeX by default, as in the pilot. One paper in the pilot needed
+  pdfLaTeX and didn't say so.
 - **Severity of a failed compile.** Is a paper that doesn't compile from its upload held back from
-  editing, or reported as a fix?
+  editing, or reported as a fix? Proposed: reported as a fix, not held back, until a conference
+  has been measured (see [the plan](#does-it-compile)).
 - **Journal abbreviations.** Is a short list of common journals enough, or should Cat Scan use the
   ISO 4 word list (LTWA) that the guide links?
 - **Personal data.** Sentry is set to send personal data and Mixpanel tracks file names in
@@ -763,7 +814,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.2 | 2026-11-19 | The compile pilot on IPAC'26, with the real figures: results, and errors that don't stop the compile reported as findings |
+| 0.2 | 2026-11-19 | The compile pilot on IPAC'26, with the real figures: results, what the editors did with the errors, and the plan for phase D |
 | 0.2 | 2026-11-19 | A LaTeX paper scanned without its `.bib` or figures: the upload page and the report say what isn't checked |
 | 0.2 | 2026-11-19 | One paper spec: the LaTeX plan merged in, each rule with its Word and LaTeX check; findings, measurements and the guides' problems in one place |
 | 0.2 | 2026-11-19 | Non-JACoW styles, other-style formatting and fonts embedded are report only |
