@@ -682,9 +682,15 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
   - **`minted` (1):** it needs shell escape, which the compile doesn't allow.
 - **The editors' errors (the control).** 22 of the 24 are in the paper or its upload in Indico,
   not in the pilot:
-  - **Characters the font lacks (11).** Examples are 𝜎, 𝛥, ⟨, ✓, a narrow space (U+202F) and a
-    combining overbar. The class sets `\tracinglostchars=3`, which makes them errors, and LaTeX
-    leaves the character out. The published PDFs may lack them; not yet checked against the PDFs.
+  - **Characters the font lacks (11; 13 revisions have them, 2 with other errors too).**
+    Examples are 𝜎, 𝛥, ⟨, ✓, a narrow space (U+202F) and a combining overbar. The class sets
+    `\tracinglostchars=3`, which makes them errors, and LaTeX leaves the character out. Most of
+    them aren't typed in: a Greek letter in an upright font (`$Z_0=120\mathrm{\pi}$`,
+    `{\rm \sigma_z}`) prints with pdfLaTeX but asks LuaLaTeX's text font (TeX Gyre Termes) for a
+    math letter it doesn't have. Checked against the PDF in each editors' revision: the 5 the
+    editors compiled with LuaTeX lack the characters (MOP1098's ⟨ is in its `.tex` twice and in
+    its PDF never; TUP7720's 14 narrow spaces are all gone); the 8 they compiled with pdfTeX
+    don't. The finding names the engine and this cause.
   - **Figures missing from the revision in Indico (5).** The editors must have had them locally.
   - **A file named differently (1).** The `.tex` uses `THP4307_13MHz_Circuit_Diagram_V2.jpg`, but
     the uploaded file has spaces instead of underscores.
@@ -694,7 +700,18 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
     doesn't name.
   - **A damaged PDF figure (1).** It is the same file as in the author's revision.
   - **The pilot (2):** Greek fonts missing from the image, and a `.tikz` file the download
-    missed.
+    missed. Both are closed: TUV2601 and MOO1T01 compile.
+- **Which engine made the PDFs.** The producer of the PDF in each revision:
+
+  | PDFs | pdfTeX | LuaTeX | Other |
+  |---|---|---|---|
+  | Authors' | 279 | 56 | 5 |
+  | Editors' | 60 | 190 | 3 |
+
+  215 authors' sources ask for LuaLaTeX in their magic comment, but their PDF comes from pdfTeX:
+  most likely Overleaf, which ignores the comment and compiles with pdfLaTeX unless told
+  otherwise. The editors mostly follow the comment. So the authors mostly don't see what LuaLaTeX
+  does to their paper, and the editors do.
 - **What the editors did with the authors' errors.** Leaving out the missing files, which the lint
   finds, these are the errors only a compile shows, in papers with an editor's revision:
 
@@ -758,8 +775,9 @@ a report, not a gate:
 
 **Before it is turned on:**
 
-- Check the characters the font lacks against the published PDFs of a few editors' revisions, to
-  confirm the PDFs lack them.
+- ~~Check the characters the font lacks against the published PDFs of a few editors' revisions, to
+  confirm the PDFs lack them.~~ Done: the PDFs the editors made with LuaTeX lack them (see the
+  pilot).
 - ~~Add the Greek fonts to the image.~~ Done: TUV2601 compiles.
 - Measure on staging, as for the other checks: the share of reports with a compile finding, and
   which of them the editors fix.
@@ -817,8 +835,11 @@ Taken 2026-11-17:
   a check on the PDF.
 - **Which engine.** The template asks for LuaLaTeX; the class supports all three. Does the
   compile check use the engine the PDF's producer shows, or always one? Proposed: the engine the
-  magic comment names, LuaLaTeX by default, as in the pilot. One paper in the pilot needed
-  pdfLaTeX and didn't say so.
+  magic comment names, LuaLaTeX by default, as in the pilot, because that is what the editors
+  compile with (190 of 253 editors' PDFs). Most authors compile with pdfLaTeX (279 of 340), so
+  the findings say which engine they come from ("With LuaLaTeX, …"). One paper in the pilot
+  needed pdfLaTeX and didn't say so. Should the template or the guide tell Overleaf users to set
+  the compiler to LuaLaTeX?
 - **Severity of a failed compile.** Is a paper that doesn't compile from its upload held back from
   editing, or reported as a fix? Proposed: reported as a fix, not held back, until a conference
   has been measured (see [the plan](#does-it-compile)).
@@ -834,6 +855,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-19 | The compile pilot: the missing characters checked against the editors' PDFs, and which engines authors and editors use |
 | 0.2 | 2026-11-19 | The compile on staging: for every Indico revision, and on the web page in two steps, the quick compile and then the PDF |
 | 0.2 | 2026-11-19 | The compile pilot on IPAC'26, with the real figures: results, what the editors did with the errors, and the plan for phase D |
 | 0.2 | 2026-11-19 | A LaTeX paper scanned without its `.bib` or figures: the upload page and the report say what isn't checked |
