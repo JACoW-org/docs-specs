@@ -161,7 +161,11 @@ those with findings first; and the Indico comment carries the list itself. Each 
 report also shows the style guide's rules for it, in plain sentences written from the guides of
 February 2026. The LaTeX report has the same form, with its own parts: Page and layout, Title and
 headings, Abstract, Text and units, Figures, Tables, Files (when the files were checked) and
-References.
+References. When a LaTeX paper is scanned without some of the files its `.tex`
+uses, the upload page names them before the scan (the `.bib` files, figures and other `.tex`
+files, figures also under the paper code), and the report marks what couldn't be checked: Files
+when only the `.tex` came, References when a `.bib` is missing, with a verdict that says so rather
+than "Nothing to fix" (2026-11-19).
 
 Each finding has a **message**, the same wherever the same problem is, and a **detail**, what it
 is about (the URL, the start of a caption); the report and the Indico comment give a message once,
@@ -706,6 +710,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-19 | A LaTeX paper scanned without its `.bib` or figures: the upload page and the report say what isn't checked |
 | 0.2 | 2026-11-19 | One paper spec: the LaTeX plan merged in, each rule with its Word and LaTeX check; findings, measurements and the guides' problems in one place |
 | 0.2 | 2026-11-19 | Non-JACoW styles, other-style formatting and fonts embedded are report only |
 | 0.1 | 2026-11-18 | Measured on 300 IPAC'26 Word papers: what the editors fix, three defects fixed, DOI checks kept |
