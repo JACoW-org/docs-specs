@@ -712,19 +712,25 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
   LaTeX paper in ten has such an error. Characters the font lacks are the exception: the editors
   leave half of them, so they may reach the proceedings.
 
-**The plan for phase D (proposed 2026-11-19).** Turn the compile on as a report, not a gate:
+**The plan for phase D (proposed 2026-11-19; on staging since 2026-11-19).** Turn the compile on as
+a report, not a gate:
 
 1. **When.** Only after the lint has found no missing files. With missing files, the report lists
    those and says the paper wasn't compiled. A set of files already compiled isn't compiled again
-   (a hash of the files).
+   (a hash of the files; not built yet).
    - **Revisions from Indico: always.** The worker compiles the new revision in the same job as
      the other checks, and the compile's findings go into the one report comment. Nobody waits
      for this report, so the compile's 10 to 40 s don't matter.
-   - **The web page: on demand.** The report shows the other checks as soon as they are done.
-     Below the things to fix and to check comes a "Does it compile" part with a button to compile.
-     It is enabled only when every file the `.tex` uses was chosen, figures included. The
-     compile's findings are shown in that part when the compile is done, and not counted in the
-     summary at the top.
+   - **The web page: on demand, in two steps.** The report shows the other checks as soon as they
+     are done. Below the things to fix and to check comes a "Does it compile" part with a button,
+     "Compile the paper", enabled only when every file the `.tex` uses was chosen, figures
+     included. It runs the quick compile (draft mode, a few seconds), and its findings are shown in
+     that part, not counted in the summary at the top. When LaTeX got to the end, the result offers
+     "Compile the PDF": the paper is compiled in full, as the editors would (LaTeX, Biber, LaTeX
+     twice, so that references and cross-references are resolved; 10 to 20 s), and the button
+     becomes "Download the PDF". The page says the PDF was made by Cat Scan and isn't the editors'
+     version. Cat Scan keeps it for half an hour under an address no one can guess, then deletes
+     it, like the uploads.
 2. **How.** As in the pilot: the class from `JACoW_Templates` at the commit the Indico plugin
    bundles, the engine from the magic comment (LuaLaTeX by default), one run in draft mode
    without `-halt-on-error`, Biber when the paper uses `biblatex`, the local `jacow-events.bib`
@@ -740,8 +746,12 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
      paper is broken, since a missing package or a wrong engine can be ours.
 4. **Not a gate.** A paper with compile errors isn't held back from editing. Whether it should
    be is decided after a conference's measurement (see [Open questions](#open-questions)).
-5. **Where.** A container next to `catscan-latex` with the pilot's image (3.7 GB), one or two
-   compiles at a time. For a conference of 1 500 papers that is a few CPU-hours.
+5. **Where.** A container of its own (`catscan-latex`'s `compile/`, a TeX Live image of 4 GB with
+   the class, `jacow-events.bib` and the Greek fonts), one compile at a time. It has no network
+   at all, a read-only file system but for its own folder, no capabilities and no secrets. It takes
+   the papers from a folder it shares with Cat Scan, which hands them over one by one: LuaTeX's
+   Lua can read any file in the container, so no other paper may be there. For a conference of
+   1 500 papers that is a few CPU-hours.
 6. **Figures.** Unlike the lint (D2: figures by name only), the compile needs the figures
    themselves. For Indico, the worker downloads all of a revision's files. On the web page, the
    figures the author chose are uploaded only when they press the button.
@@ -750,7 +760,7 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
 
 - Check the characters the font lacks against the published PDFs of a few editors' revisions, to
   confirm the PDFs lack them.
-- Add the Greek fonts (`cbfonts`) to the image.
+- ~~Add the Greek fonts to the image.~~ Done: TUV2601 compiles.
 - Measure on staging, as for the other checks: the share of reports with a compile finding, and
   which of them the editors fix.
 
@@ -761,7 +771,7 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
 | A | Layer 0 lint and the `.bib` checks: the worker sends all of a revision's files, the checker reads them | D1, D2 | on the local branches |
 | B | The LaTeX source checks (overrides, abstract, headings, figures, tables, citations, `thebibliography`), in three steps: patterns with few false alarms; the `thebibliography` checks; the rest as checks first | A | on the local branches, measured |
 | C | Checks on the author's PDF (layer 1), for LaTeX and Word | D3 | on hold |
-| D | The compile (layer 2): a pilot measured on a past conference's papers, then a report on the latest revision (see [the plan](#does-it-compile)) | D4 | pilot run on IPAC'26; plan proposed |
+| D | The compile (layer 2): a pilot measured on a past conference's papers, then a report on the latest revision (see [the plan](#does-it-compile)) | D4 | pilot run on IPAC'26; on staging |
 
 Taken 2026-11-17:
 
@@ -772,7 +782,8 @@ Taken 2026-11-17:
   paper (a Word paper stays one `.docx`).
 - **D3. Reading the author's PDF:** on hold.
 - **D4. Compiling at all:** wait until the lint (layer 0) has been tried. The pilot has run
-  (2026-11-19); turning the compile on as proposed in the plan is to be decided.
+  (2026-11-19), and the compile runs on staging as the plan proposes (2026-11-19). Turning it on in
+  production is to be decided after the checks listed under the plan.
 
 ## External services and personal data
 
@@ -823,6 +834,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-19 | The compile on staging: for every Indico revision, and on the web page in two steps, the quick compile and then the PDF |
 | 0.2 | 2026-11-19 | The compile pilot on IPAC'26, with the real figures: results, what the editors did with the errors, and the plan for phase D |
 | 0.2 | 2026-11-19 | A LaTeX paper scanned without its `.bib` or figures: the upload page and the report say what isn't checked |
 | 0.2 | 2026-11-19 | One paper spec: the LaTeX plan merged in, each rule with its Word and LaTeX check; findings, measurements and the guides' problems in one place |
