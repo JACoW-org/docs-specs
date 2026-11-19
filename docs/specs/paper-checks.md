@@ -304,6 +304,58 @@ subsection and find the guide itself off in places: two section headings with 6 
 example DOIs (`…-PAPERID`) linked to shorter DOIs, and reference [8] linked to a file on an
 editor's computer (`file:///C:\Users\…`). The template's reference [2] has the same short link.
 
+### Measured on 300 IPAC'26 Word papers
+
+Measured on 2026-11-18. The papers were downloaded with `catscan-latex/tools/fetch_papers.py --kind word`
+and checked with `catscan-checker/packages/catscan/word/samples.py`, offline: without the Indico
+and refdb comparisons. Of the 300 papers, 299 have both the author's first revision and the
+editors' revision, 591 revisions in all. "Fixed" is the share of papers with the finding in the
+author's revision that no longer have it after editing. Unlike the LaTeX measurement
+([LaTeX paper checks](latex-checks.md)), it counts papers, not findings, because a formatting
+finding's values change as the editors work on a paragraph.
+
+| Check | Papers | Fixed | Result |
+|---|---|---|---|
+| Reference number not followed by a tab | 108 | 79% | fix |
+| Body text indent | 108 | 63% | fix |
+| Figure caption spacing | 97 | 75% | check |
+| DOI without a link | 80 | 81% | fix |
+| Subsection heading not in Title Case | 72 | 76% | check |
+| Table caption not in Title Case | 62 | 73% | fix |
+| URL or other text with a link | 61 / 49 | 75% / 65% | fix |
+| URL / DOI not in Liberation Mono | 50 / 41 | 78% / 93% | fix |
+| Figure / table not cited | 44 / 31 | 86% / 87% | fix |
+| Title not in uppercase | 41 | 83% | fix |
+| DOI or URL sharing formatting with the text before it | 39 | 97% | fix |
+| Figure caption without a colon | 36 | 81% | fix |
+| DOI linked to a different DOI | 30 | 73% | fix |
+| References not cited / out of order | 25 / 20 | 80% / 85% | fix |
+| Tables numbered out of order | 13 | 92% | fix |
+| No JACoW styles | 16 | 69% | fix |
+| Figures wrapped rather than in line | 31 | 45% | check |
+| Fonts not embedded | 17 | 35% | fix |
+| Formatted correctly in another style (references / figures) | 49 / 37 | 43% / 35% | check |
+| Paragraphs in a non-JACoW style | 145 | 19% | check |
+
+What the measurement shows:
+
+- **Confirmed.** The reference, citation, caption and DOI checks find what the editors correct:
+  they fix 73–97% of these findings.
+- **Missed by the editors.** Editors don't add DOI links or fonts later, in the PDF (confirmed
+  2026-11-18). So the DOI findings left in the editors' revisions are real errors: 83 DOIs without
+  a link and 62 not in Liberation Mono. Another 25 links written as `doi:10.…`, which most browsers
+  can't open, first appear in the editors' revisions. The DOI checks stay fixes.
+- **Mostly left by the editors.** A paragraph in a non-JACoW style (19% fixed) and text formatted
+  correctly in another style (35–43%) are warnings, and editors mostly leave them. "Fonts not
+  embedded" (35%) may be done when the PDF is made. All three are open questions.
+- **Defects found and fixed** (`catscan-checker` `4ef9573`):
+  - one paper stopped the checker with an indent written as 202.00000000000003 twips; such values
+    are now rounded;
+  - in 63 papers, a missing indent was worded "None";
+  - a caption whose bold was switched off explicitly was told "not bold … should be not bold".
+- **Not checked.** Four revisions had tracked changes, which Cat Scan refuses. One file wasn't a
+  .docx, and two LaTeX papers came with a .docx that was a cover letter or a list of sources.
+
 ### The report
 
 Cat Scan's report was a set of tables of its checks, by section, with a score that has no pass
@@ -426,6 +478,10 @@ From the records, which Cat Scan doesn't use yet:
   from it has two errors until its sample references are replaced; the guide's [13], [14] and
   [25] link URLs and its [8] links a DOI to a file on an editor's computer (JACoW_Templates
   issues #15, #17, #18 and #21).
+- **Checks the editors mostly leave.** In 300 IPAC'26 Word papers, editors fixed only 19% of
+  the paragraphs in non-JACoW styles, 35–43% of the text formatted correctly in another style,
+  and 35% of the papers with fonts not embedded. Should these warnings stay in the author's
+  list? And is embedding fonts a check on the `.docx`, or on the PDF?
 - **For the JUStG.** The Word guide's gap between the columns (5.3 mm, against 5.08 mm in the
   template and 5 mm in the LaTeX class); the minimum font size in figures (6 pt in the LaTeX
   guide, none in the Word guide).
@@ -436,6 +492,7 @@ From the records, which Cat Scan doesn't use yet:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.1 | 2026-11-18 | Measured on 300 IPAC'26 Word papers: what the editors fix, three defects fixed, DOI checks kept |
 | 0.1 | 2026-11-17 | Papers checked on the web page compared with the contribution their file names |
 | 0.1 | 2026-11-17 | The paper in Indico: the file's contribution and template, ORCID and ROR (proposed check 4) |
 | 0.1 | 2026-11-17 | The wording of findings and of the style guide texts; one message for the same problem |
