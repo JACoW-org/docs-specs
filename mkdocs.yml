@@ -61,6 +61,5 @@ nav:
     - Reference exports: specs/reference-exports.md
     - Landing page metadata: specs/landing-metadata.md
     - Paper checks: specs/paper-checks.md
-    - LaTeX paper checks (plan): specs/latex-checks.md
   - Schemas: schema/index.md
   - Glossary: glossary.md
