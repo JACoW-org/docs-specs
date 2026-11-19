@@ -648,40 +648,55 @@ way round. Overleaf has no API for this.
 **The pilot (D4), 2026-11-19.** Every revision of the 300 IPAC'26 LaTeX papers (596 revisions),
 compiled with `catscan-latex/tools/compile_samples.py` on staging:
 
-- **Setup.** TeX Live 2026 medium with the packages the papers load (a 3.7 GB image). The class
-  is fetched from the `JACoW_Templates` repository (v3.01, the commit the Indico plugin bundles):
-  `jacow` isn't in TeX Live. The engine is the one the paper's magic comment names (LuaLaTeX by
-  default). No network, 2 GB, one CPU, 120 s. Restricted shell escape only, so EPS figures are
-  converted. Figures not downloaded yet are blank stand-ins.
-- **No `-halt-on-error`.** In non-stop mode LaTeX reports an error and carries on to the end. Only
-  6 of the 159 revisions with errors stopped. The rest would still give a PDF, possibly with
+- **Setup.**
+  - **TeX:** TeX Live 2026 medium with the packages the papers load (a 3.7 GB image).
+  - **Class:** fetched from the `JACoW_Templates` repository, since `jacow` isn't in TeX Live.
+    It is v3.01, the commit the Indico plugin bundles.
+  - **Engine:** the one the paper's magic comment names, LuaLaTeX by default.
+  - **Limits:** no network, 2 GB of memory, one CPU and 120 s.
+  - **Shell escape:** restricted only, enough to convert EPS figures.
+  - **Files:** all of the revision's files from Indico, figures included.
+- **Editors' `.bib` from the web.** Some editors' revisions load `jacow-events.bib` from GitHub.
+  Without a network, the compile uses a local copy.
+- **No `-halt-on-error`.** In non-stop mode, LaTeX reports an error and carries on to the end.
+  Only 9 of the 140 revisions with errors stopped. The rest would still give a PDF, possibly with
   something missing. A check should count those that stop as failures and report the other
   errors as findings.
-- **Time:** median 7.7 s for an author's revision and 14.4 s for an editor's, 24 s at most, no
-  timeouts; the whole set took 19 minutes with six compiles at a time.
+- **Time:** median 7.2 s for an author's revision and 10.4 s for an editor's, 43 s at most, no
+  timeouts. The whole set took 22 minutes with four compiles at a time.
 
-| Revisions | Compiled without errors | With errors |
-|---|---|---|
-| Authors' first | 228 of 343 | 115 |
-| Editors' | 229 of 253 | 24 |
+| Revisions | Compiled without errors | With errors | Stopped |
+|---|---|---|---|
+| Authors' first | 227 of 343 | 116 | 7 |
+| Editors' | 229 of 253 | 24 | 2 |
 
-- **The authors' errors:** 40 are files that weren't uploaded or are named differently (found by
-  the lint and the upload page), 17 missing characters, 7 undefined commands, 6 option clashes, 4
-  biblatex errors, and a few misplaced `&` and missing `$`.
-- **The editors' errors (the control):**
+- **The authors' errors:**
+  - **Files (40):** files that weren't uploaded or are named differently, often figures in a
+    folder (`figures/…`). The lint and the upload page find these.
+  - **Characters the font lacks:** 17.
+  - **LaTeX errors:** 7 undefined commands, 6 option clashes and a few misplaced `&` and missing
+    `$`.
+  - **Bibliography:** 8 biblatex errors.
+  - **Damaged PDF figures (2):** LuaLaTeX can't read them, while pdfLaTeX repairs them with a
+    warning.
+  - **`minted` (1):** it needs shell escape, which the compile doesn't allow.
+- **The editors' errors (the control).** 22 of the 24 are in the paper or its upload in Indico,
+  not in the pilot:
   - **Characters the font lacks (11).** Examples are 𝜎, 𝛥, ⟨, ✓, a narrow space (U+202F) and a
     combining overbar. The class sets `\tracinglostchars=3`, which makes them errors, and LaTeX
     leaves the character out. The published PDFs may lack them; not yet checked against the PDFs.
-  - **Real package clashes (3):** newtxmath and `\arrowvert`, amssymb and `\eth`, algorithm2e and
+  - **Figures missing from the revision in Indico (5).** The editors must have had them locally.
+  - **A file named differently (1).** The `.tex` uses `THP4307_13MHz_Circuit_Diagram_V2.jpg`, but
+    the uploaded file has spaces instead of underscores.
+  - **Package clashes (3):** newtxmath and `\arrowvert`, amssymb and `\eth`, algorithm2e and
     `\algorithm`.
   - **`\DeclareUnicodeCharacter` under LuaLaTeX (1).** It only exists in pdfLaTeX, which the paper
     doesn't name.
-  - **Figures or a `.tikz` not downloaded yet (6).**
-  - **Probably the pilot (2):** Greek fonts missing from the image, and a "Division by 0" scaling a
-    stand-in.
-- **Editors' `.bib` from the web.** Some editors' revisions load `jacow-events.bib` from GitHub.
-  Without a network the compile uses a local copy.
-- **Next.** Re-run with the real figures, then decide whether to turn the check on (D4).
+  - **A damaged PDF figure (1).** It is the same file as in the author's revision.
+  - **The pilot (2):** Greek fonts missing from the image, and a `.tikz` file the download
+    missed.
+- **Next.** Decide whether to turn the check on (D4), and what a failed compile means (see
+  [Open questions](#open-questions)).
 
 #### Phases and decisions
 
@@ -690,7 +705,7 @@ compiled with `catscan-latex/tools/compile_samples.py` on staging:
 | A | Layer 0 lint and the `.bib` checks: the worker sends all of a revision's files, the checker reads them | D1, D2 | on the local branches |
 | B | The LaTeX source checks (overrides, abstract, headings, figures, tables, citations, `thebibliography`), in three steps: patterns with few false alarms; the `thebibliography` checks; the rest as checks first | A | on the local branches, measured |
 | C | Checks on the author's PDF (layer 1), for LaTeX and Word | D3 | on hold |
-| D | A compile pilot (layer 2) on staging, on the latest revision only, measured on a past conference's papers before it is turned on | D4 | pilot run on IPAC'26, re-run with figures to come |
+| D | A compile pilot (layer 2) on staging, on the latest revision only, measured on a past conference's papers before it is turned on | D4 | pilot run on IPAC'26, with figures; decision to come |
 
 Taken 2026-11-17:
 
@@ -748,7 +763,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.2 | 2026-11-19 | The compile pilot on IPAC'26: results, and errors that don't stop the compile reported as findings |
+| 0.2 | 2026-11-19 | The compile pilot on IPAC'26, with the real figures: results, and errors that don't stop the compile reported as findings |
 | 0.2 | 2026-11-19 | A LaTeX paper scanned without its `.bib` or figures: the upload page and the report say what isn't checked |
 | 0.2 | 2026-11-19 | One paper spec: the LaTeX plan merged in, each rule with its Word and LaTeX check; findings, measurements and the guides' problems in one place |
 | 0.2 | 2026-11-19 | Non-JACoW styles, other-style formatting and fonts embedded are report only |
