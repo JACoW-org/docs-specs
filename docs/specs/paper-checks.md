@@ -854,6 +854,23 @@ Taken 2026-11-17:
 | Sentry | Error reports from the worker, finder and notifications | Configured to send personal data (`send_default_pii`) |
 | Mixpanel | Usage tracking in the web page | Sends file names, scores and errors; off in staging |
 
+**How long Cat Scan keeps what it gets** (as built, 2026-11-20; in production the Spaces bucket
+`catstore` is the store, in staging a folder of the gateway's):
+
+| What | Kept | How |
+|---|---|---|
+| A Word upload (`.docx`) | Until it is scanned, seconds | The Word check deletes it after reading it. One never scanned is deleted by the cleanup: in production after 5 minutes, when the cleanup function runs (its schedule is set in DigitalOcean); in staging after 30 minutes, checked every 5 |
+| A Word report (`<sha1>.json`) | **No limit** | The cleanup leaves the `.json` files, as the comments in Indico link to them. It has the title, the authors and the text around each finding |
+| A LaTeX paper's files on the web page | Not stored | Sent to the LaTeX checker in the request, read in memory |
+| A LaTeX report on the web page | Not stored | Only in the author's browser |
+| A `.zip` on the web page | Not uploaded | Unpacked in the browser; its files go to the checker, and to the compile when the author asks for it |
+| The files of a compile (web page and Indico) | Seconds, the compile | Moved out of the jobs folder before the compile, in a temporary folder during it, deleted after it and when the service restarts |
+| A compiled PDF (web page) | 30 minutes | Under an address no one can guess, then deleted by the cleanup |
+| An Indico revision's files (worker) | Not stored | Downloaded into memory for the checks and the compile |
+| The report on an Indico revision | As long as Indico keeps it | A comment on the revision, in Indico |
+| Cat Scan's tables (`scan_queue`, `notify_log`, `scan_paper_type_cache`) | No limit | Event, contribution and revision numbers and times; no paper content |
+| Logs | As long as the platform keeps them | Upload names (with the paper code), compile job ids and times |
+
 ## Open questions
 
 - **A4 and US Letter pages.** Cat Scan accepts Word papers on A4 and US Letter pages, with
@@ -886,6 +903,11 @@ Taken 2026-11-17:
   ISO 4 word list (LTWA) that the guide links?
 - **Personal data.** Sentry is set to send personal data and Mixpanel tracks file names in
   production; both are for the planned policy on author data, with the AI policy for Gemini.
+- **How long reports are kept.** The Word reports are kept without a limit (see
+  [How long Cat Scan keeps what it gets](#external-services-and-personal-data)), as the Indico
+  comments link to them, and they hold parts of the paper. Should they expire, for example when
+  the conference's proceedings are published, with the comment saying until when its link works?
+  And how long should logs with paper codes be kept? For the policy on author data.
 
 ## Changes
 
@@ -894,6 +916,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-20 | How long Cat Scan keeps uploads, reports, compiles and logs; an open question on how long reports are kept |
 | 0.2 | 2026-11-20 | The compile's staging run on the pilot's 596 revisions: results, times, many at once; files wrongly missing fixed; `.zip` files flattened everywhere, on the web page too |
 | 0.2 | 2026-11-19 | The compile pilot: the missing characters checked against the editors' PDFs, and which engines authors and editors use |
 | 0.2 | 2026-11-19 | The compile on staging: for every Indico revision, and on the web page in two steps, the quick compile and then the PDF |
