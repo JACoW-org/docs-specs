@@ -145,7 +145,10 @@ PDF and Source Files (`tex`, `doc`, `docx`, `odt`), both named `{code}`, and "Su
 (any extension, several, named `{code}_*`), which take the `.bib` files and figures (mostly SVG,
 PNG, PDF and JPG). So a figure uploaded as `MOPA001_fig1.png` must be used under that name in the
 `.tex`. IPAC'26 also had a "BibTeX file only for LaTeX papers" type. Indico's download has a folder
-per file type, which the editors flatten. Staging has production's file types since 2026-11-17.
+per file type (`Source_files/MOPA001.tex`, `Supporting_files/MOPA001_fig1.png`), which the editors
+flatten. Cat Scan flattens every `.zip` the same way, so that only a file's name counts: the
+worker, the compile, and the web page, which unpacks a dropped `.zip` into its files. Staging has
+production's file types since 2026-11-17.
 
 ### Findings and the report
 
@@ -771,7 +774,42 @@ a report, not a gate:
    1 500 papers that is a few CPU-hours.
 6. **Figures.** Unlike the lint (D2: figures by name only), the compile needs the figures
    themselves. For Indico, the worker downloads all of a revision's files. On the web page, the
-   figures the author chose are uploaded only when they press the button.
+   figures the author chose are uploaded only when they press the button. A `.zip` is flattened
+   (see [What the LaTeX class sets](#what-the-latex-class-sets)), and the author's PDF of the paper
+   isn't compiled with it.
+
+**The staging run (2026-11-20).** All 596 revisions of the pilot went through the worker's LaTeX
+comment on staging as an Indico push would (the lint, the missing-files skip, the compile through
+Cat Scan's gateway), with the files from the pilot instead of Indico's and without the checks
+against Indico.
+
+| Revisions | Compiled, no errors | Errors | Stopped | Not compiled: files missing |
+|---|---|---|---|---|
+| Authors' (343) | 227 | 34 | 5 | 77 |
+| Editors' (253) | 231 | 14 | 1 | 7 |
+
+- **Time.** The quick compile took 3.9 s (median), 41 s at most; the whole comment about the same.
+  No timeouts and no errors of the compile service; the 30 MB limit per file was never reached.
+- **Findings.** 39 authors' and 15 editors' revisions have a compile finding: errors (24 and 4),
+  characters the font lacks (17 and 13), Biber (2 and 0).
+- **Skipped wrongly, then fixed.** The first run skipped 22 revisions that compile (in the pilot
+  too), because the lint saw files as missing that weren't:
+  - figures in an uploaded `.zip` (14): the lint had the `.zip`'s name only; the worker now sends
+    it the files in the `.zip`;
+  - `jacow-events.bib`, by name or from GitHub: the editors' (and the compile's) file, no longer
+    asked for; any other `.bib` from the web is a check;
+  - source LaTeX doesn't read: `\begin{comment}`, `\iffalse` and `\if 10` blocks, `\verb`, and the
+    template's sample text after the paper's `\end{document}`;
+  - figure names with spaces or quotes around them (`{ MOP1003_f1.png}`, `{"WEP6087_f1.png"}`).
+
+  After the fixes every revision the pilot compiled is compiled, with the pilot's result. The 84
+  still skipped miss files the paper uses (a figure under another name, `figure3a` for
+  `figure3(a).png`; a `.bib` not uploaded, without which biblatex goes on but the references are
+  missing).
+- **Many at once.** 40 revisions sent 8 at a time all got their comment; the compiles queue at the
+  gateway and run one at a time. From sending to the compile's result took 35 s (median), 138 s at
+  most, well within the worker's 660 s: about 10 papers a minute, so a rush before a deadline
+  delays the comments by minutes.
 
 **Before it is turned on:**
 
@@ -780,7 +818,8 @@ a report, not a gate:
   pilot).
 - ~~Add the Greek fonts to the image.~~ Done: TUV2601 compiles.
 - Measure on staging, as for the other checks: the share of reports with a compile finding, and
-  which of them the editors fix.
+  which of them the editors fix. Done for the pilot's revisions (see the staging run); still to do
+  with authors' uploads on staging.
 
 #### Phases and decisions
 
@@ -855,6 +894,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-20 | The compile's staging run on the pilot's 596 revisions: results, times, many at once; files wrongly missing fixed; `.zip` files flattened everywhere, on the web page too |
 | 0.2 | 2026-11-19 | The compile pilot: the missing characters checked against the editors' PDFs, and which engines authors and editors use |
 | 0.2 | 2026-11-19 | The compile on staging: for every Indico revision, and on the web page in two steps, the quick compile and then the PDF |
 | 0.2 | 2026-11-19 | The compile pilot on IPAC'26, with the real figures: results, what the editors did with the errors, and the plan for phase D |
