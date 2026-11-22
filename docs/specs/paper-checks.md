@@ -324,10 +324,11 @@ or refdb). It needs an external lookup per entry and refdb is parked.
 
 | ID | Rule | Word | LaTeX |
 |---|---|---|---|
-| `title-match` | The title as in Indico | upstream: compared with refdb's copy, ignoring case and spaces (**≠** general rule 8); on the branch, with Indico | — |
-| `authors-match` | The author list as in Indico | upstream: name by name with refdb's copy, initials and surname as a looser match (warning), and only if refdb's conference ID equals the Indico event ID, which it doesn't for papers checked from Indico; on the branch, with Indico | — |
+| `title-match` | The title as in Indico | upstream: compared with refdb's copy, ignoring case and spaces (**≠** general rule 8); on the branch, with Indico | `\title`, notes and `\NoCaseChange` left out, compared as for Word (fix) |
+| `authors-match` | The author list as in Indico | upstream: name by name with refdb's copy, initials and surname as a looser match (warning), and only if refdb's conference ID equals the Indico event ID, which it doesn't for papers checked from Indico; on the branch, with Indico | the names in the `\author` commands, compared as for Word: an author missing or not in Indico (fix), a name matching only without some initials (check) |
+| `authors-order` | The authors in the style guide's order: the primary authors first, then the others in alphabetical order of their surnames | **not checked** | check, with the order expected; Indico gives which authors are primary and their surnames. Not for an author list grouped by affiliation (the header's `Author list`), whose groups have an order of their own |
 | `authors-parse` | Which names in the author paragraphs are authors | only names with initials ("A. B. Name"); **≠** [Paper record](paper-record.md#authors-and-their-names): "Tomasz Wierzbicki" isn't seen as an author. Fixed on the branch (item 10) | — |
-| `indico-code` | The file was generated for the contribution it is uploaded to | fix; check when the paper's title is this contribution's (the paper may only have started from another one's file) | check |
+| `indico-code` | The file was generated for the contribution it is uploaded to | fix; check when the paper's title is this contribution's (the paper may only have started from another one's file) | as for Word |
 | `indico-template` | The file comes from the templates the event serves now | check | check |
 | `indico-orcid` | Each author has an ORCID iD in Indico | check: not required to publish, but it reaches DataCite and INSPIRE | check |
 | `indico-ror` | Each affiliation is linked to ROR (chosen from Indico's list, not typed in) | check, once per affiliation | check |
@@ -342,15 +343,20 @@ it was downloaded; a LaTeX file in the `%%` header Indico writes before `\docume
 code`, `Contribution`, `Template`). ORCID and ROR come from Indico as it is when the paper is
 checked. A file without the metadata gets the ORCID and ROR checks only.
 
-In LaTeX all four are checks, as the LaTeX checker doesn't yet read the title to tell a paper
-started from another contribution's file from one uploaded to the wrong contribution. A paper
+For LaTeX the checks against Indico are in one place, a LaTeX mode of Cat Scan's Word function
+(`word/latex_paper.py`, since 2026-11-22): the worker asks it with the event and contribution the
+revision was uploaded to (behind Cat Scan's internal token), the web page with the `.tex`. It
+reads the title and the `\author` commands, so `indico-code` is a fix or a check as for Word, and
+the worker's comment ends with "Title and authors as in Indico" when they are. The abstract isn't
+compared: the title and the authors are what matter (they go into the DOI record). A paper
 checked on the **web page** is compared too when its file names a contribution on the Indico Cat
 Scan is configured for (never another address taken from a file): the title and authors, the
 template, ORCID and ROR, but not `indico-code`, as nothing was uploaded to a contribution. The
 report names the contribution it compared with, and Indico comes before refdb. Anyone who edits a
 file's metadata can so see a contribution's title, authors, affiliations and whether each author
-has an ORCID iD; all but the last are public in the timetable. A LaTeX paper checked on the web
-page isn't compared yet. A paper generated from the current Word template gets one finding from
+has an ORCID iD; all but the last are public in the timetable. The same holds for a LaTeX paper
+on the web page, compared with the contribution its `%%` header names; its report says which, or
+why it wasn't compared (no contribution in the header, another Indico, no answer from Indico). A paper generated from the current Word template gets one finding from
 the template itself until its sample references are replaced: the template's reference [2] links
 its example DOI to a shorter one.
 
@@ -916,6 +922,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-22 | LaTeX against Indico: the title and authors compared (also on the web page), the authors' order by the style guide, the paper code as for Word |
 | 0.2 | 2026-11-20 | How long Cat Scan keeps uploads, reports, compiles and logs; an open question on how long reports are kept |
 | 0.2 | 2026-11-20 | The compile's staging run on the pilot's 596 revisions: results, times, many at once; files wrongly missing fixed; `.zip` files flattened everywhere, on the web page too |
 | 0.2 | 2026-11-19 | The compile pilot: the missing characters checked against the editors' PDFs, and which engines authors and editors use |
