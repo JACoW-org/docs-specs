@@ -159,179 +159,86 @@ section, where, detail, message}`, with severity *fix* or *check*. The Word chec
 `word/fixes.py`; `catscan-latex` sends them in the same form (decision D1), so the worker and the
 report treat both the same.
 
-The report page opens with a verdict and the **What to fix** list; the sections follow, folded,
-those with findings first; and the Indico comment carries the list itself. Each part of the
-report also shows the style guide's rules for it, in plain sentences written from the guides of
-February 2026. The LaTeX report has the same form, with its own parts: Page and layout, Title and
-headings, Abstract, Text and units, Figures, Tables, Files (when the files were checked) and
-References. When a LaTeX paper is scanned without some of the files its `.tex`
-uses, the upload page names them before the scan (the `.bib` files, figures and other `.tex`
-files, figures also under the paper code), and the report marks what couldn't be checked: Files
-when only the `.tex` came, References when a `.bib` is missing, with a verdict that says so rather
-than "Nothing to fix" (2026-11-19).
+The report page opens with a verdict and the **What to fix** list; the parts follow, folded, each
+with its findings counted and the style guide's rules for it in plain sentences, written from the
+guides of February 2026; and the Indico comment carries the list itself.
 
-Each finding has a **message**, the same wherever the same problem is, and a **detail**, what it
-is about (the URL, the start of a caption); the report and the Indico comment give a message once,
-with every place it applies to. Messages are worded the same way throughout:
+**One structure** (decided 2026-11-24). The Word report, the LaTeX report, the Indico comments and
+the rule tables below have the same groups and parts, in the same order, with the same names, so a
+finding can be followed from any report to its rule and its code:
 
-- a *fix* says what the paper currently has and what it should have: "The URL is currently in
-  Times New Roman 9 pt; it should be in Liberation Mono 8 pt.";
-- a *check* is softer, as Cat Scan isn't sure: what the paper seems to have, what the style guide
-  asks for, and "Please check": "Seems to have no space before. The style guide asks for 9 pt
-  before, except at the top of a column, where none is needed. Please check."
+| Group | Parts | Word (summary keys) | LaTeX (sections) |
+|---|---|---|---|
+| Page and styles | Page and layout · Document · JACoW styles · Paragraph styles | Margins, Document, Styles, List | Layout |
+| Title and authors | Title · Author list · Abstract · Title and authors in Indico · Paper in Indico | Title, Authors, Abstract, Abstract Submission, Indico | Title, Abstract, Paper in Indico |
+| Text | Headings · Text | Headings, Paragraphs | Headings, Text |
+| Figures and tables | Figures · Tables | Figures, Tables | Figures, Tables |
+| References | References | References | References |
+| Files and compile (LaTeX) | Files, class and packages · Does it compile | — | Files, Compile |
 
-**Report only.** Some findings are shown in the detailed report for editors but not in the
-author's list, because the editors leave most of them (see [Measurements](#measurements)):
-paragraphs in a non-JACoW style, text formatted correctly in another style, and fonts not embedded
-(which belongs to the PDF). Decided 2026-11-19.
+Every finding names its rule (`rule`, the ID in the tables below), and the reports show it small,
+linked to its row here. A part a format doesn't have is left out of its report (Word has no
+files or compile; LaTeX has no styles, as the class sets them).
 
-Two IPAC'26 Word papers, as production Cat Scan and the branch report them:
-
-| Paper | Production | Branch |
-|---|---|---|
-| TUI3T01 | 16 warnings, all on the template's caption style | 2 to fix: two DOIs linked elsewhere than doi.org (one to the text `doi:…`, which doesn't open, one to arxiv.org) |
-| MOI1T02 | 44 warnings, 3 errors | 6 to fix: three web URLs in Times New Roman 9 pt, and the same URLs are hyperlinks (3 to check until links became errors). (The caption "Figure 4a and 4b:" was first reported as Figure 4 without a caption; one caption for the parts of a figure is that figure's caption.) |
-
-Run on the Word style guide (the `.docx` in Cat Scan's repository), the fixed checker passes every
-section except Tables and References, where the guide's annexes start their numbering again, and
-the paragraph styles, where the guide has `Normal` paragraphs.
+When a LaTeX paper is scanned without some of the files its `.tex` uses, the upload page names
+them before the scan (the `.bib` files, figures and other `.tex` files, figures also under the
+paper code), and the report marks what couldn't be checked: Files when only the `.tex` came,
+References when a `.bib` is missing, with a verdict that says so rather than "Nothing to fix"
+(2026-11-19).
 
 ### The rules
 
-Each rule with its source and how it is checked in each format.
+Each rule with its ID, the report part it is in, its source and how it is checked in each
+format, grouped as the reports are (see [Findings and the report](#findings-and-the-report)). Each
+row has an anchor, `#rule-<ID>`, which the reports link to.
 
-- **Word**: what `catscan-checker` checks, from its code of February 2026, with a status:
-  ✓ agrees with the sources; **≠** disagrees; **no source**: the sources don't say it;
-  **not checked**: Cat Scan states the rule in its help text but doesn't check it. The fixes on
-  the local branch are listed under [Cat Scan against itself](#cat-scan-against-itself).
-  Values were compared exactly (a first-line indent of 9.35 pt, not 9.36; on the branch, indents
-  within 0.6 pt pass, see item 15), and the font family is never compared.
+- **Word**: what `catscan-checker` checks on the local branch `spec-fixes` (November 2026), with
+  a status: ✓ agrees with the sources; **≠** disagrees; **no source**: the sources don't say it;
+  **not checked**. Where upstream differed, the cell says so (**≠** upstream); the fixes are
+  listed under [Cat Scan against itself](#cat-scan-against-itself). Indents within 0.6 pt pass
+  (item 15), and the font family is never compared.
 - **LaTeX**: upstream `catscan-latex` (June 2025) checks only `\bibitem` entries in one `.tex`
   file. Everything else in the LaTeX column is on the local branch `latex-checks`
   (November 2026), with its result (*fix* or *check*) after the measurement. "Class" means the
   class sets it, and only an override can break it.
 
-#### Page, layout and files
+#### Page and styles
 
-| ID | Rule | Source | Word | LaTeX |
-|---|---|---|---|---|
-| `page-size` | The JACoW page | Guides: 595 × 792 pt | JACoW (210 × 279.5 mm), A4 (210 mm wide, any height) or US Letter (8.5 in wide, any height); **no source** for A4 and Letter | class; `\documentclass{jacow}` |
-| `margins` | 19, 19, 20, 20 mm | Guides | JACoW 19, 19, 20, 20 mm; A4 37, 19, 20, 20 mm; Letter 0.75, 0.75, 0.79, 1.02 in; ✓ for the JACoW page, **no source** for A4 and Letter | class; no `geometry`, `\newgeometry`, `\setlength` of `\textwidth`, `\columnsep`, `\oddsidemargin` and the like (fix); the `boxit` option off (fix) |
-| `columns` | Two columns | Template: 288 twips (0.508 cm); class: 5 mm | one column, or two 0.51 cm apart; ✓ | class |
-| `fonts-spacing` | Fonts, sizes and spacing of the template | Guides | per style, below | class; no `\linespread`, `\baselinestretch` or `setspace` (fix); no font packages such as `times`, `mathptmx`, or `\setmainfont` (check); 5 or more negative `\vspace` (check: squeezing to fit the page limit) |
-| `no-page-numbers` | No page numbers | Guides | **not checked**; on the branch, a fix (item 17) | no `\pagestyle{plain}` (or `headings`, `fancy`) or `\pagenumbering` (check) |
-| `tracking` | No tracked changes | — | rejects the file (only insertions are detected); **no source**, reasonable | — |
-| `file-type` | A `.docx`, or a LaTeX paper | — | ✓ | a Typst paper is named as such (check) |
-| `files-uploaded` | Every file the source uses is uploaded | LaTeX guide: "all source files" | — | every `\input`, `\include`, `\includegraphics`, `\addbibresource` file is in the upload (fix), without absolute paths; a different case works on Windows and macOS but not on Linux (check); a file uploaded under the paper code (`MOYD2_f1.png` for `Fig1`) is named as such |
-| `packages` | Packages exist in TeX Live or are uploaded | — | — | from TeX Live's package index (`tools/texlive_packages.py`); no `--shell-escape` packages; `jacow.cls` not replaced by an old copy (fix) |
-| `template-current` | "The latest JACoW template must be used" | Word guide | **not checked** (only the style names are) | the Paper in Indico template check |
+| ID | Part | Rule | Source | Word | LaTeX |
+|---|---|---|---|---|---|
+| <a id="rule-page-size"></a>`page-size` | Page and layout | The JACoW page | Guides: 595 × 792 pt | JACoW (210 × 279.5 mm), A4 (210 mm wide, any height) or US Letter (8.5 in wide, any height); **no source** for A4 and Letter | class; `\documentclass{jacow}` |
+| <a id="rule-margins"></a>`margins` | Page and layout | 19, 19, 20, 20 mm | Guides | JACoW 19, 19, 20, 20 mm; A4 37, 19, 20, 20 mm; Letter 0.75, 0.75, 0.79, 1.02 in; ✓ for the JACoW page, **no source** for A4 and Letter | class; no `geometry`, `\newgeometry`, `\setlength` of `\textwidth`, `\columnsep`, `\oddsidemargin` and the like (fix); the `boxit` option off (fix) |
+| <a id="rule-columns"></a>`columns` | Page and layout | Two columns | Template: 288 twips (0.508 cm); class: 5 mm | one column, or two 0.51 cm apart; ✓ | class |
+| <a id="rule-fonts-spacing"></a>`fonts-spacing` | Page and layout | Fonts, sizes and spacing of the template | Guides | per style, below | class; no `\linespread`, `\baselinestretch` or `setspace` (fix); no font packages such as `times`, `mathptmx`, or `\setmainfont` (check); 5 or more negative `\vspace` (check: squeezing to fit the page limit) |
+| <a id="rule-font-family"></a>`font-family` | Page and layout | Times or Times New Roman, and Symbol | Guide: Fonts, checklist | **not checked** | class; font packages (check) |
+| <a id="rule-no-page-numbers"></a>`no-page-numbers` | Page and layout | No page numbers | Guides | page numbers in a header or footer (fix) | no `\pagestyle{plain}` (or `headings`, `fancy`) or `\pagenumbering` (check) |
+| <a id="rule-file-type"></a>`file-type` | Document | A `.docx`, or a LaTeX paper | — | ✓ | see `file-main` |
+| <a id="rule-tracking"></a>`tracking` | Document | No tracked changes | — | rejects the file (only insertions are detected); **no source**, reasonable | — |
+| <a id="rule-no-footnotes"></a>`no-footnotes` | Document | No Word footnotes | Word template: the author list's notes are typed marks | Word footnotes in the document (fix) | class |
+| <a id="rule-fonts-embedded"></a>`fonts-embedded` | Document | Fonts embedded | Word guide | report only: the PDF, which the proceedings office makes, embeds them | — |
+| <a id="rule-styles-present"></a>`styles-present` | JACoW styles | The 14 JACoW styles are in the document | Template | error if one is missing; ✓ | class |
+| <a id="rule-styles-only"></a>`styles-only` | Paragraph styles | Every paragraph uses a JACoW style or a caption style | Guide: "Standard JACoW styles" | warning per paragraph, `Normal` too; ✓, but the template's other paragraph styles (body text without indent, footnotes, table text, equations) are warned about too. On the branch: report only | class |
 
-The file checks (`files-uploaded`, `packages`) are layer 0 of [Does it compile](#does-it-compile).
-A `.tex` checked alone on the web page gets no file checks, as its figures can't be there.
+#### Title and authors
 
-#### Styles (Word)
-
-| ID | Rule | Source | Word | LaTeX |
-|---|---|---|---|---|
-| `styles-present` | The 14 JACoW styles are in the document | Template | error if one is missing; ✓ (but `JACoW_Third-level Heading` is checked under another name elsewhere, see below) | class |
-| `styles-only` | Every paragraph uses a JACoW style or a caption style | Guide: "Standard JACoW styles" | warning per paragraph, `Normal` too; ✓, but the template's other paragraph styles (body text without indent, footnotes, table text, equations) are warned about too. On the branch: report only | class |
-
-#### Title, authors and abstract
-
-| ID | Rule | Source | Word | LaTeX |
-|---|---|---|---|---|
-| `title-format` | Title paragraph | Guide Table 2; template | centred, 14 pt, bold, 0 pt before, 3 pt after; ✓ | class |
-| `title-case` | Title in uppercase | Guides: uppercase, single letters may be lowercase (GeV, SwissFEL); mixed-case units and acronyms in `\NoCaseChange{…}` | more than 70% of letters uppercase; ✓ | class uppercases; a unit (keV, GHz, µs) outside `\NoCaseChange` in `\title` or `\section` (fix), a mixed-case word (check); `\NoCaseChange` around part of a word, `\NoCaseChange{m}W` (check) |
-| `author-format` | Author list paragraphs | Guide Table 2, Annex A | centred, 12 pt, 9 pt before, 12 pt after, not bold or italic; ✓ | class |
-| `author-case` | Upper and lowercase | Guide | **not checked** | — |
-| `abstract-present` | An abstract | Template | a paragraph reading "Abstract"; no report at all without it | — |
-| `abstract-format` | Abstract heading | Guide Table 2 | 12 pt italic, 0 pt before, 3 pt after; ✓ | class |
-| `abstract-alone` | No citations, references to figures or footnotes in the abstract | Guides | citations, on the branch (fix, item 17) | `\cite`, `\ref`, `\eqref`, `\footnote` in `abstract` (fix) |
-| `*-style-name` | Title, author list and abstract heading in their JACoW style | Template | counted in the score only; ✓, but has no effect on the result | class |
-
-#### Headings and text
-
-| ID | Rule | Source | Word | LaTeX |
-|---|---|---|---|---|
-| `h-section` | Section headings in uppercase | Guides: 12 pt bold uppercase, centred | centred, 12 pt bold, 9 pt before, 3 pt after; ✓ (case **not checked**; on the branch, a fix) | class uppercases |
-| `h-subsection` | Subsection headings in Title Case | Guides | 12 pt italic, 6 pt before, 3 pt after; ✓ (case **not checked**; on the branch, a check) | [Title Case](#title-case) (check) |
-| `h-third` | Third-level headings | Guide: 10 pt bold, run into the paragraph; template: justified, first line 0.33 cm | 10 pt bold, 6 pt before, 0 pt after, no alignment; **≠**: looked for under the style name `JACoW_Third - Level Heading`; the template's is `JACoW_Third-level Heading`, so third-level headings aren't recognised, and long ones are checked as body text. Once recognised, the template's own fail: a run-in heading is a justified, indented paragraph, and only its first words are bold | class |
-| `h-levels` | No `\subsubsection` without a `\subsection` before it, no `\paragraph` without a `\subsubsection` | LaTeX guide | — | check (the editors left most) |
-| `h-order` | Conclusion before Acknowledgements, Appendix, References | LaTeX guide | — | the order of the `\section` titles (check) |
-| `para-format` | Body paragraphs | Guide; template (187 twips) | paragraphs of 50 characters or more: justified, 10 pt, 0 pt before and after, first line 9.35 pt (0.33 cm); ✓ | class |
-| `font-family` | Times or Times New Roman, and Symbol | Guide: Fonts, checklist | **not checked** | class; font packages (check) |
-| `links` | Hyperlinks only in the references (and the author's email) | Guides | in references, below | `\url`, `\href` in the body outside `\thanks` and the bibliography (fix); `\url` in a `\footnote` (check: a source belongs in the references) |
-| `units` | Units upright, plurals without an apostrophe | LaTeX guide | — | `$\mu$m`, `\mu` before a unit outside siunitx (fix: an italic µ); `LINAC's`, `1980's` (check); `~` used for `\sim`, `distance ~5 m`, outside math and siunitx (check) |
-| `fig-mention` | "Fig. n" in a sentence, "Figure n" at its start; "Table" never abbreviated | Guides | "Tab. n", on the branch (fix, item 17); the rest **not checked** | `Figure~\ref` mid-sentence, `Fig.` at a sentence start (check); `Tab.` (fix) |
-| `eq-mention` | `Eq.~\eqref`, "Equation" at the start of a sentence; "[1, Fig. 2]", not "Fig. 2 of Ref. [1]" | LaTeX guide | — | `Eq.~\ref` without parentheses, `Eq.` at a sentence start, `of Ref.~\cite` (check) |
-
-#### Figures and tables
-
-| ID | Rule | Source | Word | LaTeX |
-|---|---|---|---|---|
-| `fig-caption` | "Figure n:" with a colon | Word guide | error otherwise; ✓ | class |
-| `fig-numbering` | Numbered in order, each cited in the text | Guides | one caption per number, no gaps, each cited (error); ✓ | each float has a `\label` that is `\ref`'d, with its subfigures' labels (check); first references in order (check: 25% fixed) |
-| `caption-place` | Figure captions below, table captions above | Guides | **not checked** | a figure's `\caption` above its `\includegraphics`, or a table's below its `tabular` (check) |
-| `caption-styles` | Captions in a caption style | Template: `JACoW_Fig_Caption`, `JACoW_Table_Caption` and their Multi Line forms | Word's `Caption`, `Figure Caption`, `Table Caption` and their Multi Line forms; **≠**: captions in the template's own styles always get a warning | class |
-| `fig-format` | Caption 10 pt, 3 pt before, at least 3 pt after; one line centred, more justified | Word guide | 55 characters stand for "one line"; 40 to 80 characters always a warning; ✓ (the length is an approximation) | class |
-| `tbl-caption` | "Table n:" | Word guide | error otherwise; ✓ | class |
-| `tbl-titlecase` | A table caption is a heading in Title Case without a period, **or** a sentence in sentence case with a period | Guides | strict title case (`titlecase` library), stricter than the guide; any period is an error: **≠**, a sentence caption is correct but reported. On the branch: [Title Case](#title-case) unless the caption ends with a period (fix) | the same rule (check) |
-| `tbl-order`, `tbl-used` | Tables numbered in order, each cited | Guides | order: error; cited: shown, but not part of the result; ✓ order, `tbl-used` has no effect | as figures |
-| `tbl-format` | Caption 10 pt, at least 3 pt before, 3 pt after; centred up to 55 characters, justified above | Word guide Table 2 | as figures; ✓ | class |
-| `tbl-lines` | Vertical lines in tables "strongly discouraged" | LaTeX guide | — | `\|` in a `tabular` column specification (check) |
-| `fig-inline` | Figures "In Line with Text" | Word guide | on the branch (check, item 17) | — |
-| `fig-files` | Figure files uploaded | LaTeX guide | — | see `files-uploaded` |
-
-#### Citations and references
-
-| ID | Rule | Source | Word | LaTeX |
-|---|---|---|---|---|
-| `ref-order` | Numbered in the order first cited; no duplicates | Guides | error; ✓ | `thebibliography`: `\bibitem` order is first-citation order (fix); `biblatex` numbers by itself |
-| `ref-used` | Every reference cited | Guide checklist | error; ✓ | each `\bibitem` cited (fix); `biblatex` prints only cited entries |
-| `ref-one` | One reference per number | LaTeX guide | — | two DOIs in one `\bibitem` (check) |
-| `ref-width` | The `{9}`/`{99}` argument fits the number of items | LaTeX guide | — | fewer digits than the item count needs (fix) |
-| `ref-citation` | Citations "[1]", "[2, 3]", "[1-3, 10]", inside the sentence | Guides | only a hyphen in ranges; an en dash range isn't seen as a citation: **≠** (help text and code) | `\cite` after the sentence's period (check); `\cite{a}\cite{b}` side by side (check). No check on a space before `\cite`, which the class handles |
-| `ref-tab` | "[n]" followed by a tab | Template | error; ✓ | class |
-| `ref-format` | 9 pt, justified, 0 pt before, 3 pt after; hanging 0.52 cm (≤ 9 references, and 1 to 9 of more), 0.68 cm (10 onwards) | Word guide Annex B Table 1; template | the first-line indent only; ✓, but the left indent (0.16 cm for 1 to 9 of more) and the line spacing (exactly 10.4 pt) are **not checked** | class |
-| `ref-style-name` | The three reference styles by count | Template: `JACoW_Reference when <= 9 Refs` | never checked (a switch that is never on); one name is wrong (`JACoW_References when ≤ 9`): **not checked**, **≠** name | class |
-| `ref-url-font` | DOIs and URLs in Liberation Mono 8 pt | Word guide | error; **≠**: the text inside hyperlinks isn't read (python-docx 0.8.11 leaves it out), so a DOI linked as the guide asks is never checked; and a run's font is taken from its character style before its own formatting, the other way round from Word | class |
-| `ref-doi-link` | DOIs hyperlinked to `https://doi.org/`, URLs and text not linked | Word guide, three times | **not checked**; on the branch, an error both ways (item 11), and a DOI linked to a different DOI | class |
-| `ref-doi-form` | The DOI as the guide writes it, and resolving | Guides | DOIs linked; resolving is proposed | `\bibitem`: "doi:10..." with no space, not a doi.org URL (upstream); `\doi{10.…}` in messages; `.bib`: the bare DOI in the `doi` field (fix); the DOI resolves at doi.org (fix, upstream); invisible characters copied from a PDF (fix) |
-| `ref-jacow-doi` | JACoW DOIs are `10.18429/JACoW-<CONF><YEAR>-<ID>`, and JACoW papers since 2015 have one | LaTeX guide | proposed | the pattern, case-insensitive, in `.bib` and `\bibitem` (fix); a JACoW paper without its DOI, from 2015 or IPAC'14 on and not "to be published" (fix) |
-| `ref-etal` | *et al.* in italics; no literal "et al." in `author` | Guides | — | `\bibitem` (upstream); `.bib`: `and others` (fix). A comma before *et al.* is the author's choice ([Reference exports](reference-exports.md#the-reference-text)): MUST stay off |
-| `ref-ieee` | IEEE style: "vol. X, no. Y"; no APS-style "12, 345 (2019)" | Guide Annex B | — | `\bibitem` (upstream) |
-| `ref-empty` | A reference list | — | the References section disappears from the report: **bug** | — |
-
-**`biblatex` setup and entries** (LaTeX only). The checks run on the `.bib` files the `.tex` loads
-(`\addbibresource{…}`), with the keys the paper cites; each finding names the entry key and field.
-Biber can also validate `.bib` data against `jacow.dbx` without compiling
-(`biber --tool --validate-datamodel`).
-
-| Check | Result | Note |
-|---|---|---|
-| The class option `biblatex` is set when `\addbibresource` or `\printbibliography` is used | fix | |
-| Classic BibTeX (`\bibliography{…}` with `\bibliographystyle{…}`) isn't used | check | the guide offers `thebibliography` or `biblatex` |
-| Each cited key is in a `.bib` file; no key defined twice with different entries | fix | a `.bib` uploaded twice, the exact name first |
-| Required fields for the entry type are present, a date (`eventdate`, or a year in `venue`) | fix | from `jacow.dbx` and the guide's Appendix B |
-| `pages` holds a page or range; an article number goes in `eid` | check | for paper codes and articles only (JACoW_Templates #14) |
-| Capitals that must stay in a title are braced (`{LHC}`) | check | sentence case lowercases the rest; hyphenated words are left alone |
-| The journal name is abbreviated (ISO 4) | check | a short list of the journals accelerator papers cite most, NIM A/B and `J. Phys.: Conf. Ser.` among them |
-
-**Not planned:** checking that an entry's data is *correct* (title, authors, year against Crossref
-or refdb). It needs an external lookup per entry and refdb is parked.
-
-#### Paper in Indico
-
-| ID | Rule | Word | LaTeX |
-|---|---|---|---|
-| `title-match` | The title as in Indico | upstream: compared with refdb's copy, ignoring case and spaces (**≠** general rule 8); on the branch, with Indico | `\title`, notes and `\NoCaseChange` left out, compared as for Word (fix) |
-| `authors-match` | The author list as in Indico | upstream: name by name with refdb's copy, initials and surname as a looser match (warning), and only if refdb's conference ID equals the Indico event ID, which it doesn't for papers checked from Indico; on the branch, with Indico | the names in the `\author` commands, compared as for Word: an author missing or not in Indico (fix), a name matching only without some initials (check) |
-| `authors-order` | The authors in the style guide's order: the primary authors first, then the others in alphabetical order of their surnames | check, a row of "Paper in Indico" with the order expected (since 2026-11-24) | check, with the order expected |
-| `authors-parse` | Which names in the author paragraphs are authors | only names with initials ("A. B. Name"); **≠** [Paper record](paper-record.md#authors-and-their-names): "Tomasz Wierzbicki" isn't seen as an author. Fixed on the branch (item 10) | — |
-| `indico-code` | The file was generated for the contribution it is uploaded to | fix; check when the paper's title is this contribution's (the paper may only have started from another one's file) | as for Word |
-| `indico-template` | The file comes from the templates the event serves now | check | check |
-| `indico-orcid` | Each author has an ORCID iD in Indico | check: not required to publish, but it reaches DataCite and INSPIRE | check |
-| `indico-ror` | Each affiliation is linked to ROR (chosen from Indico's list, not typed in) | check, once per affiliation | check |
+| ID | Part | Rule | Source | Word | LaTeX |
+|---|---|---|---|---|---|
+| <a id="rule-title-format"></a>`title-format` | Title | Title paragraph | Guide Table 2; template | centred, 14 pt, bold, 0 pt before, 3 pt after; ✓ | class |
+| <a id="rule-title-case"></a>`title-case` | Title | Title in uppercase | Guides: uppercase, single letters may be lowercase (GeV, SwissFEL); mixed-case units and acronyms in `\NoCaseChange{…}` | more than 70% of letters uppercase; ✓ | class uppercases; a unit (keV, GHz, µs) outside `\NoCaseChange` in `\title` or `\section` (fix), a mixed-case word (check); `\NoCaseChange` around part of a word, `\NoCaseChange{m}W` (check) |
+| <a id="rule-style-names"></a>`style-names` | Title | Title, author list and abstract heading in their JACoW style | Template | title, author list and abstract heading in their style; correct formatting in another style is a check | class |
+| <a id="rule-author-format"></a>`author-format` | Author list | Author list paragraphs | Guide Table 2, Annex A | centred, 12 pt, 9 pt before, 12 pt after, not bold or italic; ✓ | class |
+| <a id="rule-author-case"></a>`author-case` | Author list | Upper and lowercase | Guide | **not checked** | — |
+| <a id="rule-authors-parse"></a>`authors-parse` | Author list | Which names in the author paragraphs are authors | Indico | names with initials ("A. B. Name"), and the names Indico expects even without them ("Tomasz Wierzbicki") | — |
+| <a id="rule-abstract-present"></a>`abstract-present` | Abstract | An abstract | Template | a paragraph reading "Abstract"; no report at all without it | — |
+| <a id="rule-abstract-format"></a>`abstract-format` | Abstract | Abstract heading | Guide Table 2 | 12 pt italic, 0 pt before, 3 pt after; ✓ | class |
+| <a id="rule-abstract-alone"></a>`abstract-alone` | Abstract | No citations, references to figures or footnotes in the abstract | Guides | citations in the abstract (fix) | `\cite`, `\ref`, `\eqref`, `\footnote` in `abstract` (fix) |
+| <a id="rule-title-match"></a>`title-match` | Title and authors in Indico | The title as in Indico | Indico | upstream: compared with refdb's copy, ignoring case and spaces (**≠** general rule 8); on the branch, with Indico | `\title`, notes and `\NoCaseChange` left out, compared as for Word (fix) |
+| <a id="rule-authors-match"></a>`authors-match` | Title and authors in Indico | The author list as in Indico | Indico | upstream: name by name with refdb's copy, initials and surname as a looser match (warning), and only if refdb's conference ID equals the Indico event ID, which it doesn't for papers checked from Indico; on the branch, with Indico | the names in the `\author` commands, compared as for Word: an author missing or not in Indico (fix), a name matching only without some initials (check) |
+| <a id="rule-authors-order"></a>`authors-order` | Title and authors in Indico | The authors in the style guide's order: the primary authors first, then the others in alphabetical order of their surnames | Indico | check, a row of "Paper in Indico" with the order expected (since 2026-11-24) | check, with the order expected |
+| <a id="rule-indico-code"></a>`indico-code` | Paper in Indico | The file was generated for the contribution it is uploaded to | Indico | fix; check when the paper's title is this contribution's (the paper may only have started from another one's file) | as for Word |
+| <a id="rule-indico-template"></a>`indico-template` | Paper in Indico | The file comes from the templates the event serves now ("The latest JACoW template must be used", Word guide) | Word guide; Indico | check | check |
+| <a id="rule-indico-orcid"></a>`indico-orcid` | Paper in Indico | Each author has an ORCID iD in Indico | Indico | check: not required to publish, but it reaches DataCite and INSPIRE | check |
+| <a id="rule-indico-ror"></a>`indico-ror` | Paper in Indico | Each affiliation is linked to ROR (chosen from Indico's list, not typed in) | Indico | check, once per affiliation | check |
 
 *Implemented on the local branches* (November 2026). The Indico JACoW plugin gives the title and
 the author list as its paper templates print them
@@ -365,6 +272,93 @@ on the web page, compared with the contribution its `%%` header names; its repor
 why it wasn't compared (no contribution in the header, another Indico, no answer from Indico). A paper generated from the current Word template gets one finding from
 the template itself until its sample references are replaced: the template's reference [2] links
 its example DOI to a shorter one.
+
+#### Text
+
+| ID | Part | Rule | Source | Word | LaTeX |
+|---|---|---|---|---|---|
+| <a id="rule-h-section"></a>`h-section` | Headings | Section headings in uppercase | Guides: 12 pt bold uppercase, centred | centred, 12 pt bold, 9 pt before, 3 pt after; ✓; in uppercase (fix) | class uppercases |
+| <a id="rule-h-subsection"></a>`h-subsection` | Headings | Subsection headings in Title Case | Guides | 12 pt italic, 6 pt before, 3 pt after; ✓; [Title Case](#title-case) (check) | [Title Case](#title-case) (check) |
+| <a id="rule-h-third"></a>`h-third` | Headings | Third-level headings | Guide: 10 pt bold, run into the paragraph; template: justified, first line 0.33 cm | recognised under the template's style name `JACoW_Third-level Heading` and checked as a run-in heading (justified, first-line indent, bold not checked on the whole paragraph); upstream looked for `JACoW_Third - Level Heading` and missed them: **≠** upstream | class |
+| <a id="rule-h-levels"></a>`h-levels` | Headings | No `\subsubsection` without a `\subsection` before it, no `\paragraph` without a `\subsubsection` | LaTeX guide | — | check (the editors left most) |
+| <a id="rule-h-order"></a>`h-order` | Headings | Conclusion before Acknowledgements, Appendix, References | LaTeX guide | — | the order of the `\section` titles (check) |
+| <a id="rule-para-format"></a>`para-format` | Text | Body paragraphs | Guide; template (187 twips) | paragraphs of 50 characters or more: justified, 10 pt, 0 pt before and after, first line 9.35 pt (0.33 cm); ✓ | class |
+| <a id="rule-links"></a>`links` | Text | Hyperlinks only in the references (and the author's email) | Guides | in references, below | `\url`, `\href` in the body outside `\thanks` and the bibliography (fix); `\url` in a `\footnote` (check: a source belongs in the references) |
+| <a id="rule-units"></a>`units` | Text | Units upright, plurals without an apostrophe | LaTeX guide | — | `$\mu$m`, `\mu` before a unit outside siunitx (fix: an italic µ); `LINAC's`, `1980's` (check); `~` used for `\sim`, `distance ~5 m`, outside math and siunitx (check) |
+| <a id="rule-fig-mention"></a>`fig-mention` | Text | "Fig. n" in a sentence, "Figure n" at its start; "Table" never abbreviated | Guides | "Tab. n" (fix); "Figure" mid-sentence and "Fig." at a sentence start **not checked** | `Figure~\ref` mid-sentence, `Fig.` at a sentence start (check); `Tab.` (fix) |
+| <a id="rule-eq-mention"></a>`eq-mention` | Text | `Eq.~\eqref`, "Equation" at the start of a sentence; "[1, Fig. 2]", not "Fig. 2 of Ref. [1]" | LaTeX guide | — | `Eq.~\ref` without parentheses, `Eq.` at a sentence start, `of Ref.~\cite` (check) |
+
+#### Figures and tables
+
+| ID | Part | Rule | Source | Word | LaTeX |
+|---|---|---|---|---|---|
+| <a id="rule-fig-caption"></a>`fig-caption` | Figures | "Figure n:" with a colon | Word guide | error otherwise; ✓ | class |
+| <a id="rule-fig-numbering"></a>`fig-numbering` | Figures | Numbered in order, each cited in the text | Guides | one caption per number, no gaps, each cited (error); ✓ | each float has a `\label` that is `\ref`'d, with its subfigures' labels (check); first references in order (check: 25% fixed) |
+| <a id="rule-caption-place"></a>`caption-place` | Figures | Figure captions below, table captions above | Guides | tables: the paragraph just above a table is its caption and must start "Table n:" (fix), so a caption below is caught; figures **not checked** (captions are found by their text) | a figure's `\caption` above its `\includegraphics`, or a table's below its `tabular` (check) |
+| <a id="rule-caption-styles"></a>`caption-styles` | Figures | Captions in a caption style | Template: `JACoW_Fig_Caption`, `JACoW_Table_Caption` and their Multi Line forms | Word's `Caption`, `Figure Caption`, `Table Caption`, and the template's `JACoW_Fig_Caption`, `JACoW_Table_Caption` and their Multi Line forms; upstream warned about the template's own: **≠** upstream | class |
+| <a id="rule-fig-format"></a>`fig-format` | Figures | Caption 10 pt, 3 pt before, at least 3 pt after; one line centred, more justified | Word guide | 55 characters stand for "one line"; 40 to 80 characters always a warning; ✓ (the length is an approximation) | class |
+| <a id="rule-fig-inline"></a>`fig-inline` | Figures | Figures "In Line with Text" | Word guide | a figure not "In Line with Text" (check) | — |
+| <a id="rule-tbl-caption"></a>`tbl-caption` | Tables | "Table n:" | Word guide | error otherwise; ✓ | class |
+| <a id="rule-tbl-titlecase"></a>`tbl-titlecase` | Tables | A table caption is a heading in Title Case without a period, **or** a sentence in sentence case with a period | Guides | strict title case (`titlecase` library), stricter than the guide; any period is an error: **≠**, a sentence caption is correct but reported. On the branch: [Title Case](#title-case) unless the caption ends with a period (fix) | the same rule (check) |
+| <a id="rule-tbl-order"></a><a id="rule-tbl-used"></a>`tbl-order`, `tbl-used` | Tables | Tables numbered in order, each cited | Guides | order: fix; cited: fix (upstream listed `order_ok` twice, so `tbl-used` had no effect) | as figures |
+| <a id="rule-tbl-format"></a>`tbl-format` | Tables | Caption 10 pt, at least 3 pt before, 3 pt after; centred up to 55 characters, justified above | Word guide Table 2 | as figures; ✓ | class |
+| <a id="rule-tbl-lines"></a>`tbl-lines` | Tables | Vertical lines in tables "strongly discouraged" | LaTeX guide | — | `\|` in a `tabular` column specification (check) |
+
+#### References
+
+| ID | Part | Rule | Source | Word | LaTeX |
+|---|---|---|---|---|---|
+| <a id="rule-ref-order"></a>`ref-order` | References | Numbered in the order first cited; no duplicates | Guides | error; ✓ | `thebibliography`: `\bibitem` order is first-citation order (fix); `biblatex` numbers by itself |
+| <a id="rule-ref-used"></a>`ref-used` | References | Every reference cited | Guide checklist | error; ✓ | each `\bibitem` cited (fix); `biblatex` prints only cited entries |
+| <a id="rule-ref-one"></a>`ref-one` | References | One reference per number | LaTeX guide | — | two DOIs in one `\bibitem` (check) |
+| <a id="rule-ref-width"></a>`ref-width` | References | The `{9}`/`{99}` argument fits the number of items | LaTeX guide | — | fewer digits than the item count needs (fix) |
+| <a id="rule-ref-citation"></a>`ref-citation` | References | Citations "[1]", "[2, 3]", "[1-3, 10]", inside the sentence | Guides | ranges with a hyphen or an en dash ([1–3]) are citations (upstream: hyphen only, **≠**); a citation after the sentence's period **not checked** | `\cite` after the sentence's period (check); `\cite{a}\cite{b}` side by side (check). No check on a space before `\cite`, which the class handles |
+| <a id="rule-ref-tab"></a>`ref-tab` | References | "[n]" followed by a tab | Template | error; ✓ | class |
+| <a id="rule-ref-format"></a>`ref-format` | References | 9 pt, justified, 0 pt before, 3 pt after; hanging 0.52 cm (≤ 9 references, and 1 to 9 of more), 0.68 cm (10 onwards) | Word guide Annex B Table 1; template | the first-line indent only; ✓, but the left indent (0.16 cm for 1 to 9 of more) and the line spacing (exactly 10.4 pt) are **not checked** | class |
+| <a id="rule-ref-style-name"></a>`ref-style-name` | References | The three reference styles by count | Template: `JACoW_Reference when <= 9 Refs` | the three styles by their place in the list (upstream: never on, and one name wrong, **≠**) | class |
+| <a id="rule-ref-url-font"></a>`ref-url-font` | References | DOIs and URLs in Liberation Mono 8 pt | Word guide | error; **≠**: the text inside hyperlinks isn't read (python-docx 0.8.11 leaves it out), so a DOI linked as the guide asks is never checked; and a run's font is taken from its character style before its own formatting, the other way round from Word | class |
+| <a id="rule-ref-doi-link"></a>`ref-doi-link` | References | DOIs hyperlinked to `https://doi.org/`, URLs and text not linked | Word guide, three times | a DOI not linked, or linked elsewhere than its `https://doi.org/` address, and a link on a URL or text (fix) | class |
+| <a id="rule-ref-doi-form"></a>`ref-doi-form` | References | The DOI as the guide writes it, and resolving | Guides | DOIs linked; resolving is proposed | `\bibitem`: "doi:10..." with no space, not a doi.org URL (upstream); `\doi{10.…}` in messages; `.bib`: the bare DOI in the `doi` field (fix); the DOI resolves at doi.org (fix, upstream); invisible characters copied from a PDF (fix) |
+| <a id="rule-ref-jacow-doi"></a>`ref-jacow-doi` | References | JACoW DOIs are `10.18429/JACoW-<CONF><YEAR>-<ID>`, and JACoW papers since 2015 have one | LaTeX guide | proposed | the pattern, case-insensitive, in `.bib` and `\bibitem` (fix); a JACoW paper without its DOI, from 2015 or IPAC'14 on and not "to be published" (fix) |
+| <a id="rule-ref-etal"></a>`ref-etal` | References | *et al.* in italics; no literal "et al." in `author` | Guides | — | `\bibitem` (upstream); `.bib`: `and others` (fix). A comma before *et al.* is the author's choice ([Reference exports](reference-exports.md#the-reference-text)): MUST stay off |
+| <a id="rule-ref-ieee"></a>`ref-ieee` | References | IEEE style: "vol. X, no. Y"; no APS-style "12, 345 (2019)" | Guide Annex B | — | `\bibitem` (upstream) |
+| <a id="rule-ref-empty"></a>`ref-empty` | References | A reference list | — | a warning ("No reference list found") when no "[1]" followed by a tab is found; upstream dropped the References section from the report (**bug**) | — |
+
+**`biblatex` setup and entries** (LaTeX only). The checks run on the `.bib` files the `.tex` loads
+(`\addbibresource{…}`), with the keys the paper cites; each finding names the entry key and field.
+Biber can also validate `.bib` data against `jacow.dbx` without compiling
+(`biber --tool --validate-datamodel`).
+
+| ID | Check | Result | Note |
+|---|---|---|---|
+| <a id="rule-bib-option"></a>`bib-option` | The class option `biblatex` is set when `\addbibresource` or `\printbibliography` is used | fix | |
+| <a id="rule-bib-classic"></a>`bib-classic` | Classic BibTeX (`\bibliography{…}` with `\bibliographystyle{…}`) isn't used | check | the guide offers `thebibliography` or `biblatex` |
+| <a id="rule-bib-keys"></a>`bib-keys` | Each cited key is in a `.bib` file; no key defined twice with different entries | fix | a `.bib` uploaded twice, the exact name first |
+| <a id="rule-bib-fields"></a>`bib-fields` | Required fields for the entry type are present, a date (`eventdate`, or a year in `venue`) | fix | from `jacow.dbx` and the guide's Appendix B |
+| <a id="rule-bib-pages"></a>`bib-pages` | `pages` holds a page or range; an article number goes in `eid` | check | for paper codes and articles only (JACoW_Templates #14) |
+| <a id="rule-bib-braces"></a>`bib-braces` | Capitals that must stay in a title are braced (`{LHC}`) | check | sentence case lowercases the rest; hyphenated words are left alone |
+| <a id="rule-bib-journal"></a>`bib-journal` | The journal name is abbreviated (ISO 4) | check | a short list of the journals accelerator papers cite most, NIM A/B and `J. Phys.: Conf. Ser.` among them |
+
+**Not planned:** checking that an entry's data is *correct* (title, authors, year against Crossref
+or refdb). It needs an external lookup per entry and refdb is parked.
+
+#### Files and compile (LaTeX)
+
+| ID | Part | Rule | Source | Word | LaTeX |
+|---|---|---|---|---|---|
+| <a id="rule-file-main"></a>`file-main` | Files, class and packages | One `.tex` with `\documentclass` | — | — | no uploaded `.tex` has a `\documentclass` (fix); a Typst paper is named as such (check) |
+| <a id="rule-class-jacow"></a>`class-jacow` | Files, class and packages | The JACoW class, not another or a copy | Guides | — | another class, or the paper's own (fix); a copy of `jacow.cls` uploaded with the paper (check) |
+| <a id="rule-files-uploaded"></a>`files-uploaded` | Files, class and packages | Every file the source uses is uploaded | LaTeX guide: "all source files" | — | every `\input`, `\include`, `\includegraphics`, `\addbibresource` file is in the upload (fix), without absolute paths; a different case works on Windows and macOS but not on Linux (check); a file uploaded under the paper code (`MOYD2_f1.png` for `Fig1`) is named as such |
+| <a id="rule-fig-files"></a>`fig-files` | Files, class and packages | Figure files uploaded | LaTeX guide | — | see `files-uploaded` |
+| <a id="rule-packages"></a>`packages` | Files, class and packages | Packages exist in TeX Live or are uploaded | — | — | from TeX Live's package index (`tools/texlive_packages.py`); no `--shell-escape` packages; `jacow.cls` not replaced by an old copy (fix) |
+| <a id="rule-file-encoding"></a>`file-encoding` | Files, class and packages | Text files in UTF-8 | — | — | a `.tex` or `.bib` that isn't UTF-8 (fix; the worker, which reads the files) |
+| <a id="rule-compile-runs"></a>`compile-runs` | Does it compile | The paper compiles | — | — | LaTeX stopped (fix: no PDF); the compile took too long (check); see [Does it compile](#does-it-compile) |
+| <a id="rule-compile-errors"></a>`compile-errors` | Does it compile | No LaTeX errors | — | — | the first error with its file and line, and how many more (fix) |
+| <a id="rule-compile-characters"></a>`compile-characters` | Does it compile | No characters the font lacks | — | — | the characters and their lines, with the engine (fix) |
+| <a id="rule-compile-biber"></a>`compile-biber` | Does it compile | Biber reads the bibliography | — | — | a Biber error (fix); a `.bib` loaded from the web (check) |
+
+The file checks (`files-uploaded`, `packages`) are layer 0 of [Does it compile](#does-it-compile).
+A `.tex` checked alone on the web page gets no file checks, as its figures can't be there.
 
 #### Title Case
 
@@ -633,7 +627,7 @@ milliseconds.
 
 | Layer | What | Catches | Cost |
 |---|---|---|---|
-| 0. Lint | Read the source: the file checks of [Page, layout and files](#page-layout-and-files); figure formats the engine reads (no `.eps` with pdfLaTeX); the text is UTF-8 (checked by the worker, which reads the files) | The most common reasons an upload doesn't compile at the editor: a missing figure or `.bib`, a typo in a file name, a package that only exists on the author's machine | milliseconds, in the checker |
+| 0. Lint | Read the source: the file checks of [Files and compile](#files-and-compile-latex); figure formats the engine reads (no `.eps` with pdfLaTeX); the text is UTF-8 (checked by the worker, which reads the files) | The most common reasons an upload doesn't compile at the editor: a missing figure or `.bib`, a typo in a file name, a package that only exists on the author's machine | milliseconds, in the checker |
 | 1. The author's PDF | Is there one, does its first page carry the title, page count, page size, fonts; the PDF's producer tells which engine made it | Wrong PDF uploaded, layout problems | under a second, no TeX |
 | 2. Compile | In a sandbox: one engine run with `-interaction=nonstopmode -draftmode` (no PDF written, every error counted), Biber only when the paper uses `biblatex`, restricted shell escape (EPS figures), no network, time and memory limits | Errors only a compile shows: undefined commands, package clashes, a `.bib` that Biber can't read, characters the font lacks, damaged figures | 7 to 10 s per paper in the pilot, 43 s at most |
 
@@ -928,6 +922,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-24 | One structure for the reports and the rules: the rule tables in the reports' groups, with each rule's part and an anchor; rule IDs for every finding the code makes; the Word column brought up to date with the code |
 | 0.2 | 2026-11-24 | The authors' order checked in Word too, one rule for both; an author list grouped by affiliation accepted in its own order |
 | 0.2 | 2026-11-22 | LaTeX against Indico: the title and authors compared (also on the web page), the authors' order by the style guide, the paper code as for Word |
 | 0.2 | 2026-11-20 | How long Cat Scan keeps uploads, reports, compiles and logs; an open question on how long reports are kept |
