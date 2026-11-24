@@ -177,7 +177,9 @@ finding can be followed from any report to its rule and its code:
 | Files and compile (LaTeX) | Files, class and packages · Does it compile | — | Files, Compile |
 
 Every finding names its rule (`rule`, the ID in the tables below), and the reports show it small,
-linked to its row here. A part a format doesn't have is left out of its report (Word has no
+linked to its row here. `tools/rule_ids.py` compares the two: an ID the code names that isn't here is an
+error, and the rules no code names are listed (set by the class or the template, folded into
+another check, or not checked yet). A part a format doesn't have is left out of its report (Word has no
 files or compile; LaTeX has no styles, as the class sets them).
 
 When a LaTeX paper is scanned without some of the files its `.tex` uses, the upload page names
