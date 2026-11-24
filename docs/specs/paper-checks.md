@@ -232,7 +232,7 @@ row has an anchor, `#rule-<ID>`, which the reports link to.
 | ID | Part | Rule | Source | Word | LaTeX |
 |---|---|---|---|---|---|
 | <a id="rule-title-format"></a>`title-format` | Title | Title paragraph | Guide Table 2; template | centred, 14 pt, bold, 0 pt before, 3 pt after; ✓ | class |
-| <a id="rule-title-case"></a>`title-case` | Title | Title in uppercase | Guides: uppercase, single letters may be lowercase (GeV, SwissFEL); mixed-case units and acronyms in `\NoCaseChange{…}` | more than 70% of letters uppercase; ✓ | class uppercases; a unit (keV, GHz, µs) outside `\NoCaseChange` in `\title` or `\section` (fix), a mixed-case word (check); `\NoCaseChange` around part of a word, `\NoCaseChange{m}W` (check) |
+| <a id="rule-title-case"></a>`title-case` | Title | Title in uppercase | Guides: uppercase, single letters may be lowercase (GeV, SwissFEL); mixed-case units and acronyms in `\NoCaseChange{…}` | more than 70% of letters uppercase; ✓; a unit in capitals (KEV, GHZ: fix; 2026-11-24) | class uppercases; a unit (keV, GHz, µs) outside `\NoCaseChange` in `\title` or `\section` (fix), a mixed-case word (check); `\NoCaseChange` around part of a word, `\NoCaseChange{m}W` (check) |
 | <a id="rule-style-names"></a>`style-names` | Title | Title, author list and abstract heading in their JACoW style | Template | title, author list and abstract heading in their style; correct formatting in another style is a check | class |
 | <a id="rule-author-format"></a>`author-format` | Author list | Author list paragraphs | Guide Table 2, Annex A | centred, 12 pt, 9 pt before, 12 pt after, not bold or italic; ✓ | class |
 | <a id="rule-author-case"></a>`author-case` | Author list | Upper and lowercase | Guide | **not checked** | — |
@@ -288,12 +288,12 @@ its example DOI to a shorter one.
 | <a id="rule-h-section"></a>`h-section` | Headings | Section headings in uppercase | Guides: 12 pt bold uppercase, centred | centred, 12 pt bold, 9 pt before, 3 pt after; ✓; in uppercase (fix) | class uppercases |
 | <a id="rule-h-subsection"></a>`h-subsection` | Headings | Subsection headings in Title Case | Guides | 12 pt italic, 6 pt before, 3 pt after; ✓; [Title Case](#title-case) (check) | [Title Case](#title-case) (check) |
 | <a id="rule-h-third"></a>`h-third` | Headings | Third-level headings | Guide: 10 pt bold, run into the paragraph; template: justified, first line 0.33 cm | recognised under the template's style name `JACoW_Third-level Heading` and checked as a run-in heading (justified, first-line indent, bold not checked on the whole paragraph); upstream looked for `JACoW_Third - Level Heading` and missed them: **≠** upstream | class |
-| <a id="rule-h-levels"></a>`h-levels` | Headings | No `\subsubsection` without a `\subsection` before it, no `\paragraph` without a `\subsubsection` | LaTeX guide | — | check (the editors left most) |
+| <a id="rule-h-levels"></a>`h-levels` | Headings | No `\subsubsection` without a `\subsection` before it, no `\paragraph` without a `\subsubsection` | LaTeX guide | a third-level heading after a section heading with no subsection heading between (check; 2026-11-24) | check (the editors left most) |
 | <a id="rule-h-order"></a>`h-order` | Headings | Conclusion before Acknowledgements, Appendix, References | LaTeX guide | — | the order of the `\section` titles (check) |
 | <a id="rule-para-format"></a>`para-format` | Text | Body paragraphs | Guide; template (187 twips) | paragraphs of 50 characters or more: justified, 10 pt, 0 pt before and after, first line 9.35 pt (0.33 cm); ✓ | class |
-| <a id="rule-links"></a>`links` | Text | Hyperlinks only in the references (and the author's email) | Guides | in references, below | `\url`, `\href` in the body outside `\thanks` and the bibliography (fix); `\url` in a `\footnote` (check: a source belongs in the references) |
+| <a id="rule-links"></a>`links` | Text | Hyperlinks only in the references (and the author's email) | Guides | in the references (see `ref-doi-link`); in the body text, from the abstract to the references, but to email addresses (fix; 2026-11-24) | `\url`, `\href` in the body outside `\thanks` and the bibliography (fix); `\url` in a `\footnote` (check: a source belongs in the references) |
 | <a id="rule-units"></a>`units` | Text | Units upright, plurals without an apostrophe | LaTeX guide | — | `$\mu$m`, `\mu` before a unit outside siunitx (fix: an italic µ); `LINAC's`, `1980's` (check); `~` used for `\sim`, `distance ~5 m`, outside math and siunitx (check) |
-| <a id="rule-fig-mention"></a>`fig-mention` | Text | "Fig. n" in a sentence, "Figure n" at its start; "Table" never abbreviated | Guides | "Tab. n" (fix); "Figure" mid-sentence and "Fig." at a sentence start **not checked** | `Figure~\ref` mid-sentence, `Fig.` at a sentence start (check); `Tab.` (fix) |
+| <a id="rule-fig-mention"></a>`fig-mention` | Text | "Fig. n" in a sentence, "Figure n" at its start; "Table" never abbreviated | Guides | "Tab. n" (fix); "Figure n" mid-sentence and "Fig. n" at a sentence start (check; 2026-11-24) | `Figure~\ref` mid-sentence, `Fig.` at a sentence start (check); `Tab.` (fix) |
 | <a id="rule-eq-mention"></a>`eq-mention` | Text | `Eq.~\eqref`, "Equation" at the start of a sentence; "[1, Fig. 2]", not "Fig. 2 of Ref. [1]" | LaTeX guide | — | `Eq.~\ref` without parentheses, `Eq.` at a sentence start, `of Ref.~\cite` (check) |
 
 #### Figures and tables
@@ -327,8 +327,8 @@ its example DOI to a shorter one.
 | <a id="rule-ref-url-font"></a>`ref-url-font` | References | DOIs and URLs in Liberation Mono 8 pt | Word guide | error; **≠**: the text inside hyperlinks isn't read (python-docx 0.8.11 leaves it out), so a DOI linked as the guide asks is never checked; and a run's font is taken from its character style before its own formatting, the other way round from Word | class |
 | <a id="rule-ref-doi-link"></a>`ref-doi-link` | References | DOIs hyperlinked to `https://doi.org/`, URLs and text not linked | Word guide, three times | a DOI not linked, or linked elsewhere than its `https://doi.org/` address, and a link on a URL or text (fix) | class |
 | <a id="rule-ref-doi-form"></a>`ref-doi-form` | References | The DOI as the guide writes it, and resolving | Guides | DOIs linked; resolving is proposed | `\bibitem`: "doi:10..." with no space, not a doi.org URL (upstream); `\doi{10.…}` in messages; `.bib`: the bare DOI in the `doi` field (fix); the DOI resolves at doi.org (fix, upstream); invisible characters copied from a PDF (fix) |
-| <a id="rule-ref-jacow-doi"></a>`ref-jacow-doi` | References | JACoW DOIs are `10.18429/JACoW-<CONF><YEAR>-<ID>`, and JACoW papers since 2015 have one | LaTeX guide | proposed | the pattern, case-insensitive, in `.bib` and `\bibitem` (fix); a JACoW paper without its DOI, from 2015 or IPAC'14 on and not "to be published" (fix) |
-| <a id="rule-ref-etal"></a>`ref-etal` | References | *et al.* in italics; no literal "et al." in `author` | Guides | — | `\bibitem` (upstream); `.bib`: `and others` (fix). A comma before *et al.* is the author's choice ([Reference exports](reference-exports.md#the-reference-text)): MUST stay off |
+| <a id="rule-ref-jacow-doi"></a>`ref-jacow-doi` | References | JACoW DOIs are `10.18429/JACoW-<CONF><YEAR>-<ID>`, and JACoW papers since 2015 have one | LaTeX guide | a reference naming JACoW, from 2015 on (or IPAC'14), without a DOI and not "to be published" (check; 2026-11-24); the DOI's form **not checked** (3 papers) | the pattern, case-insensitive, in `.bib` and `\bibitem` (fix); a JACoW paper without its DOI, from 2015 or IPAC'14 on and not "to be published" (fix) |
+| <a id="rule-ref-etal"></a>`ref-etal` | References | *et al.* in italics; no literal "et al." in `author` | Guides | “et al.” not in italics in a reference (fix; 2026-11-24) | `\bibitem` (upstream); `.bib`: `and others` (fix). A comma before *et al.* is the author's choice ([Reference exports](reference-exports.md#the-reference-text)): MUST stay off |
 | <a id="rule-ref-ieee"></a>`ref-ieee` | References | IEEE style: "vol. X, no. Y"; no APS-style "12, 345 (2019)" | Guide Annex B | — | `\bibitem` (upstream) |
 | <a id="rule-ref-empty"></a>`ref-empty` | References | A reference list | — | a warning ("No reference list found") when no "[1]" followed by a tab is found; upstream dropped the References section from the report (**bug**) | no `\bibitem`, `\printbibliography`, `\bibliography{…}` or `thebibliography` (check), with the same exception (2026-11-24; every one of 596 IPAC'26 revisions has a list) |
 
@@ -504,6 +504,34 @@ DOIs that don't resolve, different entries under the same key, `~` for "approxim
   - a caption whose bold was switched off explicitly was told "not bold … should be not bold".
 - **Not checked.** Four revisions had tracked changes, which Cat Scan refuses. One file wasn't a
   .docx, and two LaTeX papers came with a .docx that was a cover letter or a list of sources.
+
+#### Word: the checks LaTeX has (2026-11-24)
+
+The checks LaTeX makes and Word didn't, tried on the same IPAC'26 Word papers (285 with an
+author's and an editors' revision), with "fixed" as above:
+
+| Check | Rule | Papers | Fixed | Result |
+|---|---|---|---|---|
+| "et al." not in italics in a reference | `ref-etal` | 126 | 73% | fix |
+| "Figure n" mid-sentence | `fig-mention` | 83 | 63% | check |
+| "Fig. n" at a sentence start | `fig-mention` | 51 | 52% | check |
+| A JACoW paper without a DOI | `ref-jacow-doi` | 11 | 90% | check |
+| A unit in capitals in the title (GEV) | `title-case` | 8 | 62% | fix |
+| A heading level skipped | `h-levels` | 5 | 60% | check |
+| A link in the body text | `links` | 4 | 75% | fix |
+| A citation after the sentence's period | `ref-citation` | 13 | 23% | not checked |
+| "Eq. n" without parentheses / "Equation (n)" mid-sentence | `eq-mention` | 7 / 5 | 28% / 0% | not checked |
+| An apostrophe plural (LINAC's, 1980's) | `units` | 60 | 1% | not checked |
+| A figure caption above its figure | `caption-place` | 3 | 33% | not checked |
+| A JACoW DOI not in the JACoW form | `ref-jacow-doi` | 3 | 33% | not checked |
+
+- **Built** (2026-11-24): the first seven. Run as built on the same papers, they flag 128 papers
+  for `ref-etal` (72% fixed), 128 for `fig-mention` (56%), 11 for `ref-jacow-doi` (90%), 8 for the
+  unit in the title (62%), 6 for links (83%; among them an ORCID link and a funder's required
+  notice with its URL) and 1 for a skipped level.
+- **Not built**: the editors leave most citations after the period and the "Eq." forms, and the
+  apostrophe pattern finds possessives ("CERN's", "PSI's", which are right) far more than plurals;
+  the rest are too rare to judge. The LaTeX apostrophe check is likely as noisy: to be measured.
 
 ### Cat Scan against itself
 
@@ -930,6 +958,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-24 | Word: the checks LaTeX has, measured on IPAC'26; et al. in italics, Figure/Fig., JACoW papers without a DOI, units in capitals in the title, skipped heading levels and links in the text built |
 | 0.2 | 2026-11-24 | LaTeX: an abstract (fix) and a reference list (check), as in Word |
 | 0.2 | 2026-11-24 | The reports and the Indico comment in that structure: a finding's section is its part, each finding shows its rule, linked to its row here |
 | 0.2 | 2026-11-24 | One structure for the reports and the rules: the rule tables in the reports' groups, with each rule's part and an anchor; rule IDs for every finding the code makes; the Word column brought up to date with the code |
