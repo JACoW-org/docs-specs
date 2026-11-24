@@ -623,7 +623,9 @@ For the JACoW_Templates issues and the JUStG:
 - **Word guide.** Its gap between the columns (5.3 mm, against 5.08 mm in the template and 5 mm in
   the LaTeX class); its own links on URLs ([13], [14], [25]) and a DOI linked to a file on an
   editor's computer ([8]); the template's reference [1] links "JACoW.org/Authors/Templates" and its
-  [2] links its DOI to a shorter one (JACoW_Templates issues #15, #17, #18 and #21).
+  [2] links its DOI to a shorter one (JACoW_Templates issues #15, #17, #18 and #21). Its
+  example references [5] and [25] write "et al." upright, though the guides set it in italics
+  (`ref-etal`; found by Cat Scan's check on the guide's own `.docx`, 2026-11-24).
 - **LaTeX guide.** "Equations with number must not be referenced" contradicts the sentence before
   it; probably "must be referenced". Not checked until it is settled. Appendix B's examples: page
   ranges with a hyphen where the guide asks for an en dash; `Aug.-Sep`, `Aug 2024` (no period),
@@ -958,6 +960,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-24 | The guides themselves: the Word guide's references [5] and [25] write "et al." upright |
 | 0.2 | 2026-11-24 | Word: the checks LaTeX has, measured on IPAC'26; et al. in italics, Figure/Fig., JACoW papers without a DOI, units in capitals in the title, skipped heading levels and links in the text built |
 | 0.2 | 2026-11-24 | LaTeX: an abstract (fix) and a reference list (check), as in Word |
 | 0.2 | 2026-11-24 | The reports and the Indico comment in that structure: a finding's section is its part, each finding shows its rule, linked to its row here |
