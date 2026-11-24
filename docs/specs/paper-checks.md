@@ -237,7 +237,7 @@ row has an anchor, `#rule-<ID>`, which the reports link to.
 | <a id="rule-author-format"></a>`author-format` | Author list | Author list paragraphs | Guide Table 2, Annex A | centred, 12 pt, 9 pt before, 12 pt after, not bold or italic; ✓ | class |
 | <a id="rule-author-case"></a>`author-case` | Author list | Upper and lowercase | Guide | **not checked** | — |
 | <a id="rule-authors-parse"></a>`authors-parse` | Author list | Which names in the author paragraphs are authors | Indico | names with initials ("A. B. Name"), and the names Indico expects even without them ("Tomasz Wierzbicki") | — |
-| <a id="rule-abstract-present"></a>`abstract-present` | Abstract | An abstract | Template | a paragraph reading "Abstract"; no report at all without it | — |
+| <a id="rule-abstract-present"></a>`abstract-present` | Abstract | An abstract | Template | a paragraph reading "Abstract"; no report at all without it | an `abstract` environment (fix); not when only the main `.tex` came and it `\input`s other files (2026-11-24; every one of 596 IPAC'26 revisions has one) |
 | <a id="rule-abstract-format"></a>`abstract-format` | Abstract | Abstract heading | Guide Table 2 | 12 pt italic, 0 pt before, 3 pt after; ✓ | class |
 | <a id="rule-abstract-alone"></a>`abstract-alone` | Abstract | No citations, references to figures or footnotes in the abstract | Guides | citations in the abstract (fix) | `\cite`, `\ref`, `\eqref`, `\footnote` in `abstract` (fix) |
 | <a id="rule-title-match"></a>`title-match` | Title and authors in Indico | The title as in Indico | Indico | upstream: compared with refdb's copy, ignoring case and spaces (**≠** general rule 8); on the branch, with Indico | `\title`, notes and `\NoCaseChange` left out, compared as for Word (fix) |
@@ -330,7 +330,7 @@ its example DOI to a shorter one.
 | <a id="rule-ref-jacow-doi"></a>`ref-jacow-doi` | References | JACoW DOIs are `10.18429/JACoW-<CONF><YEAR>-<ID>`, and JACoW papers since 2015 have one | LaTeX guide | proposed | the pattern, case-insensitive, in `.bib` and `\bibitem` (fix); a JACoW paper without its DOI, from 2015 or IPAC'14 on and not "to be published" (fix) |
 | <a id="rule-ref-etal"></a>`ref-etal` | References | *et al.* in italics; no literal "et al." in `author` | Guides | — | `\bibitem` (upstream); `.bib`: `and others` (fix). A comma before *et al.* is the author's choice ([Reference exports](reference-exports.md#the-reference-text)): MUST stay off |
 | <a id="rule-ref-ieee"></a>`ref-ieee` | References | IEEE style: "vol. X, no. Y"; no APS-style "12, 345 (2019)" | Guide Annex B | — | `\bibitem` (upstream) |
-| <a id="rule-ref-empty"></a>`ref-empty` | References | A reference list | — | a warning ("No reference list found") when no "[1]" followed by a tab is found; upstream dropped the References section from the report (**bug**) | — |
+| <a id="rule-ref-empty"></a>`ref-empty` | References | A reference list | — | a warning ("No reference list found") when no "[1]" followed by a tab is found; upstream dropped the References section from the report (**bug**) | no `\bibitem`, `\printbibliography`, `\bibliography{…}` or `thebibliography` (check), with the same exception (2026-11-24; every one of 596 IPAC'26 revisions has a list) |
 
 **`biblatex` setup and entries** (LaTeX only). The checks run on the `.bib` files the `.tex` loads
 (`\addbibresource{…}`), with the keys the paper cites; each finding names the entry key and field.
@@ -930,6 +930,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-24 | LaTeX: an abstract (fix) and a reference list (check), as in Word |
 | 0.2 | 2026-11-24 | The reports and the Indico comment in that structure: a finding's section is its part, each finding shows its rule, linked to its row here |
 | 0.2 | 2026-11-24 | One structure for the reports and the rules: the rule tables in the reports' groups, with each rule's part and an anchor; rule IDs for every finding the code makes; the Word column brought up to date with the code |
 | 0.2 | 2026-11-24 | The authors' order checked in Word too, one rule for both; an author list grouped by affiliation accepted in its own order |
