@@ -326,7 +326,7 @@ or refdb). It needs an external lookup per entry and refdb is parked.
 |---|---|---|---|
 | `title-match` | The title as in Indico | upstream: compared with refdb's copy, ignoring case and spaces (**≠** general rule 8); on the branch, with Indico | `\title`, notes and `\NoCaseChange` left out, compared as for Word (fix) |
 | `authors-match` | The author list as in Indico | upstream: name by name with refdb's copy, initials and surname as a looser match (warning), and only if refdb's conference ID equals the Indico event ID, which it doesn't for papers checked from Indico; on the branch, with Indico | the names in the `\author` commands, compared as for Word: an author missing or not in Indico (fix), a name matching only without some initials (check) |
-| `authors-order` | The authors in the style guide's order: the primary authors first, then the others in alphabetical order of their surnames | **not checked** | check, with the order expected; Indico gives which authors are primary and their surnames. Not for an author list grouped by affiliation (the header's `Author list`), whose groups have an order of their own |
+| `authors-order` | The authors in the style guide's order: the primary authors first, then the others in alphabetical order of their surnames | check, a row of "Paper in Indico" with the order expected (since 2026-11-24) | check, with the order expected |
 | `authors-parse` | Which names in the author paragraphs are authors | only names with initials ("A. B. Name"); **≠** [Paper record](paper-record.md#authors-and-their-names): "Tomasz Wierzbicki" isn't seen as an author. Fixed on the branch (item 10) | — |
 | `indico-code` | The file was generated for the contribution it is uploaded to | fix; check when the paper's title is this contribution's (the paper may only have started from another one's file) | as for Word |
 | `indico-template` | The file comes from the templates the event serves now | check | check |
@@ -348,7 +348,13 @@ For LaTeX the checks against Indico are in one place, a LaTeX mode of Cat Scan's
 revision was uploaded to (behind Cat Scan's internal token), the web page with the `.tex`. It
 reads the title and the `\author` commands, so `indico-code` is a fix or a check as for Word, and
 the worker's comment ends with "Title and authors as in Indico" when they are. The abstract isn't
-compared: the title and the authors are what matter (they go into the DOI record). A paper
+compared: the title and the authors are what matter (they go into the DOI record). The
+authors' order is one rule for both (`word/author_order.py`): Indico gives which authors are
+primary and their surnames, and an author list grouped by affiliation, as the plugin prints such
+lists (the primary authors' affiliations first, then the others alphabetically, each group in the
+style guide's order), is accepted too, so the check needs no record of the file's layout. Only
+the authors found in both the paper and Indico are compared; a missing or extra author is
+reported on its own. A paper
 checked on the **web page** is compared too when its file names a contribution on the Indico Cat
 Scan is configured for (never another address taken from a file): the title and authors, the
 template, ORCID and ROR, but not `indico-code`, as nothing was uploaded to a contribution. The
@@ -922,6 +928,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-24 | The authors' order checked in Word too, one rule for both; an author list grouped by affiliation accepted in its own order |
 | 0.2 | 2026-11-22 | LaTeX against Indico: the title and authors compared (also on the web page), the authors' order by the style guide, the paper code as for Word |
 | 0.2 | 2026-11-20 | How long Cat Scan keeps uploads, reports, compiles and logs; an open question on how long reports are kept |
 | 0.2 | 2026-11-20 | The compile's staging run on the pilot's 596 revisions: results, times, many at once; files wrongly missing fixed; `.zip` files flattened everywhere, on the web page too |
