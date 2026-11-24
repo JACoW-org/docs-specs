@@ -167,14 +167,20 @@ guides of February 2026; and the Indico comment carries the list itself.
 the rule tables below have the same groups and parts, in the same order, with the same names, so a
 finding can be followed from any report to its rule and its code:
 
-| Group | Parts | Word (summary keys) | LaTeX (sections) |
-|---|---|---|---|
-| Page and styles | Page and layout · Document · JACoW styles · Paragraph styles | Margins, Document, Styles, List | Layout |
-| Title and authors | Title · Author list · Abstract · Title and authors in Indico · Paper in Indico | Title, Authors, Abstract, Abstract Submission, Indico | Title, Abstract, Paper in Indico |
-| Text | Headings · Text | Headings, Paragraphs | Headings, Text |
-| Figures and tables | Figures · Tables | Figures, Tables | Figures, Tables |
-| References | References | References | References |
-| Files and compile (LaTeX) | Files, class and packages · Does it compile | — | Files, Compile |
+| Group | Parts | Word (summary keys) |
+|---|---|---|
+| Page and styles | Page and layout · Document · JACoW styles · Paragraph styles | Margins, Document, Styles, List |
+| Title and authors | Title · Author list · Abstract · Title and authors in Indico · Paper in Indico | Title, Authors, Abstract, Abstract Submission, Indico |
+| Text | Headings · Text | Headings, Paragraphs |
+| Figures and tables | Figures · Tables | Figures, Tables |
+| References | References | References |
+| Files and compile (LaTeX) | Files, class and packages · Does it compile | — |
+
+A finding's section is its part's name, in both checkers (the Word report's section titles, the
+LaTeX checker's sections), so nothing maps one name to another. The list is kept in three places,
+which must agree: `catscan-interface/src/reportParts.ts` (the reports), `PARTS` in
+`catscan-checker/.../worker/word.py` (the Indico comment, findings to fix and to check by part)
+and this table.
 
 Every finding names its rule (`rule`, the ID in the tables below), and the reports show it small,
 linked to its row here. `tools/rule_ids.py` compares the two: an ID the code names that isn't here is an
@@ -924,6 +930,7 @@ marked *LaTeX plan*.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-24 | The reports and the Indico comment in that structure: a finding's section is its part, each finding shows its rule, linked to its row here |
 | 0.2 | 2026-11-24 | One structure for the reports and the rules: the rule tables in the reports' groups, with each rule's part and an anchor; rule IDs for every finding the code makes; the Word column brought up to date with the code |
 | 0.2 | 2026-11-24 | The authors' order checked in Word too, one rule for both; an author list grouped by affiliation accepted in its own order |
 | 0.2 | 2026-11-22 | LaTeX against Indico: the title and authors compared (also on the web page), the authors' order by the style guide, the paper code as for Word |
