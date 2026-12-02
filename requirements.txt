@@ -1,4 +1,1 @@
-mkdocs==1.6.1
-mkdocs-material==9.6.23
-mkdocs-open-in-new-tab==1.0.8
-mkdocs-git-revision-date-localized-plugin
+zensical==0.1.4

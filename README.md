@@ -18,19 +18,23 @@ How a policy or specification is proposed, reviewed and versioned:
 
 ## Basic Usage
 
-The site is generated from Markdown files using [MkDocs](http://www.mkdocs.org/) and
-[Material for MkDocs](http://squidfunk.github.io/mkdocs-material/), like the other JACoW
-documentation sites.
+The site is generated from Markdown files using [Zensical](https://zensical.org/), the
+successor of [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) by the same
+team. It reads the MkDocs configuration, `mkdocs.yml`, as it is. It needs Python 3.10 or later.
 
 ```sh
 $ pip install -r requirements.txt
 
 # if you want to run it locally
-$ mkdocs serve
+$ zensical serve
 
-# in order to generate HTML files (as the pull request check does)
-$ mkdocs build --strict
+# in order to generate HTML files in site/ (as the pull request check does)
+$ zensical build --strict --clean
 ```
+
+Zensical runs no MkDocs plugins; what the site used them for is built in (search, privacy, the
+date a page last changed) or in `docs/assets/` (`new-tab.js`: links to other sites and to files
+open in a new tab).
 
 The tools in `tools/` check records (`validate.py`), generate and check DataCite metadata
 (`datacite.py`), the reference exports (`references.py`) and the landing page tags

@@ -8,14 +8,27 @@ jobs:
   build:
     name: Deploy specs
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout main
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 0  # every page shows the date it last changed, from the git history
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build the site with Zensical
+        run: |
+          pip install -r requirements.txt
+          zensical build --strict --clean
+
+      # To the gh-pages branch, as before, so the Pages settings and the domain stay as they are
       - name: Deploy specs
-        uses: mhausenblas/mkdocs-deploy-gh-pages@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CUSTOM_DOMAIN: specs.JACoW.org
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          cname: specs.JACoW.org

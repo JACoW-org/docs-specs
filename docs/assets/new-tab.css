@@ -1,0 +1,8 @@
+/* Links that open in a new tab (new-tab.js), in the page text: an arrow after them */
+.md-main a[target="_blank"]::after {
+    content: "↗";
+    display: inline-block;
+    margin-left: 0.2em;
+    width: 1em;
+    height: 1em;
+}

@@ -44,6 +44,6 @@ echo '== Architecture: the diagram is current'
   || { echo 'docs/assets/architecture.svg is out of date: regenerate it with tools/architecture.py'; exit 1; }
 
 echo '== Site: builds without warnings'
-mkdocs build --strict --quiet -d "$tmp/site"
+zensical build --strict --clean > "$tmp/site.log" 2>&1 || { cat "$tmp/site.log"; exit 1; }
 
 echo 'All checks passed.'

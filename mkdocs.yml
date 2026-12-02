@@ -39,11 +39,19 @@ markdown_extensions:
       check_paths: true
 extra_css:
   - assets/architecture.css
+  - assets/new-tab.css
+extra_javascript:
+  - assets/new-tab.js
 plugins:
-  - privacy
+  - privacy:
+      # the image lightbox's video player and its ad scripts: never loaded by these pages
+      assets_exclude:
+        - cdn.plyr.io/*
+        - player.vimeo.com/*
+        - imasdk.googleapis.com/*
+        - pagead2.googlesyndication.com/*
+        - s0.2mdn.net/*
   - search
-  - open-in-new-tab:
-      add_icon: true
   - git-revision-date-localized:
       type: date
       fallback_to_build_date: true
