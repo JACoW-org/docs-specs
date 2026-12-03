@@ -44,32 +44,32 @@ NODES = [
 
     ('conf', 3, 104, 64, 'rec', 'Conference record', [
         ('meta/conference.json', 'm', 'both'),
-        ('✓ validate.py', 'c', 'target')], 'specs/conference-record/', 'new'),
+        ('✓ validate.py', 'c', 'target')], 'specs/conference-record.md', 'new'),
     ('paper', 3, 184, 64, 'rec', 'Paper records', [
         ('meta/<code>.json', 'm', 'both'),
-        ('✓ validate.py', 'c', 'target')], 'specs/paper-record/', 'new'),
+        ('✓ validate.py', 'c', 'target')], 'specs/paper-record.md', 'new'),
     ('archive', 3, 264, 46, 'rec', 'Archive', [('object storage, every version', 's', 'both')],
-     'specs/paper-record/#storage', 'new'),
+     'specs/paper-record.md#storage', 'new'),
     ('tpl', 3, 362, 64, 'rec', 'Shared XSLT templates', [
         ('versioned on this site', 's', 'both'),
         ('✓ references.py --check', 'c', 'target'),
-        ('not used by MEOW yet', 'd', 'today')], 'specs/reference-exports/#shared-templates', ''),
+        ('not used by MEOW yet', 'd', 'today')], 'specs/reference-exports.md#shared-templates', ''),
     ('backfill', 3, 440, 54, 'build', 'DOI back-fill', [('corrects registered DOIs', 's', 'both')],
-     'specs/datacite/', 'new'),
+     'specs/datacite.md', 'new'),
 
     ('datacite', 4, 104, 72, 'out', 'DataCite metadata', [
         ('conference DOI and paper DOIs', 's', 'both'),
         ('✓ datacite.py --lint', 'c', 'target'),
-        ('email-derived author IDs', 'd', 'today')], 'specs/datacite/', ''),
+        ('email-derived author IDs', 'd', 'today')], 'specs/datacite.md', ''),
     ('landing', 4, 196, 72, 'out', 'Landing pages', [
         ('Highwire and Dublin Core tags', 's', 'both'),
         ('✓ landing.py --lint', 'c', 'target'),
-        ('no tags; an email address', 'd', 'today')], 'specs/landing-metadata/', ''),
+        ('no tags; an email address', 'd', 'today')], 'specs/landing-metadata.md', ''),
     ('refs', 4, 288, 88, 'out', 'Reference exports', [
         ('Word, LaTeX, BibTeX, RIS,', 's', 'both'),
         ('EndNote, CSL-JSON', 's', 'target'),
         ('EndNote', 's', 'today'),
-        ('MEOW’s own templates', 'd', 'today')], 'specs/reference-exports/', ''),
+        ('MEOW’s own templates', 'd', 'today')], 'specs/reference-exports.md', ''),
 
     ('doi', 5, 108, 64, 'use', 'DataCite, doi.org', [
         ('DOI resolution', 's', 'both'),
@@ -121,7 +121,8 @@ def node(n):
     cls = f'n {kind}' + (' new' if flags == 'new' else '') + (' link' if href else '')
     out = [f'<g class="{cls}" id="arch-{nid}">']
     if href:
-        out[0] = f'<a href="../{href}" class="{cls}" id="arch-{nid}">'
+        # to the Markdown file, from docs/: Zensical turns it into the page's URL (and checks it)
+        out[0] = f'<a href="{href}" class="{cls}" id="arch-{nid}">'
     out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/>')
     out.append(f'<text class="t" x="{x + 12}" y="{y + 21}">{escape(title)}</text>')
     row = {'both': 0, 'today': 0, 'target': 0}
