@@ -20,16 +20,18 @@ How a policy or specification is proposed, reviewed and versioned:
 
 The site is generated from Markdown files using [Zensical](https://zensical.org/), the
 successor of [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) by the same
-team. It reads the MkDocs configuration, `mkdocs.yml`, as it is. It needs Python 3.10 or later.
+team. It reads the MkDocs configuration, `mkdocs.yml`, as it is. The site and the checks are
+installed with [uv](https://docs.astral.sh/uv/) (Python 3.11 or later), from `pyproject.toml` and
+its lock file `uv.lock`.
 
 ```sh
-$ pip install -r requirements.txt
+$ uv sync
 
 # if you want to run it locally
-$ zensical serve
+$ uv run zensical serve
 
-# in order to generate HTML files in site/ (as the pull request check does)
-$ zensical build --strict --clean
+# in order to generate HTML files in site/ (as the checks do)
+$ uv run zensical build --strict --clean
 ```
 
 Zensical runs no MkDocs plugins; what the site used them for is built in (search, privacy, the
@@ -39,14 +41,16 @@ open in a new tab).
 The tools in `tools/` check records (`validate.py`), generate and check DataCite metadata
 (`datacite.py`), the reference exports (`references.py`) and the landing page tags
 (`landing.py`), and draw the architecture diagram (`architecture.py`). All checks, as pull
-requests run them:
+requests and the deploy run them:
 
 ```sh
-$ pip install -r requirements.txt -r tools/requirements.txt
-$ tools/check.sh
+$ uv run tools/check.sh
 ```
+
+To run only a tool, `pip install -r tools/requirements.txt` is enough.
 
 The shared XSLT templates for the reference exports are in `docs/reference-templates/`; test
 records for edge cases in `tests/records/`.
 
-Pushes to `main` are published by GitHub Pages (`.github/workflows/deploy-page.yml`).
+Pushes to `main` are published by GitHub Pages (`.github/workflows/deploy-page.yml`), once
+`tools/check.sh` passes.

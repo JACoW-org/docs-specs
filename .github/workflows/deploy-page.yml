@@ -1,34 +1,36 @@
 name: Publish specs via GitHub Pages
 
+# As indico/indico-user-docs: the site is built with Zensical and published by GitHub's Pages
+# actions. tools/check.sh comes first: the site is published only when every check passes, and
+# its strict build is the site that is published (in site/).
 on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
-  build:
-    name: Deploy specs
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Checkout main
-        uses: actions/checkout@v6
+      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # every page shows the date it last changed, from the git history
-
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-
-      - name: Build the site with Zensical
-        run: |
-          pip install -r requirements.txt
-          zensical build --strict --clean
-
-      # To the gh-pages branch, as before, so the Pages settings and the domain stay as they are
-      - name: Deploy specs
-        uses: peaceiris/actions-gh-pages@v4
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv sync --locked
+      - run: uv run tools/check.sh
+      - uses: actions/upload-pages-artifact@v5
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
-          cname: specs.JACoW.org
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deployment

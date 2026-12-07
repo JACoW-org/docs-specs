@@ -24,3 +24,4 @@ tags
 # Persistent undo
 [._]*.un~
 __pycache__/
+.venv/

@@ -2,18 +2,23 @@ name: Check
 
 # Every pull request must pass tools/check.sh: valid schemas and records, current DataCite
 # examples, reference templates that pass their check, and a site that builds without warnings.
+# The deploy runs the same checks before it publishes.
 on:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt -r tools/requirements.txt
-      - run: tools/check.sh
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv sync --locked
+      - run: uv run tools/check.sh

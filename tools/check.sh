@@ -1,6 +1,7 @@
 #!/bin/sh
-# Every check of this repository, as the pull request check runs them:
-#   pip install -r requirements.txt -r tools/requirements.txt && tools/check.sh
+# Every check of this repository, as the pull request check and the deploy run them:
+#   uv sync --locked && uv run tools/check.sh
+# The site is built in site/, which the deploy publishes.
 # Set PYTHON to use another interpreter (default: python3).
 set -eu
 cd "$(dirname "$0")/.."
