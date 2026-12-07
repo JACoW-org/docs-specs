@@ -6,7 +6,7 @@
 | Version | 0.1 |
 | Owner | Johan Olander |
 | Implemented by | MEOW (from Indico, through PURR); the SPMS converter (past conferences) |
-| Schema | [`https://specs.jacow.org/schema/conference/0.1.json`](../schema/conference/0.1.json) |
+| Schema | [`https://specs-docs.jacow.org/schema/conference/0.1.json`](../schema/conference/0.1.json) |
 | Accepted | not yet |
 
 ## Summary

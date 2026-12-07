@@ -17,7 +17,7 @@ This site holds the rules JACoW has agreed on, in one place, each with a version
 to do things: how to submit a paper, how to run Final Proceedings. This site says *what the rules
 are*. The how-to pages link here instead of repeating the rules, so a rule changes in one place.
 
-| | docs.JACoW.org and `docs-*` | specs.JACoW.org |
+| | docs.JACoW.org and `docs-*` | specs-docs.JACoW.org |
 |---|---|---|
 | Says | how to do something | what the rule is |
 | Readers | authors, editors, organisers | tool maintainers, editors in chief, the board |

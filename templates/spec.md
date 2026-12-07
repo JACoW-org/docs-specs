@@ -6,7 +6,7 @@
 | Version | 0.1 |
 | Owner | <name, role> |
 | Implemented by | <tools> |
-| Schema | <https://specs.jacow.org/schema/name/0.1.json, or none> |
+| Schema | <https://specs-docs.jacow.org/schema/name/0.1.json, or none> |
 | Accepted | <date, once accepted> |
 
 ## Summary

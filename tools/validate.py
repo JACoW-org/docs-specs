@@ -4,7 +4,7 @@
     python tools/validate.py [record.json ...]
 
 Without arguments, every example under docs/schema/*/examples/ is checked. A record's "$schema"
-URL (https://specs.jacow.org/schema/...) is resolved to the file in this repository, so records
+URL (https://specs-docs.jacow.org/schema/...) is resolved to the file in this repository, so records
 can be checked against a schema before it is published. Paper records are also checked against
 the conference record of their conference, if it is among the records checked or stored next to
 them as conference.json. Needs the jsonschema package with its format checkers
@@ -25,7 +25,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_DIR = ROOT / 'docs' / 'schema'
-SCHEMA_URL = 'https://specs.jacow.org/schema/'
+SCHEMA_URL = 'https://specs-docs.jacow.org/schema/'
 # a given name written as an initial: "J.", "J", "J.-P.", or as initials run together: "RW"
 INITIAL = re.compile(r'(^|[\s-])(\w\.?|[A-Z]{2,3})(?=$|[\s-])')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')

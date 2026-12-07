@@ -13,8 +13,8 @@
 
 ## Proposing a change
 
-1. Copy [the policy template](https://github.com/jacow-org/specs/blob/main/templates/policy.md)
-   or [the specification template](https://github.com/jacow-org/specs/blob/main/templates/spec.md)
+1. Copy [the policy template](https://github.com/JACoW-org/docs-specs/blob/main/templates/policy.md)
+   or [the specification template](https://github.com/JACoW-org/docs-specs/blob/main/templates/spec.md)
    into `docs/policy/` or `docs/specs/`, set the status to *Draft* and add it to the section index.
 2. Open a pull request. Discussion happens on the pull request; the page records the outcome.
 3. When the text is complete, set the status to *Proposed* and ask for approval:
@@ -42,7 +42,7 @@ Policies carry the date they were accepted instead of a version.
 ## Schemas and stable URLs
 
 The machine-readable files of a specification live in `docs/schema/<name>/<version>.json` and are
-served at `https://specs.jacow.org/schema/<name>/<version>.json`. Once a version is *Accepted*, its
+served at `https://specs-docs.jacow.org/schema/<name>/<version>.json`. Once a version is *Accepted*, its
 file **never changes**: a fix is a new version. Tools refer to the exact version they implement, so
 a change to the specification never silently changes their behaviour. See [Schemas](schema/index.md).
 

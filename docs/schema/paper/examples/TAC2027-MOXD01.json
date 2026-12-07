@@ -1,5 +1,5 @@
 {
-  "$schema": "https://specs.jacow.org/schema/paper/0.1.json",
+  "$schema": "https://specs-docs.jacow.org/schema/paper/0.1.json",
   "record": {
     "id": "TAC2027-MOXD01",
     "version": 2,

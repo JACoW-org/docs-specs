@@ -1,7 +1,7 @@
 # JACoW Policies and Specifications
 
 The agreed rules that JACoW's tools, templates and conferences follow, published at
-[specs.JACoW.org](https://specs.JACoW.org):
+[specs-docs.JACoW.org](https://specs-docs.JACoW.org):
 
 - **Policies** (`docs/policy/`): decisions of the JACoW board, such as who owns each tool, the use
   of AI in paper processing, or when published DOI metadata may be changed.

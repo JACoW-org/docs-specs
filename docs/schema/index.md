@@ -8,10 +8,10 @@ metadata records, and later the JACoW style rule set.
 Each file is served at a stable, versioned URL:
 
 ```
-https://specs.jacow.org/schema/<name>/<version>.json
+https://specs-docs.jacow.org/schema/<name>/<version>.json
 ```
 
-for example `https://specs.jacow.org/schema/paper/1.0.json`. A JSON Schema's `$id` is its URL,
+for example `https://specs-docs.jacow.org/schema/paper/1.0.json`. A JSON Schema's `$id` is its URL,
 so a record can say which version it follows, and a validator can fetch the schema from it.
 
 Once a version is *Accepted*, its file never changes: a fix is a new version (see
@@ -30,7 +30,7 @@ Example records are under `<name>/examples/`, for example
 
 ## Validating records
 
-`tools/validate.py` in the [repository](https://github.com/jacow-org/specs) checks records against
+`tools/validate.py` in the [repository](https://github.com/JACoW-org/docs-specs) checks records against
 their schema (resolved from `$schema` to the file in the repository) and the rules a schema can't
 express, and paper records against their conference record:
 
