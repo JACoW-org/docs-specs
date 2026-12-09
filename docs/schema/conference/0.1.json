@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://specs-docs.jacow.org/schema/conference/0.1.json",
+  "$id": "https://specs.jacow.org/schema/conference/0.1.json",
   "title": "JACoW conference metadata record",
-  "description": "One persistent record per JACoW conference: the conference and its proceedings. With the paper records, every output (proceedings site, reference exports, DataCite, landing page metadata, INSPIRE) is generated from it. Specification: https://specs-docs.jacow.org/specs/conference-record/",
+  "description": "One persistent record per JACoW conference: the conference and its proceedings. With the paper records, every output (proceedings site, reference exports, DataCite, landing page metadata, INSPIRE) is generated from it. Specification: https://specs.jacow.org/specs/conference-record/",
   "type": "object",
   "required": ["$schema", "record", "conference", "proceedings"],
   "additionalProperties": false,
   "properties": {
     "$schema": {
       "description": "The URL of the schema version this record follows.",
-      "const": "https://specs-docs.jacow.org/schema/conference/0.1.json"
+      "const": "https://specs.jacow.org/schema/conference/0.1.json"
     },
     "record": { "$ref": "#/$defs/record" },
     "conference": { "$ref": "#/$defs/conference" },

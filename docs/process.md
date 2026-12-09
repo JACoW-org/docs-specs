@@ -42,7 +42,7 @@ Policies carry the date they were accepted instead of a version.
 ## Schemas and stable URLs
 
 The machine-readable files of a specification live in `docs/schema/<name>/<version>.json` and are
-served at `https://specs-docs.jacow.org/schema/<name>/<version>.json`. Once a version is *Accepted*, its
+served at `https://specs.jacow.org/schema/<name>/<version>.json`. Once a version is *Accepted*, its
 file **never changes**: a fix is a new version. Tools refer to the exact version they implement, so
 a change to the specification never silently changes their behaviour. See [Schemas](schema/index.md).
 

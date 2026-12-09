@@ -1,5 +1,5 @@
 site_name: JACoW - Policies and Specifications
-site_url: https://specs-docs.jacow.org/
+site_url: https://specs.jacow.org/
 site_description: "JACoW's policies and technical specifications, the agreed rules that JACoW's tools, templates and conferences follow."
 theme:
   name: material
